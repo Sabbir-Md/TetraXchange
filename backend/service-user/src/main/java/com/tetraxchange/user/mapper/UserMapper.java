@@ -1,7 +1,7 @@
 package com.tetraxchange.user.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.tetraxchange.common.entity.User;
+import com.tetraxchange.common.User;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

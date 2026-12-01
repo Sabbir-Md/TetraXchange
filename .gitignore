@@ -1,109 +1,26 @@
-
-# ==========================================
-# TetraXchange - Git Ignore Configuration
-# Team Tetraverse
-# ==========================================
-
-### Maven ###
-target/
-*.class
-*.jar
-*.war
-*.ear
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-### IntelliJ IDEA ###
+# IntelliJ IDEA
 .idea/
-*.iws
 *.iml
 *.ipr
-out/
+*.iws
 
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings/
-.springBeans
-.sts4-cache
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+# Java and Maven
+target/
 build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+*.class
 
-### VS Code ###
+# VS Code
 .vscode/
 
-### Operating Systems ###
-.DS_Store
-Thumbs.db
-desktop.ini
+# Frontend
+node_modules/
+dist/
+.next/
 
-### Logs ###
-logs/
-*.log
-*.log.*
-
-### Environment Variables ###
+# Environment variables
 .env
 .env.*
 !.env.example
 
-### Security and Credentials ###
-secrets/
-*.pem
-*.key
-*.p12
-*.jks
-credentials.json
-
-### Local Spring Boot Configuration ###
-application-local.yml
-application-local.yaml
-application-local.properties
-application-secret.yml
-application-secret.yaml
-application-secret.properties
-
-### Frontend - Vue.js ###
-node_modules/
-dist/
-dist-ssr/
-coverage/
-.vite/
-.eslintcache
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-### Infrastructure Data ###
-mysql-data/
-redis-data/
-rabbitmq-data/
-nacos-data/
-elasticsearch-data/
-minio-data/
-prometheus-data/
-grafana-data/
-
-### Temporary Files ###
-*.tmp
-*.temp
-*.bak
-*.swp
-*.swo
-
-### JVM Diagnostic Files ###
-hs_err_pid*
-replay_pid*
-*.hprof
+# Logs
+*.log

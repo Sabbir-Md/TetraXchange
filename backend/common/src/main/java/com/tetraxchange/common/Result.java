@@ -1,4 +1,4 @@
-package com.tetraxchange.common.entity;
+package com.tetraxchange.common;
 
 import lombok.Data;
 
