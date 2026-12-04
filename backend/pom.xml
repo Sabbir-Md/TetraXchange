@@ -17,6 +17,7 @@
         <module>service-user</module>
         <module>service-notification</module>
         <module>service-identity</module>
+        <module>service-moderation</module>
     </modules>
 
 
