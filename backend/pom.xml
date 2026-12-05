@@ -17,7 +17,6 @@
         <module>service-user</module>
         <module>service-notification</module>
         <module>service-identity</module>
-        <module>service-ai</module>
     </modules>
 
 
