@@ -1,0 +1,14 @@
+server:
+  port: 8073
+
+spring:
+  application:
+    name: service-search
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:true}
+        server-addr: 127.0.0.1:8848
+
+product:
+  base-url: "${PRODUCT_BASE_URL:http://127.0.0.1:8072}"
