@@ -1,10 +1,15 @@
 server:
-  port: 8072
-
+  port: 8077
+logging:
+  level:
+    com:
+      mall:
+        mybatisplusdemo:
+          mapper: debug
+      hexadecimal: debug
 spring:
   application:
     name: service-product
-
   cloud:
     nacos:
       discovery:
@@ -12,11 +17,10 @@ spring:
         server-addr: 127.0.0.1:8848
 
   datasource:
-    url: "jdbc:mysql://localhost:3306/tetraxchange?serverTimezone=Asia/Shanghai"
-    username: root
-    password: "12345"
+    url: jdbc:mysql://localhost:3306/tetraxchange?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 mybatis-plus:
-  configuration:
-    map-underscore-to-camel-case: true
+  mapper-locations: classpath:mapper/*.xml

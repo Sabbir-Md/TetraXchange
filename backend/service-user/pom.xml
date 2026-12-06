@@ -26,14 +26,14 @@
 
 <dependencies>
     <!-- Import entity classes -->
-    <dependency>
-        <groupId>com.tetraverse</groupId>
+<!--    <dependency>-->
+<!--        <groupId>com.tetraverse</groupId>-->
 
-        <artifactId>TetraXchange</artifactId>
+<!--        <artifactId>TetraXchange</artifactId>-->
 
-        <version>1.0-SNAPSHOT</version>
+<!--        <version>1.0-SNAPSHOT</version>-->
 
-    </dependency>
+<!--    </dependency>-->
 
     <!-- Import web project -->
     <dependency>
