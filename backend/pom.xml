@@ -24,6 +24,7 @@
         <module>service-order</module>
         <module>service-trading</module>
         <module>service-review</module>
+        <module>service-media</module>
     </modules>
 
     <properties>
