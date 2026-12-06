@@ -15,10 +15,14 @@
     <modules>
         <module>common</module>
         <module>service-user</module>
-        <module>service-notification</module>
         <module>service-identity</module>
+        <module>service-notification</module>
         <module>service-product</module>
         <module>service-ai</module>
+        <module>service-moderation</module>
+        <module>service-search</module>
+        <module>service-order</module>
+        <module>service-trading</module>
     </modules>
 
 
