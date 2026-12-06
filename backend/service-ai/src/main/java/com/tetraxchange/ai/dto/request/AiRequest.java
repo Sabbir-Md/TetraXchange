@@ -1,4 +1,3 @@
-
 package com.tetraxchange.ai.dto.request;
 
 import lombok.Data;
@@ -34,4 +33,6 @@ public class AiRequest {
     private String imageMimeType;
 
     private List<String> items;
+
+    private List<BigDecimal> comparablePrices;
 }
