@@ -1,0 +1,18 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: service-media
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:true}
+        server-addr: 127.0.0.1:8848
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+media:
+  storage-directory: "${MEDIA_STORAGE_DIRECTORY:${user.home}/.tetraxchange/media}"
