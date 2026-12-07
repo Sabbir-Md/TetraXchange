@@ -24,3 +24,10 @@ spring:
 
 mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
+
+jwt:
+  private-key-path: ${JWT_PRIVATE_KEY_PATH}
+  public-key-path: ${JWT_PUBLIC_KEY_PATH}
+  issuer: tetraxchange-identity
+  audience: tetraxchange-api
+  expiration: 3600
