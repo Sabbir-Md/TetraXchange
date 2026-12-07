@@ -24,3 +24,5 @@ spring:
 
 mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
+product:
+  base-url: ${PRODUCT_BASE_URL:http://localhost:8077}
