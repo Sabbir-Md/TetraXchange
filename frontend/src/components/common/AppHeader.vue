@@ -1,4 +1,3 @@
-
 <template>
   <header class="app-header">
     <div class="header-container">
@@ -9,30 +8,92 @@
       </router-link>
 
       <!-- Navigation -->
-      <nav class="navigation" aria-label="Main navigation">
+      <nav
+        class="navigation"
+        aria-label="Main navigation"
+      >
 
         <router-link
+          v-if="authStore.isAdmin"
           :to="{ name: 'user-management' }"
           class="nav-link"
         >
           Users
         </router-link>
 
-        <router-link
-          :to="{ name: 'my-profile' }"
-          class="nav-link"
-          :class="{
-            'account-active':
-              $route.path.startsWith('/account/')
-          }"
-        >
-          My Account
-        </router-link>
+        <template v-if="authStore.isAuthenticated">
+
+          <router-link
+            :to="{ name: 'my-profile' }"
+            class="nav-link"
+            :class="{
+              'account-active':
+                $route.path.startsWith('/account/')
+            }"
+          >
+            My Account
+          </router-link>
+
+        </template>
+
+        <template v-else>
+
+          <router-link
+            :to="{ name: 'login' }"
+            class="nav-link"
+          >
+            Sign In
+          </router-link>
+
+          <router-link
+            :to="{ name: 'register' }"
+            class="nav-link"
+          >
+            Register
+          </router-link>
+
+        </template>
 
       </nav>
 
-      <!-- Marketplace label -->
-      <div class="header-label">
+      <!-- Authenticated user -->
+      <div
+        v-if="authStore.isAuthenticated"
+        class="header-auth-actions"
+      >
+
+        <router-link
+          :to="{ name: 'my-profile' }"
+          class="header-user"
+        >
+
+          <UserAvatar
+            :user="accountStore.profile || {
+              username: authStore.username
+            }"
+            :size="34"
+          />
+
+          <span class="header-username">
+            {{ authStore.username }}
+          </span>
+
+        </router-link>
+
+        <button
+          type="button"
+          class="header-logout"
+          aria-label="Sign out"
+          title="Sign out"
+          @click="handleLogout"
+        >
+          <LogOut :size="18" />
+        </button>
+
+      </div>
+
+      <!-- Guest marketplace label -->
+      <div v-else class="header-label">
         <ShoppingBag :size="15" />
         <span>Marketplace</span>
       </div>
@@ -42,7 +103,42 @@
 </template>
 
 <script setup>
-import { ShoppingBag } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+
+import {
+  ShoppingBag,
+  LogOut
+} from 'lucide-vue-next'
+
+import UserAvatar from
+  '@/features/user/components/UserAvatar.vue'
+
+import { useAuthStore } from
+  '@/features/auth/stores/authStore'
+
+import { useAccountStore } from
+  '@/features/user/stores/accountStore'
+
+const router = useRouter()
+
+const authStore = useAuthStore()
+const accountStore = useAccountStore()
+
+async function handleLogout() {
+
+  const failure = await router.push({
+    name: 'login',
+    query: {
+      signout: '1'
+    }
+  })
+
+  if (failure) return
+
+  ElMessage.success('Signed out successfully')
+
+}
 </script>
 
 <style scoped>
@@ -214,6 +310,63 @@ import { ShoppingBag } from 'lucide-vue-next'
 
   .nav-link {
     font-size: 13px;
+  }
+}
+
+.header-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--tx-text-primary);
+}
+
+.header-username {
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--tx-border);
+  border-radius: var(--tx-radius-md);
+  background: transparent;
+  color: var(--tx-text-muted);
+  cursor: pointer;
+  transition: var(--tx-transition);
+}
+
+.header-logout:hover {
+  background: var(--tx-surface-hover);
+  color: var(--tx-danger);
+}
+
+.header-logout:focus-visible {
+  outline: 2px solid var(--tx-action);
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .header-username {
+    display: none;
+  }
+
+  .header-auth-actions {
+    gap: 8px;
   }
 }
 </style>

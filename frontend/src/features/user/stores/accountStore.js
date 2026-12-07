@@ -1,6 +1,6 @@
-
 import { defineStore } from 'pinia'
 import { userApi } from '../api/userApi'
+import { useAuthStore } from '@/features/auth/stores/authStore'
 
 export const useAccountStore = defineStore('account', {
 
@@ -9,10 +9,23 @@ export const useAccountStore = defineStore('account', {
   // ========================================
 
   state: () => ({
+
     profile: null,
+
     loading: false,
+
     saving: false,
-    error: null
+
+    error: null,
+
+    errorStatus: null,
+
+    profileMissing: false,
+
+    requestVersion: 0,
+
+    ownerSessionVersion: null
+
   }),
 
   // ========================================
@@ -22,19 +35,24 @@ export const useAccountStore = defineStore('account', {
   getters: {
 
     fullName: state => {
+
       if (!state.profile) return ''
 
       return [
         state.profile.firstName,
         state.profile.lastName
       ].filter(Boolean).join(' ')
+
     },
 
-    hasProfile: state => {
-      return state.profile !== null
-    },
+    hasProfile: state =>
+      state.profile !== null,
+
+    userId: state =>
+      state.profile?.id || null,
 
     initials: state => {
+
       if (!state.profile) return ''
 
       const first =
@@ -44,6 +62,7 @@ export const useAccountStore = defineStore('account', {
         state.profile.lastName?.charAt(0) || ''
 
       return `${first}${last}`.toUpperCase()
+
     }
 
   },
@@ -54,88 +73,251 @@ export const useAccountStore = defineStore('account', {
 
   actions: {
 
+    // Synchronize profile state with authentication
+    synchronizeSession() {
+
+      const authStore = useAuthStore()
+
+      if (
+        this.ownerSessionVersion !==
+        authStore.sessionVersion
+      ) {
+
+        this.clearProfile()
+
+        this.ownerSessionVersion =
+          authStore.sessionVersion
+
+      }
+
+      return authStore
+
+    },
+
     // Retrieve current user's profile
     async fetchProfile() {
 
-      if (this.loading || this.saving) {
+      const authStore = this.synchronizeSession()
+
+      if (!authStore.isAuthenticated) {
+
+        this.clearProfile()
+
+        this.error = 'Please sign in first'
+        this.errorStatus = 401
+
         return false
+
       }
 
+      if (this.loading || this.saving) {
+
+        return false
+
+      }
+
+      const version = ++this.requestVersion
+
+      const sessionVersion =
+        authStore.sessionVersion
+
+      const isCurrent = () =>
+        version === this.requestVersion &&
+        sessionVersion === authStore.sessionVersion
+
       this.loading = true
-      this.error = null
+
+      this.profileMissing = false
+
+      this.clearError()
 
       try {
 
-        this.profile = await userApi.getMyProfile()
+        const profile =
+          await userApi.getMyProfile()
 
-        if (!this.profile) {
-          throw new Error('Profile not found')
+        if (!isCurrent()) return false
+
+        if (
+          !profile?.id ||
+          profile.identityId !== authStore.identityId
+        ) {
+
+          throw new Error(
+            'Invalid profile response'
+          )
+
         }
+
+        this.profile = profile
 
         return true
 
       } catch (error) {
+
+        if (!isCurrent()) return false
 
         this.profile = null
 
-        this.error =
-          error.message || 'Unable to load profile'
+        this.errorStatus =
+          error.status || null
+
+        if (error.status === 404) {
+
+          this.profileMissing = true
+
+        } else {
+
+          this.error =
+            error.message || 'Unable to load profile'
+
+        }
 
         return false
 
       } finally {
 
-        this.loading = false
+        if (version === this.requestVersion) {
+
+          this.loading = false
+
+        }
 
       }
+
     },
 
-    // Update current user's profile
+    // Create authenticated user's profile
+    async createProfile(request) {
+
+      return this.saveProfile(request, true)
+
+    },
+
+    // Update authenticated user's profile
     async updateProfile(request) {
 
-      if (this.saving || this.loading || !this.profile) {
+      this.synchronizeSession()
+
+      if (!this.profile) {
+
+        this.error = 'User profile is not loaded'
+
         return false
+
       }
 
+      return this.saveProfile(request, false)
+
+    },
+
+    // Shared profile saving operation
+    async saveProfile(request, creating) {
+
+      const authStore = this.synchronizeSession()
+
+      if (!authStore.isAuthenticated) {
+
+        this.clearProfile()
+
+        this.error = 'Please sign in first'
+        this.errorStatus = 401
+
+        return false
+
+      }
+
+      if (this.saving || this.loading) {
+
+        return false
+
+      }
+
+      const version = ++this.requestVersion
+
+      const sessionVersion =
+        authStore.sessionVersion
+
+      const isCurrent = () =>
+        version === this.requestVersion &&
+        sessionVersion === authStore.sessionVersion
+
       this.saving = true
-      this.error = null
+
+      this.clearError()
 
       try {
 
-        this.profile =
-          await userApi.updateMyProfile(request)
+        const profile = creating
+
+          ? await userApi.createProfile(request)
+
+          : await userApi.updateMyProfile(request)
+
+        if (!isCurrent()) return false
+
+        if (
+          !profile?.id ||
+          profile.identityId !== authStore.identityId
+        ) {
+
+          throw new Error(
+            'Invalid profile response'
+          )
+
+        }
+
+        this.profile = profile
+
+        this.profileMissing = false
 
         return true
 
       } catch (error) {
 
+        if (!isCurrent()) return false
+
+        this.errorStatus =
+          error.status || null
+
         this.error =
-          error.message || 'Unable to update profile'
+          error.message || 'Unable to save profile'
 
         return false
 
       } finally {
 
-        this.saving = false
+        if (version === this.requestVersion) {
+
+          this.saving = false
+
+        }
 
       }
+
     },
 
-    // Clear existing error
+    // Clear existing errors
     clearError() {
+
       this.error = null
+
+      this.errorStatus = null
+
     },
 
-    // Clear account state
+    // Clear profile and invalidate old requests
     clearProfile() {
 
-      if (this.loading || this.saving) {
-        return false
-      }
+      const nextVersion =
+        this.requestVersion + 1
 
       this.$reset()
 
+      this.requestVersion = nextVersion
+
       return true
+
     }
 
   }

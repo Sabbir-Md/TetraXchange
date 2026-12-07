@@ -38,16 +38,17 @@
 
       </div>
 
-      <el-form-item
-        label="Avatar URL"
-        prop="avatarUrl"
-      >
-        <el-input
-          v-model="form.avatarUrl"
-          placeholder="https://example.com/avatar.jpg"
-          clearable
-        />
-      </el-form-item>
+        <el-form-item
+          label="Avatar URL"
+          prop="avatarUrl"
+        >
+          <el-input
+            v-model="form.avatarUrl"
+            placeholder="https://example.com/avatar.jpg"
+            maxlength="2048"
+            clearable
+          />
+        </el-form-item>
 
     </section>
 
@@ -106,7 +107,7 @@
         <el-input
           v-model="form.phoneNumber"
           placeholder="Enter phone number"
-          maxlength="25"
+          maxlength="20"
           clearable
         />
       </el-form-item>
@@ -185,7 +186,12 @@ import {
 
 import UserAvatar from './UserAvatar.vue'
 
+// ==========================================
+// Component properties
+// ==========================================
+
 const props = defineProps({
+
   profile: {
     type: Object,
     required: true
@@ -195,6 +201,7 @@ const props = defineProps({
     type: Boolean,
     default: false
   }
+
 })
 
 const emit = defineEmits([
@@ -205,69 +212,195 @@ const emit = defineEmits([
 
 const formRef = ref(null)
 
-// Extract editable fields only
+// ==========================================
+// Editable profile fields
+// ==========================================
+
 function editableProfile(profile) {
+
   return {
+
     firstName: profile.firstName || '',
+
     lastName: profile.lastName || '',
+
     phoneNumber: profile.phoneNumber || '',
+
     bio: profile.bio || '',
+
     avatarUrl: profile.avatarUrl || ''
+
   }
+
 }
 
 const form = reactive(
   editableProfile(props.profile)
 )
 
-// Validate avatar URL
+// ==========================================
+// Avatar URL validation
+// ==========================================
+
 function validAvatar(value) {
 
   if (!value || !value.trim()) {
     return true
   }
 
+  const address = value.trim()
+
+  if (address.length > 2048) {
+    return false
+  }
+
   try {
-    const url = new URL(value.trim())
+
+    const url = new URL(address)
 
     return (
-      url.protocol === 'https:' ||
-      url.protocol === 'http:'
+
+      /^https?:\/\//i.test(address) &&
+
+      (
+        url.protocol === 'https:' ||
+        url.protocol === 'http:'
+      ) &&
+
+      Boolean(url.hostname) &&
+
+      !url.username &&
+
+      !url.password
+
     )
 
   } catch {
+
     return false
+
   }
+
 }
 
+// ==========================================
 // Live avatar preview
+// ==========================================
+
 const avatarPreview = computed(() => ({
+
   firstName: form.firstName,
+
   lastName: form.lastName,
+
   avatarUrl: validAvatar(form.avatarUrl)
     ? form.avatarUrl.trim()
     : null
+
 }))
 
-// Detect unsaved changes
+// ==========================================
+// Unsaved changes detection
+// ==========================================
+
 const hasChanges = computed(() =>
+
   JSON.stringify(form) !==
   JSON.stringify(editableProfile(props.profile))
+
 )
 
-// Form validation
+// ==========================================
+// Name validation
+// ==========================================
+
+function validateName(rule, value, callback) {
+
+  const name = (value || '').trim()
+
+  if (!name) {
+
+    callback(new Error('Name is required'))
+
+    return
+
+  }
+
+  if (name.length > 50) {
+
+    callback(new Error(
+      'Name cannot exceed 50 characters'
+    ))
+
+    return
+
+  }
+
+  if (/[\u0000-\u001F\u007F-\u009F]/.test(name)) {
+
+    callback(new Error(
+      'Name contains invalid characters'
+    ))
+
+    return
+
+  }
+
+  callback()
+
+}
+
+// ==========================================
+// Phone number validation
+// ==========================================
+
+function validatePhone(rule, value, callback) {
+
+  const phone = (value || '').trim()
+
+  // Phone number is optional
+  if (!phone) {
+
+    callback()
+
+    return
+
+  }
+
+  const digits = phone.replace(/\D/g, '')
+
+  const valid =
+
+    /^[+0-9()\-\s]{5,20}$/.test(phone) &&
+
+    digits.length >= 5 &&
+
+    digits.length <= 15
+
+  if (!valid) {
+
+    callback(new Error(
+      'Enter a valid phone number'
+    ))
+
+    return
+
+  }
+
+  callback()
+
+}
+
+// ==========================================
+// Form validation rules
+// ==========================================
+
 const rules = {
 
   firstName: [
     {
       required: true,
-      whitespace: true,
-      message: 'First name is required',
-      trigger: 'blur'
-    },
-    {
-      max: 50,
-      message: 'Maximum 50 characters',
+      validator: validateName,
       trigger: 'blur'
     }
   ],
@@ -275,42 +408,14 @@ const rules = {
   lastName: [
     {
       required: true,
-      whitespace: true,
-      message: 'Last name is required',
-      trigger: 'blur'
-    },
-    {
-      max: 50,
-      message: 'Maximum 50 characters',
+      validator: validateName,
       trigger: 'blur'
     }
   ],
 
   phoneNumber: [
     {
-      validator: (_, value, callback) => {
-
-        if (!value || !value.trim()) {
-          callback()
-          return
-        }
-
-        const digits = value.replace(/\D/g, '')
-
-        const valid =
-          /^[+0-9()\s-]+$/.test(value) &&
-          digits.length >= 7 &&
-          digits.length <= 15
-
-        if (valid) {
-          callback()
-        } else {
-          callback(
-            new Error('Enter a valid phone number')
-          )
-        }
-
-      },
+      validator: validatePhone,
       trigger: 'blur'
     }
   ],
@@ -319,15 +424,20 @@ const rules = {
     {
       validator: (_, value, callback) => {
 
-        if (validAvatar(value)) {
-          callback()
-        } else {
-          callback(
-            new Error('Enter a valid HTTP or HTTPS URL')
-          )
+        if (!validAvatar(value)) {
+
+          callback(new Error(
+            'Enter a valid HTTP or HTTPS URL without credentials'
+          ))
+
+          return
+
         }
 
+        callback()
+
       },
+
       trigger: 'blur'
     }
   ],
@@ -342,7 +452,10 @@ const rules = {
 
 }
 
+// ==========================================
 // Reset form to saved profile
+// ==========================================
+
 function resetForm() {
 
   Object.assign(
@@ -351,30 +464,52 @@ function resetForm() {
   )
 
   formRef.value?.clearValidate()
+
 }
 
-// Synchronize when saved profile changes
+// ==========================================
+// Synchronize saved profile changes
+// ==========================================
+
 watch(
   () => props.profile,
   resetForm
 )
 
-// Inform parent about unsaved changes
+// ==========================================
+// Notify parent about unsaved changes
+// ==========================================
+
 watch(
+
   hasChanges,
+
   value => emit('dirty-change', value),
-  { immediate: true }
+
+  {
+    immediate: true
+  }
+
 )
 
-// Validate and submit
+// ==========================================
+// Validate and submit profile
+// ==========================================
+
 async function submitForm() {
 
   if (
+
     !formRef.value ||
+
     props.saving ||
+
     !hasChanges.value
+
   ) {
+
     return
+
   }
 
   const valid = await formRef.value
@@ -383,13 +518,21 @@ async function submitForm() {
 
   if (!valid) return
 
+  // Submit editable fields only
   emit('save', {
+
     firstName: form.firstName.trim(),
+
     lastName: form.lastName.trim(),
+
     phoneNumber: form.phoneNumber.trim(),
+
     bio: form.bio.trim(),
+
     avatarUrl: form.avatarUrl.trim()
+
   })
+
 }
 </script>
 

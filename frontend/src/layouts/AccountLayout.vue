@@ -1,4 +1,3 @@
-
 <template>
   <div class="account-layout">
 
@@ -19,16 +18,6 @@
 
     </div>
 
-    <el-alert
-      v-if="mockMode"
-      class="development-alert"
-      title="Development Mode"
-      description="Profile changes are saved locally until the authentication service is connected."
-      type="info"
-      :closable="false"
-      show-icon
-    />
-
     <div class="account-grid">
 
       <AccountSidebar />
@@ -47,10 +36,6 @@ import { ChevronRight } from 'lucide-vue-next'
 
 import AccountSidebar from
   '@/features/user/components/AccountSidebar.vue'
-
-const mockMode =
-  process.env.NODE_ENV === 'development' &&
-  process.env.VUE_APP_USE_MOCK_ACCOUNT === 'true'
 </script>
 
 <style scoped>

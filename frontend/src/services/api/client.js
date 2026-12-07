@@ -1,37 +1,135 @@
-
 import axios from 'axios'
 
-const apiClient = axios.create({
-  baseURL: process.env.VUE_APP_API_BASE_URL || '/api',
-  timeout: 10000,
+const SESSION_KEY = 'tetraxchange.auth.session'
 
-  headers: {
-    'Content-Type': 'application/json'
-  }
+const apiClient = axios.create({
+
+  baseURL: '/api',
+
+  timeout: 10000
+
 })
 
+// ========================================
+// Request interceptor
+// ========================================
+
+apiClient.interceptors.request.use(
+
+  config => {
+
+    // Restrict requests to the application API
+    if (
+      config.baseURL !== '/api' ||
+      typeof config.url !== 'string' ||
+      !config.url.startsWith('/') ||
+      config.url.startsWith('//') ||
+      config.url.includes('\\')
+    ) {
+      throw new Error('Invalid API destination')
+    }
+
+    const publicAuthEndpoints = [
+      '/identity/Login',
+      '/identity/Register'
+    ]
+
+    if (publicAuthEndpoints.includes(config.url)) {
+      return config
+    }
+
+    try {
+
+      const stored = sessionStorage.getItem(SESSION_KEY)
+
+      const session = stored
+        ? JSON.parse(stored)
+        : null
+
+      if (
+        session?.accessToken &&
+        session.expiresAt > Date.now()
+      ) {
+
+        config.headers = config.headers || {}
+
+        config.headers.Authorization =
+          `Bearer ${session.accessToken}`
+
+      }
+
+    } catch {
+
+      // Ignore unavailable or invalid session storage
+
+    }
+
+    return config
+
+  },
+
+  error => Promise.reject(error)
+
+)
+
+// ========================================
+// Response interceptor
+// ========================================
+
 apiClient.interceptors.response.use(
+
   response => {
+
     const result = response.data
 
-    if (result.code !== 200) {
-      return Promise.reject(
-        new Error(result.msg || 'Request failed')
+    if (result?.code !== 200) {
+
+      const error = new Error(
+        result?.msg || 'Request failed'
       )
+
+      error.status = response.status
+      error.code = result?.code
+
+      return Promise.reject(error)
+
     }
 
     return result.data
+
   },
 
   error => {
-    return Promise.reject(
-      new Error(
-        error.response?.data?.msg ||
-        error.message ||
-        'Unable to connect to the server'
-      )
+
+    const status = error.response?.status
+    const response = error.response?.data
+
+    const messages = {
+      400: 'Invalid request',
+      401: 'Authentication required or invalid credentials',
+      403: 'Access denied',
+      404: 'Requested resource not found',
+      409: 'Resource already exists',
+      500: 'Internal server error'
+    }
+
+    const apiError = new Error(
+
+      response?.msg ||
+      response?.message ||
+      messages[status] ||
+      error.message ||
+      'Unable to connect to the server'
+
     )
+
+    apiError.status = status
+    apiError.code = response?.code
+
+    return Promise.reject(apiError)
+
   }
+
 )
 
 export default apiClient
