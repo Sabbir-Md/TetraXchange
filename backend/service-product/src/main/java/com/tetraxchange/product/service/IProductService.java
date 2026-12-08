@@ -9,13 +9,40 @@ import com.tetraxchange.product.entity.Product;
 
 public interface IProductService extends IService<Product> {
 
+    // Public product details
     ProductResponse findById(long id);
 
-    PageResponse<ProductResponse> findAll(String keyword, String category, int page, int size);
+    // Public product catalog
+    PageResponse<ProductResponse> findAll(
+            String keyword,
+            String category,
+            int page,
+            int size
+    );
 
-    ProductResponse createProduct(CreateProductRequest request);
+    // Authenticated seller's listings
+    PageResponse<ProductResponse> findMyListings(
+            String accessToken,
+            int page,
+            int size
+    );
 
-    ProductResponse updateProduct(long id, UpdateProductRequest request);
+    // Create product for authenticated seller
+    ProductResponse createProduct(
+            CreateProductRequest request,
+            String accessToken
+    );
 
-    void deleteProduct(long id);
+    // Update product owned by authenticated seller
+    ProductResponse updateProduct(
+            long id,
+            UpdateProductRequest request,
+            String accessToken
+    );
+
+    // Delete product owned by authenticated seller
+    void deleteProduct(
+            long id,
+            String accessToken
+    );
 }
