@@ -1,15 +1,14 @@
 server:
   port: 8077
+
 logging:
   level:
-    com:
-      mall:
-        mybatisplusdemo:
-          mapper: debug
-      hexadecimal: debug
+    com.tetraxchange.product.mapper: info
+
 spring:
   application:
     name: service-product
+
   cloud:
     nacos:
       discovery:
@@ -24,3 +23,11 @@ spring:
 
 mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
+
+jwt:
+  public-key-path: ${JWT_PUBLIC_KEY_PATH}
+  issuer: tetraxchange-identity
+  audience: tetraxchange-api
+
+user:
+  base-url: ${USER_BASE_URL:http://localhost:8071}
