@@ -80,8 +80,12 @@ apiClient.interceptors.response.use(
 
   response => {
 
-    const result = response.data
+  // Successful DELETE requests may return no content
+  if (response.status === 204) {
+    return null
+  }
 
+  const result = response.data
     if (result?.code !== 200) {
 
       const error = new Error(
@@ -105,13 +109,17 @@ apiClient.interceptors.response.use(
     const response = error.response?.data
 
     const messages = {
-      400: 'Invalid request',
-      401: 'Authentication required or invalid credentials',
-      403: 'Access denied',
-      404: 'Requested resource not found',
-      409: 'Resource already exists',
-      500: 'Internal server error'
-    }
+  400: 'Invalid request',
+  401: 'Authentication required or invalid credentials',
+  403: 'Access denied',
+  404: 'Requested resource not found',
+  409: 'Resource already exists',
+  413: 'The uploaded file is too large',
+  415: 'Unsupported file type',
+  422: 'Unable to process the request',
+  500: 'Internal server error',
+  503: 'Service temporarily unavailable'
+}
 
     const apiError = new Error(
 

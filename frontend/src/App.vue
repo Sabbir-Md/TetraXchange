@@ -16,17 +16,16 @@ import {
   useRoute
 } from 'vue-router'
 
-import { useAuthStore } from
-  '@/features/auth/stores/authStore'
-
-import { useAccountStore } from
-  '@/features/user/stores/accountStore'
+import { useAuthStore } from '@/features/auth/stores/authStore'
+import { useAccountStore } from '@/features/user/stores/accountStore'
+import { useOrderStore } from '@/features/order/stores/orderStore'
 
 const router = useRouter()
 const route = useRoute()
 
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
+const orderStore = useOrderStore()
 
 // ========================================
 // Authentication session synchronization

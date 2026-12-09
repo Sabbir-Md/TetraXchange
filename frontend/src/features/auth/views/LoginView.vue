@@ -243,17 +243,19 @@ async function handleLogin() {
     const profileLoaded =
       await accountStore.fetchProfile()
 
-    if (profileLoaded) {
+if (profileLoaded) {
 
-      ElMessage.success('Welcome back!')
+  ElMessage.success('Welcome back!')
 
-      await router.replace({
-        name: 'my-profile'
-      })
+  await router.replace({
+    name: authStore.isAdmin
+      ? 'user-management'
+      : 'home'
+  })
 
-      return
+  return
 
-    }
+}
 
     if (accountStore.profileMissing) {
 

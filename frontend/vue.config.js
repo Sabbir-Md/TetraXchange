@@ -24,6 +24,52 @@ module.exports = defineConfig({
         pathRewrite: {
           '^/api': ''
         }
+      },
+
+      // Product Service
+      '/api/product': {
+        target: 'http://localhost:8077',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': ''
+        }
+      },
+
+      '/api/orders': {
+    target: 'http://localhost:8076',
+    changeOrigin: true,
+    pathRewrite: {
+        '^/api': ''
+    }
+},
+
+      // Media Service
+      '/api/media': {
+        target: 'http://localhost:8081',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': ''
+        }
+      },
+
+      // Search Service
+      '/api/search': {
+        target: 'http://localhost:8079',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': ''
+        }
+      },
+
+      // AI Service
+      '/api/ai': {
+        target: 'http://localhost:8095',
+        changeOrigin: true,
+        timeout: 280000,
+        proxyTimeout: 280000,
+        pathRewrite: {
+          '^/api': ''
+        }
       }
 
     }

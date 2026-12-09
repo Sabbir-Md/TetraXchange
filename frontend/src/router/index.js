@@ -1,3 +1,4 @@
+
 import {
   createRouter,
   createWebHashHistory
@@ -72,18 +73,52 @@ const routes = [
     }
   },
 
-  // Marketplace routes
+  // ========================================
+  // Marketplace Routes
+  // ========================================
+
   {
     path: '/',
     component: MainLayout,
 
     children: [
 
-      // Temporary homepage destination
+      // Marketplace homepage
       {
         path: '',
-        redirect: {
-          name: 'my-profile'
+        name: 'home',
+
+        component: () =>
+          import('@/views/HomeView.vue'),
+
+        meta: {
+          title: 'Marketplace'
+        }
+      },
+
+      // Product catalog
+      {
+        path: 'products',
+        name: 'product-catalog',
+
+        component: () =>
+          import('@/features/product/views/ProductCatalogView.vue'),
+
+        meta: {
+          title: 'Explore Marketplace'
+        }
+      },
+
+      // Public product details
+      {
+        path: 'products/:id',
+        name: 'product-details',
+
+        component: () =>
+          import('@/features/product/views/ProductDetailsView.vue'),
+
+        meta: {
+          title: 'Product Details'
         }
       },
 
@@ -100,7 +135,107 @@ const routes = [
         }
       },
 
-      // Account routes
+      // AI Studio
+      {
+        path: 'ai',
+        name: 'ai-studio',
+
+        component: () =>
+          import('@/features/ai/views/AiStudioView.vue'),
+
+        meta: {
+          title: 'AI Studio',
+          requiresAuth: true,
+          requiresProfile: true
+        }
+      },
+
+      // ========================================
+      // Order Service Routes
+      // ========================================
+
+      // Buyer purchases and seller sales
+      {
+        path: 'orders',
+        name: 'my-orders',
+
+        component: () =>
+          import('@/features/order/views/OrdersView.vue'),
+
+        meta: {
+          title: 'My Orders',
+          requiresAuth: true,
+          requiresProfile: true,
+          requiresMarketplaceUser: true
+        }
+      },
+
+      // Compatibility redirect
+      {
+        path: 'account/orders',
+
+        redirect: to => ({
+          name: 'my-orders',
+          query: to.query
+        })
+      },
+
+      // ========================================
+      // Seller Routes
+      // ========================================
+
+      // My Listings
+      {
+        path: 'seller/listings',
+        name: 'my-listings',
+
+        component: () =>
+          import('@/features/product/views/MyListingsView.vue'),
+
+        meta: {
+          title: 'My Listings',
+          requiresAuth: true,
+          requiresProfile: true,
+          requiresSeller: true
+        }
+      },
+
+      // Create Product
+      {
+        path: 'seller/listings/create',
+        name: 'create-product',
+
+        component: () =>
+          import('@/features/product/views/CreateProductView.vue'),
+
+        meta: {
+          title: 'Create Listing',
+          requiresAuth: true,
+          requiresProfile: true,
+          requiresSeller: true
+        }
+      },
+
+      // Edit Product
+      {
+        path: 'seller/listings/:id/edit',
+        name: 'edit-product',
+
+        component: () =>
+          import('@/features/product/views/EditProductView.vue'),
+
+        meta: {
+          title: 'Edit Listing',
+          requiresAuth: true,
+          requiresProfile: true,
+          requiresSeller: true
+        }
+      },
+
+      // ========================================
+      // Account Routes
+      // ========================================
+
       {
         path: 'account',
         component: AccountLayout,
@@ -225,7 +360,11 @@ router.beforeEach(async to => {
   ) {
 
     return {
-      name: 'login'
+      name: 'login',
+
+      query: {
+        redirect: to.fullPath
+      }
     }
 
   }
@@ -238,7 +377,9 @@ router.beforeEach(async to => {
   ) {
 
     return {
-      name: 'my-profile'
+      name: authStore.isAdmin
+        ? 'user-management'
+        : 'home'
     }
 
   }
@@ -251,6 +392,32 @@ router.beforeEach(async to => {
 
     return {
       name: 'my-profile'
+    }
+
+  }
+
+  // Restrict seller-only marketplace routes
+  if (
+    to.meta.requiresSeller &&
+    !authStore.isSeller
+  ) {
+
+    return {
+      name: 'my-profile'
+    }
+
+  }
+
+  // Restrict buyer and seller marketplace routes
+  if (
+    to.meta.requiresMarketplaceUser &&
+    !['BUYER', 'SELLER'].includes(authStore.role)
+  ) {
+
+    return {
+      name: authStore.isAdmin
+        ? 'user-management'
+        : 'home'
     }
 
   }
@@ -283,7 +450,11 @@ router.beforeEach(async to => {
       if (!authStore.isAuthenticated) {
 
         return {
-          name: 'login'
+          name: 'login',
+
+          query: {
+            redirect: to.fullPath
+          }
         }
 
       }

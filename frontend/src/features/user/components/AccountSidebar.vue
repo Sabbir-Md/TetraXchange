@@ -1,4 +1,3 @@
-
 <template>
   <aside class="account-sidebar">
 
@@ -9,6 +8,7 @@
 
     <div class="sidebar-divider"></div>
 
+    <!-- Account Settings -->
     <p class="sidebar-title">
       Account Settings
     </p>
@@ -24,19 +24,23 @@
         :class="{ active: profileActive }"
       >
         <UserRound :size="19" />
+
         <span>My Profile</span>
+
         <ChevronRight
           :size="15"
           class="nav-arrow"
         />
       </router-link>
 
+      <!-- Upcoming account features -->
       <div
         v-for="item in upcomingItems"
         :key="item.label"
         class="nav-item disabled"
         aria-disabled="true"
       >
+
         <component
           :is="item.icon"
           :size="19"
@@ -47,7 +51,106 @@
         <small class="coming-soon">
           Soon
         </small>
+
       </div>
+
+    </nav>
+
+    <!-- Seller workspace -->
+    <template
+      v-if="authStore.isAuthenticated && authStore.isSeller"
+    >
+
+      <div class="sidebar-divider"></div>
+
+      <p class="sidebar-title">
+        Seller Workspace
+      </p>
+
+      <nav
+        class="sidebar-navigation"
+        aria-label="Seller workspace"
+      >
+
+        <router-link
+          :to="{ name: 'my-listings' }"
+          class="nav-item"
+        >
+
+          <Package :size="19" />
+
+          <span>My Listings</span>
+
+          <ChevronRight
+            :size="15"
+            class="nav-arrow"
+          />
+
+        </router-link>
+
+        <router-link
+          :to="{ name: 'create-product' }"
+          class="nav-item"
+        >
+
+          <CirclePlus :size="19" />
+
+          <span>Create Listing</span>
+
+          <ChevronRight
+            :size="15"
+            class="nav-arrow"
+          />
+
+        </router-link>
+
+      </nav>
+
+    </template>
+
+    <!-- Marketplace -->
+    <div class="sidebar-divider"></div>
+
+    <p class="sidebar-title">
+      Marketplace
+    </p>
+
+    <nav
+      class="sidebar-navigation"
+      aria-label="Marketplace navigation"
+    >
+
+      <router-link
+        :to="{ name: 'home' }"
+        class="nav-item"
+      >
+
+        <House :size="19" />
+
+        <span>Home</span>
+
+        <ChevronRight
+          :size="15"
+          class="nav-arrow"
+        />
+
+      </router-link>
+
+      <router-link
+        :to="{ name: 'product-catalog' }"
+        class="nav-item"
+      >
+
+        <ShoppingBag :size="19" />
+
+        <span>Explore Products</span>
+
+        <ChevronRight
+          :size="15"
+          class="nav-arrow"
+        />
+
+      </router-link>
 
     </nav>
 
@@ -72,10 +175,18 @@ import {
   Shield,
   Bell,
   ChevronRight,
-  ShieldCheck
+  ShieldCheck,
+  Package,
+  CirclePlus,
+  House,
+  ShoppingBag
 } from 'lucide-vue-next'
 
+import { useAuthStore } from
+  '@/features/auth/stores/authStore'
+
 const route = useRoute()
+const authStore = useAuthStore()
 
 const profileActive = computed(() =>
   ['my-profile', 'edit-profile'].includes(route.name)
@@ -162,6 +273,7 @@ const upcomingItems = [
 
   font-size: 13px;
   font-weight: 500;
+  text-decoration: none;
 
   transition:
     background var(--tx-transition),
@@ -173,11 +285,17 @@ const upcomingItems = [
   color: var(--tx-action);
 }
 
-.nav-item.active {
+.nav-item.active,
+.nav-item.router-link-exact-active {
   background: var(--tx-primary-soft);
   border-color: var(--tx-primary-border);
   color: var(--tx-action);
   font-weight: 600;
+}
+
+.nav-item:focus-visible {
+  outline: 2px solid var(--tx-action);
+  outline-offset: 2px;
 }
 
 .nav-arrow {
