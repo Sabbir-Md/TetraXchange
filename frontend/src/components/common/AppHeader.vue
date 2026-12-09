@@ -4,26 +4,93 @@
     <div class="header-container">
 
       <!-- Brand -->
-      <router-link to="/" class="brand">
+      <router-link
+        :to="{ name: 'home' }"
+        class="brand"
+      >
         Tetra<span>X</span>change
       </router-link>
 
-      <!-- Navigation -->
-      <nav class="navigation" aria-label="Main navigation">
+      <!-- Main navigation -->
+      <nav
+        class="navigation"
+        aria-label="Main navigation"
+      >
 
+        <!-- Home -->
         <router-link
+          :to="{ name: 'home' }"
+          class="nav-link"
+        >
+          Home
+        </router-link>
+
+        <!-- Marketplace -->
+        <router-link
+          :to="{ name: 'product-catalog' }"
+          class="nav-link"
+          :class="{
+            'section-active': $route.path.startsWith('/products')
+          }"
+        >
+          Marketplace
+        </router-link>
+
+        <!-- AI Studio -->
+        <router-link
+          v-if="authStore.isAuthenticated"
+          :to="{ name: 'ai-studio' }"
+          class="nav-link"
+        >
+          AI Studio
+        </router-link>
+
+        <!-- Order navigation -->
+        <router-link
+          v-if="
+            authStore.isAuthenticated &&
+            ['BUYER', 'SELLER'].includes(authStore.role)
+          "
+          :to="{ name: 'my-orders' }"
+          class="nav-link"
+        >
+          My Orders
+        </router-link>
+
+        <!-- Seller navigation -->
+        <router-link
+          v-if="
+            authStore.isAuthenticated &&
+            authStore.isSeller
+          "
+          :to="{ name: 'my-listings' }"
+          class="nav-link"
+          :class="{
+            'section-active': $route.path.startsWith('/seller/')
+          }"
+        >
+          My Listings
+        </router-link>
+
+        <!-- Administrator navigation -->
+        <router-link
+          v-if="
+            authStore.isAuthenticated &&
+            authStore.isAdmin
+          "
           :to="{ name: 'user-management' }"
           class="nav-link"
         >
           Users
         </router-link>
 
+        <!-- Account navigation -->
         <router-link
+          v-if="authStore.isAuthenticated"
           :to="{ name: 'my-profile' }"
           class="nav-link"
           :class="{
-            'account-active':
-              $route.path.startsWith('/account/')
+            'section-active': $route.path.startsWith('/account/')
           }"
         >
           My Account
@@ -31,10 +98,72 @@
 
       </nav>
 
-      <!-- Marketplace label -->
-      <div class="header-label">
-        <ShoppingBag :size="15" />
-        <span>Marketplace</span>
+      <!-- Authenticated user -->
+      <div
+        v-if="authStore.isAuthenticated"
+        class="header-auth-actions"
+      >
+
+        <!-- Seller action -->
+        <router-link
+          v-if="authStore.isSeller"
+          :to="{ name: 'create-product' }"
+          class="sell-button"
+        >
+          <Plus :size="18" />
+          <span>Sell</span>
+        </router-link>
+
+        <!-- User profile -->
+        <router-link
+          :to="{ name: 'my-profile' }"
+          class="header-user"
+          aria-label="My profile"
+        >
+
+          <UserAvatar
+            :user="accountStore.profile || {
+              username: authStore.username
+            }"
+            :size="34"
+          />
+
+          <span class="header-username">
+            {{ authStore.username }}
+          </span>
+
+        </router-link>
+
+        <!-- Sign out -->
+        <button
+          type="button"
+          class="header-logout"
+          aria-label="Sign out"
+          title="Sign out"
+          @click="handleLogout"
+        >
+          <LogOut :size="18" />
+        </button>
+
+      </div>
+
+      <!-- Guest actions -->
+      <div v-else class="header-guest-actions">
+
+        <router-link
+          :to="{ name: 'login' }"
+          class="sign-in-link"
+        >
+          Sign In
+        </router-link>
+
+        <router-link
+          :to="{ name: 'register' }"
+          class="register-button"
+        >
+          Register
+        </router-link>
+
       </div>
 
     </div>
@@ -42,7 +171,42 @@
 </template>
 
 <script setup>
-import { ShoppingBag } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+
+import {
+  Plus,
+  LogOut
+} from 'lucide-vue-next'
+
+import UserAvatar from
+  '@/features/user/components/UserAvatar.vue'
+
+import { useAuthStore } from
+  '@/features/auth/stores/authStore'
+
+import { useAccountStore } from
+  '@/features/user/stores/accountStore'
+
+const router = useRouter()
+
+const authStore = useAuthStore()
+const accountStore = useAccountStore()
+
+async function handleLogout() {
+
+  const failure = await router.push({
+    name: 'login',
+    query: {
+      signout: '1'
+    }
+  })
+
+  if (failure) return
+
+  ElMessage.success('Signed out successfully')
+
+}
 </script>
 
 <style scoped>
@@ -55,8 +219,6 @@ import { ShoppingBag } from 'lucide-vue-next'
   border-bottom: 1px solid var(--tx-border);
   box-shadow: var(--tx-shadow-sm);
 }
-
-/* Header container */
 
 .header-container {
   max-width: var(--tx-container-width);
@@ -77,6 +239,8 @@ import { ShoppingBag } from 'lucide-vue-next'
 ========================================== */
 
 .brand {
+  flex-shrink: 0;
+
   color: var(--tx-text-primary);
   font-family: var(--tx-font-heading);
   font-size: 28px;
@@ -84,6 +248,7 @@ import { ShoppingBag } from 'lucide-vue-next'
   letter-spacing: -1px;
 
   white-space: nowrap;
+  text-decoration: none;
 
   transition: color var(--tx-transition);
 }
@@ -97,17 +262,21 @@ import { ShoppingBag } from 'lucide-vue-next'
 }
 
 /* ==========================================
-   Navigation
+   Main Navigation
 ========================================== */
 
 .navigation {
   display: flex;
   align-items: center;
-  gap: 32px;
+  justify-content: center;
+
+  min-width: 0;
+  gap: 24px;
 }
 
 .nav-link {
   position: relative;
+  flex-shrink: 0;
 
   padding: 8px 0;
 
@@ -116,6 +285,7 @@ import { ShoppingBag } from 'lucide-vue-next'
   font-weight: 500;
 
   white-space: nowrap;
+  text-decoration: none;
 
   transition: color var(--tx-transition);
 }
@@ -124,16 +294,14 @@ import { ShoppingBag } from 'lucide-vue-next'
   color: var(--tx-action);
 }
 
-/* Active navigation */
-
-.nav-link.router-link-active,
-.nav-link.account-active {
+.nav-link.router-link-exact-active,
+.nav-link.section-active {
   color: var(--tx-action);
   font-weight: 600;
 }
 
-.nav-link.router-link-active::after,
-.nav-link.account-active::after {
+.nav-link.router-link-exact-active::after,
+.nav-link.section-active::after {
   content: '';
 
   position: absolute;
@@ -148,60 +316,172 @@ import { ShoppingBag } from 'lucide-vue-next'
 }
 
 /* ==========================================
-   Marketplace Label
+   Authentication Actions
 ========================================== */
 
-.header-label {
+.header-auth-actions,
+.header-guest-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-shrink: 0;
+  gap: 14px;
+}
 
-  padding: 8px 14px;
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
 
-  background: var(--tx-surface);
+  text-decoration: none;
   color: var(--tx-text-primary);
+}
 
-  border: 1px solid var(--tx-border);
-  border-radius: var(--tx-radius-full);
+.header-username {
+  font-size: 13px;
+  font-weight: 600;
 
-  font-size: 12px;
-  font-weight: 500;
-
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.header-label svg {
-  color: var(--tx-accent);
+.header-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  border: 1px solid var(--tx-border);
+  border-radius: var(--tx-radius-md);
+
+  background: transparent;
+  color: var(--tx-text-muted);
+
+  cursor: pointer;
+  transition: var(--tx-transition);
+}
+
+.header-logout:hover {
+  background: var(--tx-surface-hover);
+  color: var(--tx-danger);
+}
+
+/* ==========================================
+   Seller and Registration Buttons
+========================================== */
+
+.sell-button,
+.register-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 10px 17px;
+
+  border-radius: var(--tx-radius-md);
+
+  background: var(--tx-action);
+  color: var(--tx-on-action);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  white-space: nowrap;
+  text-decoration: none;
+
+  transition: background var(--tx-transition);
+}
+
+.sell-button:hover,
+.register-button:hover {
+  background: var(--tx-action-hover);
+}
+
+.sign-in-link {
+  color: var(--tx-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sign-in-link:hover {
+  color: var(--tx-action);
+}
+
+/* ==========================================
+   Keyboard Accessibility
+========================================== */
+
+.header-logout:focus-visible,
+.nav-link:focus-visible,
+.brand:focus-visible,
+.header-user:focus-visible,
+.sell-button:focus-visible,
+.register-button:focus-visible,
+.sign-in-link:focus-visible {
+  outline: 2px solid var(--tx-action);
+  outline-offset: 3px;
 }
 
 /* ==========================================
    Responsive Design
 ========================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 1280px) {
+
   .header-container {
     padding: 16px 24px;
-    gap: 20px;
-  }
-
-  .brand {
-    font-size: 25px;
+    gap: 18px;
   }
 
   .navigation {
-    gap: 20px;
+    gap: 18px;
   }
 
-  .header-label {
+  .header-username {
     display: none;
   }
+
+}
+
+@media (max-width: 1100px) {
+
+  .header-container {
+    flex-wrap: wrap;
+  }
+
+  .navigation {
+    order: 3;
+    flex-basis: 100%;
+
+    justify-content: flex-start;
+
+    overflow-x: auto;
+    padding: 4px 4px 8px;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+      var(--tx-border)
+      transparent;
+  }
+
+  .header-auth-actions,
+  .header-guest-actions {
+    margin-left: auto;
+  }
+
 }
 
 @media (max-width: 480px) {
+
   .header-container {
     padding: 14px 16px;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 14px;
   }
 
   .brand {
@@ -209,11 +489,22 @@ import { ShoppingBag } from 'lucide-vue-next'
   }
 
   .navigation {
-    gap: 16px;
+    gap: 20px;
   }
 
   .nav-link {
     font-size: 13px;
   }
+
+  .header-auth-actions,
+  .header-guest-actions {
+    gap: 8px;
+  }
+
+  .sell-button,
+  .register-button {
+    padding: 9px 12px;
+  }
+
 }
 </style>
