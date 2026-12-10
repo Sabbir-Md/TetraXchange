@@ -1,8 +1,9 @@
-
 package com.tetraxchange.review.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.LocalDateTime;
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ReviewResponse {
 
     private Long id;
@@ -12,6 +13,7 @@ public class ReviewResponse {
     private Long productId;
     private Integer rating;
     private String comment;
+    private boolean verifiedPurchase;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -69,6 +71,14 @@ public class ReviewResponse {
 
     public void setComment(String comment) {
         this.comment = comment;
+    }
+
+    public boolean isVerifiedPurchase() {
+        return verifiedPurchase;
+    }
+
+    public void setVerifiedPurchase(boolean verifiedPurchase) {
+        this.verifiedPurchase = verifiedPurchase;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -64,6 +64,23 @@
       <div class="actions">
 
         <el-button
+          v-if="canReview"
+          class="review-action-button"
+          :class="{ reviewed: review }"
+          :disabled="disabled"
+          @click="$emit('write-review', order)"
+        >
+          <Star
+            :size="16"
+            :fill="review ? 'currentColor' : 'none'"
+          />
+
+          <span>
+            {{ review ? 'Edit review' : 'Write a review' }}
+          </span>
+        </el-button>
+
+        <el-button
           v-if="product"
           plain
           @click="$emit('view-product', order.productId)"
@@ -92,7 +109,11 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { Package, Banknote } from 'lucide-vue-next'
+import {
+  Package,
+  Banknote,
+  Star
+} from 'lucide-vue-next'
 import OrderStatusBadge from './OrderStatusBadge.vue'
 import { mediaApi } from '@/features/media/api/mediaApi'
 
@@ -114,12 +135,24 @@ const props = defineProps({
     default: false
   },
   updating: {
-    type: Boolean,
-    default: false
-  }
+  type: Boolean,
+  default: false
+},
+review: {
+  type: Object,
+  default: null
+},
+reviewsReady: {
+  type: Boolean,
+  default: false
+}
 })
 
-defineEmits(['update-status', 'view-product'])
+defineEmits([
+  'update-status',
+  'view-product',
+  'write-review'
+])
 
 const imageFailed = ref(false)
 
@@ -131,6 +164,14 @@ const imageUrl = computed(() => {
 
 watch(imageUrl, () => {
   imageFailed.value = false
+})
+
+const canReview = computed(() => {
+  return (
+    props.mode === 'purchases' &&
+    props.order.status === 'COMPLETED' &&
+    props.reviewsReady
+  )
 })
 
 const availableActions = computed(() => {
@@ -356,5 +397,37 @@ function formatDate(value) {
     width: 75px;
     height: 75px;
   }
+}
+
+/* Review action */
+
+.review-action-button {
+  border-color: var(--tx-accent);
+  background: transparent;
+  color: var(--tx-accent);
+  font-weight: 500;
+}
+
+.review-action-button :deep(span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.review-action-button:hover:not(:disabled) {
+  border-color: var(--tx-accent);
+  background: var(--tx-accent);
+  color: var(--tx-on-action);
+}
+
+.review-action-button.reviewed {
+  color: var(--tx-action);
+  border-color: var(--tx-border);
+  background: var(--tx-surface-raised);
+}
+
+.review-action-button.reviewed:hover:not(:disabled) {
+  background: var(--tx-surface-hover);
+  border-color: var(--tx-action);
 }
 </style>

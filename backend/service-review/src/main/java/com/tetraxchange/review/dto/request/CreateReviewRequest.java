@@ -1,4 +1,3 @@
-
 package com.tetraxchange.review.dto.request;
 
 import jakarta.validation.constraints.Max;
@@ -14,23 +13,11 @@ public class CreateReviewRequest {
     private Long orderId;
 
     @NotNull
-    @Positive
-    private Long reviewerId;
-
-    @NotNull
-    @Positive
-    private Long revieweeId;
-
-    @NotNull
-    @Positive
-    private Long productId;
-
-    @NotNull
     @Min(1)
     @Max(5)
     private Integer rating;
 
-    @Size(max = 1000)
+    @Size(max = 2000)
     private String comment;
 
     public Long getOrderId() {
@@ -39,30 +26,6 @@ public class CreateReviewRequest {
 
     public void setOrderId(Long orderId) {
         this.orderId = orderId;
-    }
-
-    public Long getReviewerId() {
-        return reviewerId;
-    }
-
-    public void setReviewerId(Long reviewerId) {
-        this.reviewerId = reviewerId;
-    }
-
-    public Long getRevieweeId() {
-        return revieweeId;
-    }
-
-    public void setRevieweeId(Long revieweeId) {
-        this.revieweeId = revieweeId;
-    }
-
-    public Long getProductId() {
-        return productId;
-    }
-
-    public void setProductId(Long productId) {
-        this.productId = productId;
     }
 
     public Integer getRating() {
