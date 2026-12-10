@@ -58,6 +58,18 @@
         </router-link>
 
         <!-- Seller navigation -->
+         <!-- Trading navigation -->
+          <router-link
+            v-if="
+              authStore.isAuthenticated &&
+              authStore.isSeller
+            "
+            :to="{ name: 'my-trades' }"
+            class="nav-link"
+          >
+            My Trades
+          </router-link>
+
         <router-link
           v-if="
             authStore.isAuthenticated &&
@@ -449,7 +461,7 @@ async function handleLogout() {
 
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1280px) {
 
   .header-container {
     flex-wrap: wrap;

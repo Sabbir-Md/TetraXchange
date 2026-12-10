@@ -150,6 +150,26 @@ const routes = [
         }
       },
 
+
+            // ========================================
+      // Trading Service Routes
+      // ========================================
+
+      {
+        path: 'trades',
+        name: 'my-trades',
+
+        component: () =>
+          import('@/features/trading/views/TradesView.vue'),
+
+        meta: {
+          title: 'My Trades',
+          requiresAuth: true,
+          requiresProfile: true,
+          requiresSeller: true
+        }
+      },
+
       // ========================================
       // Order Service Routes
       // ========================================

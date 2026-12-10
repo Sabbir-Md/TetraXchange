@@ -1,90 +1,157 @@
 package com.tetraxchange.trading.controller;
 
-import com.tetraxchange.trading.dto.request.CreateTradeRequest;import com.tetraxchange.trading.dto.request.UpdateTradeRequest;import com.tetraxchange.trading.dto.response.TradeResponse;import com.tetraxchange.trading.service.ITradingService;
+import com.tetraxchange.common.Result;
+import com.tetraxchange.trading.dto.request.CreateTradeRequest;
+import com.tetraxchange.trading.dto.request.UpdateTradeRequest;
+import com.tetraxchange.trading.dto.response.TradeResponse;
+import com.tetraxchange.trading.service.AuthenticatedUserService;
+import com.tetraxchange.trading.service.ITradingService;
 
+import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/trades")
+@RequestMapping("/trades")
 public class TradingController {
 
-    private final ITradingService tradingService;
+    @Resource
+    private ITradingService tradingService;
 
-    public TradingController(ITradingService tradingService) {
-        this.tradingService = tradingService;
-    }
+    @Resource
+    private AuthenticatedUserService authenticatedUserService;
+
+    // CREATE TRADE
 
     @PostMapping
-    public ResponseEntity<?> createTrade(
+    public ResponseEntity<Result<TradeResponse>> createTrade(
+            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CreateTradeRequest request
     ) {
 
-        try {
-            TradeResponse response =
-                    tradingService.createTrade(request);
+        if (!"SELLER".equals(
+                jwt.getClaimAsString("role"))) {
 
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(response);
-
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only sellers can propose product exchanges."
+            );
         }
-    }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<TradeResponse> getTradeById(
-            @PathVariable Long id
-    ) {
+        Long userId =
+                authenticatedUserService.resolveUserId(jwt);
 
         TradeResponse response =
-                tradingService.getTradeById(id);
+                tradingService.createTrade(userId, request);
 
-        if (response == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(Result.success(response));
     }
 
-    @GetMapping
-    public ResponseEntity<List<TradeResponse>> getAllTrades() {
+    // GET MY TRADES
 
-        return ResponseEntity.ok(
-                tradingService.getAllTrades()
+    @GetMapping({"", "/MyTrades"})
+    public Result<List<TradeResponse>> getMyTrades(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        Long userId =
+                authenticatedUserService.resolveUserId(jwt);
+
+        return Result.success(
+                tradingService.getMyTrades(userId)
         );
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<?> updateTrade(
+    // GET INCOMING TRADES
+
+    @GetMapping("/Incoming")
+    public Result<List<TradeResponse>> getIncomingTrades(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        Long userId =
+                authenticatedUserService.resolveUserId(jwt);
+
+        return Result.success(
+                tradingService.getIncomingTrades(userId)
+        );
+    }
+
+    // GET OUTGOING TRADES
+
+    @GetMapping("/Outgoing")
+    public Result<List<TradeResponse>> getOutgoingTrades(
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+
+        Long userId =
+                authenticatedUserService.resolveUserId(jwt);
+
+        return Result.success(
+                tradingService.getOutgoingTrades(userId)
+        );
+    }
+
+    // GET TRADE DETAILS
+
+    @GetMapping({"/{id}", "/Find/{id}"})
+    public Result<TradeResponse> getTradeById(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id
+    ) {
+
+        Long userId =
+                authenticatedUserService.resolveUserId(jwt);
+
+        return Result.success(
+                tradingService.getTradeById(id, userId)
+        );
+    }
+
+    // UPDATE TRADE STATUS
+
+    @PutMapping("/{id}/status")
+    public Result<TradeResponse> updateTradeStatus(
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable Long id,
             @Valid @RequestBody UpdateTradeRequest request
     ) {
 
-        try {
-            TradeResponse response =
-                    tradingService.updateTrade(id, request);
+        Long userId =
+                authenticatedUserService.resolveUserId(jwt);
 
-            if (response == null) {
-                return ResponseEntity.notFound().build();
-            }
+        return Result.success(
+                tradingService.updateTradeStatus(
+                        id,
+                        userId,
+                        request.getStatus()
+                )
+        );
+    }
 
-            return ResponseEntity.ok(response);
+    // CONFIRM RECEIPT
 
-        } catch (IllegalArgumentException |
-                 IllegalStateException e) {
+    @PutMapping("/{id}/confirm")
+    public Result<TradeResponse> confirmReceipt(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Long id
+    ) {
 
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
-        }
+        Long userId =
+                authenticatedUserService.resolveUserId(jwt);
+
+        return Result.success(
+                tradingService.confirmReceipt(id, userId)
+        );
     }
 }

@@ -35,6 +35,7 @@ module.exports = defineConfig({
         }
       },
 
+      //Order service
       '/api/orders': {
     target: 'http://localhost:8076',
     changeOrigin: true,
@@ -70,7 +71,16 @@ module.exports = defineConfig({
         pathRewrite: {
           '^/api': ''
         }
-      }
+      },
+
+      // Trade service
+      '/api/trades': {
+    target: 'http://localhost:8080',
+    changeOrigin: true,
+    pathRewrite: {
+        '^/api': ''
+    }
+}
 
     }
   }

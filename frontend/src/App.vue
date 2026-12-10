@@ -16,16 +16,30 @@ import {
   useRoute
 } from 'vue-router'
 
+// ========================================
+// Store imports
+// ========================================
+
 import { useAuthStore } from '@/features/auth/stores/authStore'
 import { useAccountStore } from '@/features/user/stores/accountStore'
 import { useOrderStore } from '@/features/order/stores/orderStore'
+import { useTradeStore } from '@/features/trading/stores/tradeStore'
+
+// ========================================
+// Router initialization
+// ========================================
 
 const router = useRouter()
 const route = useRoute()
 
+// ========================================
+// Store initialization
+// ========================================
+
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
 const orderStore = useOrderStore()
+const tradeStore = useTradeStore()
 
 // ========================================
 // Authentication session synchronization
@@ -36,10 +50,19 @@ watch(
 
   () => {
 
+    // Clear previous user's profile
     accountStore.clearProfile()
 
+    // Clear previous user's order data
+    orderStore.resetSession()
+
+    // Clear previous user's trading data
+    tradeStore.resetSession()
+
+    // Redirect unauthenticated users
+    // away from protected pages
     if (
-      !authStore.session &&
+      !authStore.isAuthenticated &&
       route.meta.requiresAuth
     ) {
 
@@ -52,7 +75,7 @@ watch(
   },
 
   {
-    flush: 'post'
+    flush: 'sync'
   }
 )
 
