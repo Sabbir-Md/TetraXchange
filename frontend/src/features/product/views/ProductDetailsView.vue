@@ -1,9 +1,7 @@
-
 <template>
   <div class="product-details-page">
 
     <nav class="breadcrumb" aria-label="Breadcrumb">
-
       <router-link :to="{ name: 'home' }">
         Home
       </router-link>
@@ -17,7 +15,6 @@
       <ChevronRight :size="15" />
 
       <span>Product Details</span>
-
     </nav>
 
     <!-- Loading state -->
@@ -30,7 +27,6 @@
       v-else-if="productStore.detailError"
       class="details-state"
     >
-
       <AlertCircle :size="48" :stroke-width="1.4" />
 
       <h2>Product unavailable</h2>
@@ -44,7 +40,6 @@
       <router-link :to="{ name: 'product-catalog' }">
         Back to Marketplace
       </router-link>
-
     </section>
 
     <!-- Product information -->
@@ -52,7 +47,6 @@
 
       <!-- Product image -->
       <div class="product-gallery">
-
         <div class="main-image">
 
           <img
@@ -68,7 +62,6 @@
           </div>
 
         </div>
-
       </div>
 
       <!-- Product details -->
@@ -94,7 +87,6 @@
           class="stock-status"
           :class="{ unavailable: product.stock <= 0 }"
         >
-
           <CheckCircle
             v-if="product.stock > 0"
             :size="19"
@@ -109,7 +101,6 @@
                 : 'Out of stock'
             }}
           </span>
-
         </div>
 
         <el-divider />
@@ -148,14 +139,16 @@
             v-if="isOwnProduct"
             class="owner-notice"
           >
-
             <Store :size="22" />
 
             <div>
               <strong>This is your listing</strong>
-              <p>You cannot purchase your own product.</p>
-            </div>
 
+              <p>
+                You cannot purchase or trade your own
+                product with yourself.
+              </p>
+            </div>
           </div>
 
           <!-- Buyer or seller purchasing another product -->
@@ -167,12 +160,14 @@
               class="buy-now-button"
               :disabled="
                 Number(product.stock) <= 0 ||
-                orderStore.creating
+                orderStore.creating ||
+                tradeStore.busy ||
+                tradeVisible ||
+                tradeLoading
               "
               :loading="checkoutLoading"
               @click="openCheckout"
             >
-
               <ShoppingBag
                 v-if="product.stock > 0"
                 :size="20"
@@ -205,6 +200,41 @@
 
         </section>
 
+        <!-- Product exchange -->
+        <section
+          v-if="canShowTrade"
+          class="trade-section"
+        >
+          <el-button
+            size="large"
+            class="propose-trade-button"
+            :loading="tradeLoading"
+            :disabled="
+              checkoutLoading ||
+              checkoutVisible ||
+              orderStore.creating ||
+              tradeStore.busy
+            "
+            @click="openTradeProposal"
+          >
+            <ArrowLeftRight :size="20" />
+
+            <span>Propose Trade</span>
+
+          </el-button>
+
+          <div class="trade-note">
+
+            <ArrowLeftRight :size="16" />
+
+            <span>
+              Exchange one of your listed products for
+              this item. No payment required.
+            </span>
+
+          </div>
+        </section>
+
         <!-- Seller information -->
         <section class="seller-section">
 
@@ -224,7 +254,6 @@
             }"
             class="seller-card"
           >
-
             <UserAvatar :user="seller" :size="48" />
 
             <div class="seller-information">
@@ -273,6 +302,14 @@
       @ordered="handleOrderPlaced"
     />
 
+    <!-- Product exchange proposal dialog -->
+    <TradeProposalDialog
+      v-if="product && authStore.isSeller"
+      v-model="tradeVisible"
+      :product="product"
+      @created="handleTradeCreated"
+    />
+
   </div>
 </template>
 
@@ -302,39 +339,61 @@ import {
   ArrowLeft,
   ShoppingBag,
   ShieldCheck,
-  Store
+  Store,
+  ArrowLeftRight
 } from 'lucide-vue-next'
 
+// Product service
 import { useProductStore } from '../stores/productStore'
 
+// Media and user services
 import { mediaApi } from '@/features/media/api/mediaApi'
 import { userApi } from '@/features/user/api/userApi'
 
+// Components
 import UserAvatar from '@/features/user/components/UserAvatar.vue'
 import CheckoutDialog from '@/features/order/components/CheckoutDialog.vue'
+import TradeProposalDialog from '@/features/trading/components/TradeProposalDialog.vue'
 
+// Stores
 import { useAuthStore } from '@/features/auth/stores/authStore'
 import { useAccountStore } from '@/features/user/stores/accountStore'
 import { useOrderStore } from '@/features/order/stores/orderStore'
+import { useTradeStore } from '@/features/trading/stores/tradeStore'
 
+// Router
 const route = useRoute()
 const router = useRouter()
 
+// Store initialization
 const productStore = useProductStore()
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
 const orderStore = useOrderStore()
+const tradeStore = useTradeStore()
 
+// Product and seller state
 const seller = ref(null)
 const sellerLoading = ref(false)
 const imageFailed = ref(false)
 
+// Checkout state
 const checkoutVisible = ref(false)
 const checkoutLoading = ref(false)
 
+// Trading state
+const tradeVisible = ref(false)
+const tradeLoading = ref(false)
+
+// Request lifecycle tracking
 let requestVersion = 0
 let checkoutVersion = 0
+let tradeVersion = 0
 let disposed = false
+
+// ========================================
+// Computed properties
+// ========================================
 
 // Selected product
 const product = computed(() =>
@@ -356,6 +415,7 @@ const formattedPrice = computed(() =>
 
 // Check whether the current user owns this listing
 const isOwnProduct = computed(() => {
+
   if (
     !authStore.isAuthenticated ||
     !accountStore.userId ||
@@ -366,11 +426,13 @@ const isOwnProduct = computed(() => {
 
   return String(product.value.sellerId) ===
     String(accountStore.userId)
+
 })
 
 // Guests can see Buy Now but must authenticate.
 // Administrators cannot place marketplace orders.
 const canShowPurchase = computed(() => {
+
   if (!product.value || isOwnProduct.value) {
     return false
   }
@@ -380,16 +442,54 @@ const canShowPurchase = computed(() => {
   }
 
   return ['BUYER', 'SELLER'].includes(authStore.role)
+
 })
 
-// Load product and seller information
+// Only sellers can propose product exchanges.
+const canShowTrade = computed(() => {
+
+  return Boolean(
+    product.value &&
+    authStore.isAuthenticated &&
+    authStore.isSeller &&
+    !isOwnProduct.value &&
+    Number(product.value.stock) > 0
+  )
+
+})
+
+// ========================================
+// Dialog lifecycle management
+// ========================================
+
+function resetCheckoutState() {
+
+  checkoutVersion++
+
+  checkoutVisible.value = false
+  checkoutLoading.value = false
+
+}
+
+function resetTradeState() {
+
+  tradeVersion++
+
+  tradeVisible.value = false
+  tradeLoading.value = false
+
+}
+
+// ========================================
+// Product and seller information
+// ========================================
+
 async function loadProduct() {
 
   const version = ++requestVersion
 
-  checkoutVersion++
-  checkoutVisible.value = false
-  checkoutLoading.value = false
+  resetCheckoutState()
+  resetTradeState()
 
   seller.value = null
   sellerLoading.value = false
@@ -462,21 +562,29 @@ async function loadProduct() {
 
 }
 
-// Open COD checkout
+// ========================================
+// Cash on Delivery checkout
+// ========================================
+
 async function openCheckout() {
 
   if (
     disposed ||
     checkoutLoading.value ||
     checkoutVisible.value ||
+    tradeLoading.value ||
+    tradeVisible.value ||
     orderStore.creating ||
+    tradeStore.busy ||
     !product.value
   ) {
     return
   }
 
   if (Number(product.value.stock) <= 0) {
+
     ElMessage.warning('This product is out of stock')
+
     return
   }
 
@@ -513,7 +621,7 @@ async function openCheckout() {
 
   try {
 
-    // Load the authenticated user's profile if necessary
+    // Load the authenticated user's profile
     if (!accountStore.hasProfile) {
       await accountStore.fetchProfile()
     }
@@ -524,6 +632,7 @@ async function openCheckout() {
       version !== checkoutVersion ||
       session !== authStore.sessionVersion ||
       !authStore.isAuthenticated ||
+      !['BUYER', 'SELLER'].includes(authStore.role) ||
       String(product.value?.id) !== selectedId
     ) {
       return
@@ -541,7 +650,7 @@ async function openCheckout() {
       return
     }
 
-    // Verify ownership again after loading the profile
+    // Verify ownership after loading the profile
     if (isOwnProduct.value) {
 
       ElMessage.warning(
@@ -551,6 +660,7 @@ async function openCheckout() {
       return
     }
 
+    // Recheck product availability
     if (Number(product.value.stock) <= 0) {
 
       ElMessage.warning(
@@ -560,10 +670,16 @@ async function openCheckout() {
       return
     }
 
-    if (orderStore.updatingId !== null) {
+    if (
+      orderStore.creating ||
+      orderStore.updatingId !== null ||
+      tradeStore.busy ||
+      tradeVisible.value ||
+      tradeLoading.value
+    ) {
 
       ElMessage.warning(
-        'Please wait for the current order operation to finish'
+        'Please wait for the current operation to finish'
       )
 
       return
@@ -616,40 +732,227 @@ function handleOrderPlaced() {
 
 }
 
+// ========================================
+// Product Trading
+// ========================================
+
+async function openTradeProposal() {
+
+  if (
+    disposed ||
+    tradeLoading.value ||
+    tradeVisible.value ||
+    checkoutLoading.value ||
+    checkoutVisible.value ||
+    orderStore.creating ||
+    tradeStore.busy ||
+    !product.value
+  ) {
+    return
+  }
+
+  // Require authentication
+  if (!authStore.isAuthenticated) {
+
+    ElMessage.info(
+      'Please sign in to propose a trade'
+    )
+
+    await router.push({
+      name: 'login',
+      query: {
+        redirect: route.fullPath
+      }
+    })
+
+    return
+  }
+
+  // Only sellers can propose exchanges
+  if (!authStore.isSeller) {
+
+    ElMessage.warning(
+      'Only sellers can propose product exchanges'
+    )
+
+    return
+  }
+
+  if (Number(product.value.stock) <= 0) {
+
+    ElMessage.warning(
+      'This product is out of stock'
+    )
+
+    return
+  }
+
+  const session = authStore.sessionVersion
+  const version = ++tradeVersion
+  const selectedId = String(product.value.id)
+
+  tradeLoading.value = true
+
+  try {
+
+    // Ensure the authenticated seller has a profile
+    if (!accountStore.hasProfile) {
+      await accountStore.fetchProfile()
+    }
+
+    // Prevent stale operations after navigation
+    // or authentication changes
+    if (
+      disposed ||
+      version !== tradeVersion ||
+      session !== authStore.sessionVersion ||
+      !authStore.isAuthenticated ||
+      !authStore.isSeller ||
+      String(product.value?.id) !== selectedId
+    ) {
+      return
+    }
+
+    if (
+      !accountStore.hasProfile ||
+      !accountStore.userId
+    ) {
+
+      ElMessage.warning(
+        'Please complete your user profile first'
+      )
+
+      return
+    }
+
+    // Prevent self-trading
+    if (isOwnProduct.value) {
+
+      ElMessage.warning(
+        'You cannot trade your own product with yourself'
+      )
+
+      return
+    }
+
+    // Recheck product availability
+    if (Number(product.value.stock) <= 0) {
+
+      ElMessage.warning(
+        'This product is out of stock'
+      )
+
+      return
+    }
+
+    // Prevent overlapping operations
+    if (
+      tradeStore.busy ||
+      orderStore.creating ||
+      orderStore.updatingId !== null ||
+      checkoutVisible.value ||
+      checkoutLoading.value
+    ) {
+
+      ElMessage.warning(
+        'Please wait for the current operation to finish'
+      )
+
+      return
+    }
+
+    tradeVisible.value = true
+
+  } catch {
+
+    if (
+      !disposed &&
+      version === tradeVersion &&
+      session === authStore.sessionVersion
+    ) {
+
+      ElMessage.error(
+        'Unable to prepare trade proposal. Please try again.'
+      )
+
+    }
+
+  } finally {
+
+    if (
+      !disposed &&
+      version === tradeVersion
+    ) {
+      tradeLoading.value = false
+    }
+
+  }
+
+}
+
+// Redirect after successful trade creation
+function handleTradeCreated() {
+
+  tradeVisible.value = false
+
+  if (
+    !disposed &&
+    authStore.isAuthenticated &&
+    authStore.isSeller
+  ) {
+
+    router.push({
+      name: 'my-trades',
+      query: {
+        tab: 'outgoing'
+      }
+    })
+
+  }
+
+}
+
+// ========================================
+// Watchers
+// ========================================
+
 // Reload when the selected product changes
 watch(
   () => route.params.id,
   () => {
+
     if (route.name === 'product-details') {
       loadProduct()
     }
+
   },
   { immediate: true }
 )
 
-// Close checkout when the authentication session changes
+// Close both dialogs when authentication changes
 watch(
   () => authStore.sessionVersion,
   () => {
 
-    checkoutVersion++
-
-    checkoutVisible.value = false
-    checkoutLoading.value = false
+    resetCheckoutState()
+    resetTradeState()
 
   },
   { flush: 'sync' }
 )
 
-// Cleanup when leaving the page
+// ========================================
+// Component cleanup
+// ========================================
+
 onBeforeUnmount(() => {
 
   disposed = true
 
   requestVersion++
-  checkoutVersion++
 
-  checkoutVisible.value = false
+  resetCheckoutState()
+  resetTradeState()
 
   productStore.clearSelectedProduct()
 
@@ -664,7 +967,9 @@ onBeforeUnmount(() => {
   padding: 32px 32px 64px;
 }
 
-/* Breadcrumb */
+/* ==========================================
+   Breadcrumb
+========================================== */
 
 .breadcrumb {
   display: flex;
@@ -685,7 +990,9 @@ onBeforeUnmount(() => {
   color: var(--tx-action);
 }
 
-/* Product layout */
+/* ==========================================
+   Product layout
+========================================== */
 
 .details-grid {
   display: grid;
@@ -694,7 +1001,9 @@ onBeforeUnmount(() => {
   gap: 48px;
 }
 
-/* Product gallery */
+/* ==========================================
+   Product gallery
+========================================== */
 
 .main-image {
   display: grid;
@@ -721,7 +1030,9 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 
-/* Product information */
+/* ==========================================
+   Product information
+========================================== */
 
 .product-information {
   min-width: 0;
@@ -754,7 +1065,9 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
-/* Stock availability */
+/* ==========================================
+   Stock availability
+========================================== */
 
 .stock-status {
   display: flex;
@@ -769,7 +1082,9 @@ onBeforeUnmount(() => {
   color: var(--tx-danger);
 }
 
-/* Product description */
+/* ==========================================
+   Product description
+========================================== */
 
 .description-section h2,
 .seller-section h2 {
@@ -788,7 +1103,9 @@ onBeforeUnmount(() => {
   overflow-wrap: anywhere;
 }
 
-/* Cash on Delivery */
+/* ==========================================
+   Cash on Delivery
+========================================== */
 
 .delivery-information {
   display: flex;
@@ -816,7 +1133,9 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 
-/* Purchase section */
+/* ==========================================
+   Purchase section
+========================================== */
 
 .purchase-section {
   margin-top: 20px;
@@ -878,7 +1197,82 @@ onBeforeUnmount(() => {
   color: var(--tx-accent);
 }
 
-/* Owner notice */
+/* ==========================================
+   Product Trading
+========================================== */
+
+.trade-section {
+  margin-top: 16px;
+}
+
+.propose-trade-button {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+
+  border: 1px solid var(--tx-accent);
+  border-radius: var(--tx-radius-lg, 12px);
+
+  background: transparent;
+  color: var(--tx-accent);
+
+  font-size: 15px;
+  font-weight: 600;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.propose-trade-button :deep(span) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.propose-trade-button:hover:not(:disabled) {
+  background: var(--tx-accent);
+  border-color: var(--tx-accent);
+  color: var(--tx-on-action);
+}
+
+.propose-trade-button:active:not(:disabled) {
+  background: var(--tx-accent-hover);
+  border-color: var(--tx-accent-hover);
+  color: var(--tx-on-action);
+}
+
+.propose-trade-button.is-disabled,
+.propose-trade-button.is-disabled:hover {
+  background: var(--tx-surface);
+  border-color: var(--tx-border);
+  color: var(--tx-text-muted);
+  cursor: not-allowed;
+}
+
+.trade-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+  margin-top: 12px;
+
+  color: var(--tx-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.trade-note svg {
+  flex-shrink: 0;
+  color: var(--tx-accent);
+}
+
+/* ==========================================
+   Owner notice
+========================================== */
 
 .owner-notice {
   display: flex;
@@ -907,7 +1301,9 @@ onBeforeUnmount(() => {
   line-height: 1.5;
 }
 
-/* Seller information */
+/* ==========================================
+   Seller information
+========================================== */
 
 .seller-section {
   margin-top: 32px;
@@ -949,7 +1345,9 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 
-/* Back to marketplace */
+/* ==========================================
+   Back to marketplace
+========================================== */
 
 .back-link {
   display: inline-flex;
@@ -966,7 +1364,9 @@ onBeforeUnmount(() => {
   color: var(--tx-action-hover);
 }
 
-/* Error state */
+/* ==========================================
+   Error state
+========================================== */
 
 .details-state {
   display: flex;
@@ -998,16 +1398,21 @@ onBeforeUnmount(() => {
   text-decoration: none;
 }
 
-/* Responsive layout */
+/* ==========================================
+   Responsive layout
+========================================== */
 
 @media (max-width: 850px) {
+
   .details-grid {
     grid-template-columns: 1fr;
     gap: 32px;
   }
+
 }
 
 @media (max-width: 600px) {
+
   .product-details-page {
     padding: 24px 16px 40px;
   }
@@ -1024,7 +1429,8 @@ onBeforeUnmount(() => {
     padding: 16px;
   }
 
-  .purchase-note {
+  .purchase-note,
+  .trade-note {
     align-items: flex-start;
     text-align: center;
   }
@@ -1033,5 +1439,6 @@ onBeforeUnmount(() => {
   .seller-unavailable {
     padding: 16px;
   }
+
 }
 </style>
