@@ -1,23 +1,46 @@
-
 package com.tetraxchange.review.service;
 
 import com.tetraxchange.review.dto.request.CreateReviewRequest;
 import com.tetraxchange.review.dto.request.UpdateReviewRequest;
 import com.tetraxchange.review.dto.response.ReviewResponse;
+import com.tetraxchange.review.dto.response.ReviewSummaryResponse;
 
 import java.util.List;
 
 public interface IReviewService {
 
-    ReviewResponse createReview(CreateReviewRequest request);
+    ReviewResponse createReview(
+            Long reviewerId,
+            String authorization,
+            CreateReviewRequest request
+    );
 
     ReviewResponse getReviewById(Long id);
 
-    List<ReviewResponse> getAllReviews();
+    List<ReviewResponse> getProductReviews(
+            Long productId
+    );
 
-    List<ReviewResponse> getReviewsByUserId(Long userId);
+    List<ReviewResponse> getSellerReviews(
+            Long sellerId
+    );
 
-    ReviewResponse updateReview(Long id, UpdateReviewRequest request);
+    List<ReviewResponse> getMyReviews(
+            Long reviewerId
+    );
 
-    void deleteReview(Long id);
+    ReviewSummaryResponse getProductSummary(
+            Long productId
+    );
+
+    ReviewResponse updateReview(
+            Long id,
+            Long reviewerId,
+            UpdateReviewRequest request
+    );
+
+    void deleteReview(
+            Long id,
+            Long reviewerId
+    );
 }
