@@ -73,14 +73,23 @@ module.exports = defineConfig({
         }
       },
 
-      // Trade service
-      '/api/trades': {
-    target: 'http://localhost:8080',
-    changeOrigin: true,
-    pathRewrite: {
-        '^/api': ''
-    }
-}
+        // Trade service
+        '/api/trades': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        pathRewrite: {
+            '^/api': ''
+        }
+      },
+
+      // Review Service
+      '/api/reviews': {
+        target: 'http://localhost:8078',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': ''
+        }
+      }
 
     }
   }

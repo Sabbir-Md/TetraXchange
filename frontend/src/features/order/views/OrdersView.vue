@@ -99,6 +99,27 @@
       show-icon
     />
 
+          <el-alert
+          v-if="reviewLoadError && mode === 'purchases'"
+          type="warning"
+          :closable="false"
+          show-icon
+        >
+          <template #title>
+            Review information is temporarily unavailable.
+          </template>
+
+          <p>{{ reviewLoadError }}</p>
+
+          <el-button
+            size="small"
+            :loading="reviewStore.loading"
+            @click="loadOrderReviews"
+          >
+            Retry
+          </el-button>
+        </el-alert>
+
     <div v-if="orderStore.loading" class="loading-list">
       <el-skeleton
         v-for="n in 3"
@@ -150,8 +171,15 @@
         :mode="mode"
         :disabled="busy"
         :updating="orderStore.updatingId === order.id"
+        :review="reviewStore.reviewForOrder(order.id)"
+        :reviews-ready="
+          reviewStore.loaded &&
+          !reviewStore.loading &&
+          !reviewLoadError
+        "
         @update-status="updateStatus"
         @view-product="viewProduct"
+        @write-review="openReviewDialog"
       />
 
     </div>
@@ -160,6 +188,18 @@
       Showing up to 100 recent orders.
       All purchases use Cash on Delivery.
     </p>
+
+    <!-- Verified purchase review dialog -->
+
+    <ReviewDialog
+      v-model="reviewDialogVisible"
+      :order="selectedReviewOrder"
+      :review="selectedReview"
+      :product="
+        products[selectedReviewOrder?.productId] || null
+      "
+      @saved="handleReviewSaved"
+    />
 
   </main>
 </template>
@@ -190,11 +230,16 @@ import OrderCard from '../components/OrderCard.vue'
 import { useOrderStore } from '../stores/orderStore'
 import { useAuthStore } from '@/features/auth/stores/authStore'
 import { productApi } from '@/features/product/api/productApi'
+import { useReviewStore } from '@/features/review/stores/reviewStore'
+import ReviewDialog from '@/features/review/components/ReviewDialog.vue'
+import { useAccountStore } from '@/features/user/stores/accountStore'
 
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const orderStore = useOrderStore()
+const reviewStore = useReviewStore()
+const accountStore = useAccountStore()
 
 const mode = ref(
   route.query.tab === 'sales' && authStore.isSeller
@@ -206,6 +251,10 @@ const keyword = ref('')
 const statusFilter = ref('')
 const products = reactive({})
 const confirming = ref(false)
+const reviewDialogVisible = ref(false)
+const selectedReviewOrder = ref(null)
+const selectedReview = ref(null)
+const reviewLoadError = ref('')
 
 let loadVersion = 0
 let disposed = false
@@ -222,7 +271,9 @@ const busy = computed(() =>
   orderStore.loading ||
   orderStore.creating ||
   orderStore.updatingId !== null ||
-  confirming.value
+  confirming.value ||
+  reviewStore.busy ||
+  reviewDialogVisible.value
 )
 
 const filteredOrders = computed(() => {
@@ -256,13 +307,44 @@ function clearFilters() {
   statusFilter.value = ''
 }
 
+async function loadOrderReviews() {
+
+  if (
+    disposed ||
+    !authStore.isAuthenticated ||
+    mode.value !== 'purchases'
+  ) return
+
+  const session = authStore.sessionVersion
+
+  reviewLoadError.value = ''
+
+  try {
+
+    await reviewStore.fetchMyReviews()
+
+  } catch (error) {
+
+    if (
+      !disposed &&
+      session === authStore.sessionVersion
+    ) {
+      reviewLoadError.value =
+        error.message || 'Unable to load your reviews.'
+    }
+  }
+}
+
 async function loadOrders() {
   if (!authStore.isAuthenticated || disposed) return
 
   const version = ++loadVersion
   const session = authStore.sessionVersion
 
-  await orderStore.fetchOrders(mode.value)
+  await Promise.all([
+  orderStore.fetchOrders(mode.value),
+  loadOrderReviews()
+])
 
   if (
     disposed ||
@@ -374,6 +456,85 @@ async function updateStatus(order, action) {
   }
 }
 
+// ========================================
+// Verified purchase reviews
+// ========================================
+
+async function openReviewDialog(order) {
+
+  if (
+    disposed ||
+    busy.value ||
+    mode.value !== 'purchases' ||
+    order.status !== 'COMPLETED' ||
+    !reviewStore.loaded ||
+    reviewStore.loading
+  ) return
+
+  const session = authStore.sessionVersion
+
+  try {
+
+    if (!accountStore.hasProfile) {
+      await accountStore.fetchProfile()
+    }
+
+    if (
+      disposed ||
+      session !== authStore.sessionVersion ||
+      mode.value !== 'purchases' ||
+      busy.value
+    ) return
+
+    if (
+      !accountStore.userId ||
+      String(order.buyerId) !==
+        String(accountStore.userId)
+    ) {
+
+      ElMessage.warning(
+        'Only the buyer can review this purchase.'
+      )
+
+      return
+    }
+
+    selectedReviewOrder.value = order
+
+    selectedReview.value =
+      reviewStore.reviewForOrder(order.id)
+
+    reviewDialogVisible.value = true
+
+  } catch (error) {
+
+    if (
+      !disposed &&
+      session === authStore.sessionVersion
+    ) {
+      ElMessage.error(
+        error.message || 'Unable to prepare review.'
+      )
+    }
+  }
+}
+
+function handleReviewSaved() {
+
+  reviewDialogVisible.value = false
+
+  selectedReviewOrder.value = null
+  selectedReview.value = null
+}
+
+function resetReviewState() {
+
+  reviewDialogVisible.value = false
+  selectedReviewOrder.value = null
+  selectedReview.value = null
+  reviewLoadError.value = ''
+}
+
 function viewProduct(id) {
   router.push({
     name: 'product-details',
@@ -382,21 +543,28 @@ function viewProduct(id) {
 }
 
 watch(() => authStore.sessionVersion, () => {
+
   loadVersion++
+
   orderStore.resetSession()
+  resetReviewState()
 
   Object.keys(products).forEach(key => {
     delete products[key]
   })
 
   clearFilters()
+
 }, { flush: 'sync' })
 
 onMounted(loadOrders)
 
 onUnmounted(() => {
+
   disposed = true
   loadVersion++
+
+  resetReviewState()
 })
 </script>
 

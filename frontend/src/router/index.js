@@ -200,6 +200,26 @@ const routes = [
         })
       },
 
+
+      // ========================================
+        // Review Service Routes
+        // ========================================
+
+        {
+          path: 'reviews',
+          name: 'my-reviews',
+
+          component: () =>
+            import('@/features/review/views/MyReviewsView.vue'),
+
+          meta: {
+            title: 'My Reviews',
+            requiresAuth: true,
+            requiresProfile: true,
+            requiresMarketplaceUser: true
+          }
+        },
+
       // ========================================
       // Seller Routes
       // ========================================

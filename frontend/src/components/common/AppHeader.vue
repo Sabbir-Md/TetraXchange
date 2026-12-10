@@ -57,6 +57,18 @@
           My Orders
         </router-link>
 
+        <!-- Review navigation -->
+        <router-link
+          v-if="
+            authStore.isAuthenticated &&
+            ['BUYER', 'SELLER'].includes(authStore.role)
+          "
+          :to="{ name: 'my-reviews' }"
+          class="nav-link"
+        >
+          My Reviews
+        </router-link>
+
         <!-- Seller navigation -->
          <!-- Trading navigation -->
           <router-link

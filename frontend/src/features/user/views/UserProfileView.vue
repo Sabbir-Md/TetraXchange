@@ -90,16 +90,23 @@
         <el-tabs v-model="activeTab">
 
           <el-tab-pane
-            label="Overview"
-            name="overview"
+            label="Reviews"
+            name="reviews"
           >
+            <ReviewSection
+              v-if="user && activeTab === 'reviews'"
+              :key="user.id"
+              :seller-id="user.id"
+              title="Seller feedback"
+              class="profile-reviews"
+            />
+          </el-tab-pane>
             <h3>Marketplace Profile</h3>
 
             <p class="muted">
               Explore this member's marketplace
               activity, listings and reviews.
             </p>
-          </el-tab-pane>
 
           <el-tab-pane
             label="Listings"
@@ -134,6 +141,7 @@ import { useRoute } from 'vue-router'
 
 import UserAvatar from '../components/UserAvatar.vue'
 import { useUser } from '../composables/useUser'
+import ReviewSection from '@/features/review/components/ReviewSection.vue'
 
 const route = useRoute()
 
@@ -432,6 +440,20 @@ watch(
 
   .state-card {
     padding: 20px;
+  }
+}
+
+/* ==========================================
+   Seller Reviews
+========================================== */
+
+.profile-reviews {
+  padding: 24px 0 8px;
+}
+
+@media (max-width: 600px) {
+  .profile-reviews {
+    padding: 16px 0 4px;
   }
 }
 </style>

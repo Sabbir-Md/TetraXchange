@@ -294,6 +294,21 @@
 
     </section>
 
+
+    <!-- Customer reviews -->
+    <ReviewSection
+      v-if="
+        product &&
+        !productStore.detailLoading &&
+        !productStore.detailError
+      "
+      :key="product.id"
+      :product-id="product.id"
+      title="Customer reviews"
+      class="product-reviews-section"
+    />
+
+
     <!-- COD checkout dialog -->
     <CheckoutDialog
       v-if="product"
@@ -354,12 +369,13 @@ import { userApi } from '@/features/user/api/userApi'
 import UserAvatar from '@/features/user/components/UserAvatar.vue'
 import CheckoutDialog from '@/features/order/components/CheckoutDialog.vue'
 import TradeProposalDialog from '@/features/trading/components/TradeProposalDialog.vue'
-
+import ReviewSection from '@/features/review/components/ReviewSection.vue'
 // Stores
 import { useAuthStore } from '@/features/auth/stores/authStore'
 import { useAccountStore } from '@/features/user/stores/accountStore'
 import { useOrderStore } from '@/features/order/stores/orderStore'
 import { useTradeStore } from '@/features/trading/stores/tradeStore'
+
 
 // Router
 const route = useRoute()
@@ -1440,5 +1456,22 @@ onBeforeUnmount(() => {
     padding: 16px;
   }
 
+}
+
+/* ==========================================
+   Customer Reviews
+========================================== */
+
+.product-reviews-section {
+  margin-top: 56px;
+  padding-top: 36px;
+  border-top: 1px solid var(--tx-border);
+}
+
+@media (max-width: 600px) {
+  .product-reviews-section {
+    margin-top: 36px;
+    padding-top: 24px;
+  }
 }
 </style>
