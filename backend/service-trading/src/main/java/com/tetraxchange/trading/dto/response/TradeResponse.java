@@ -1,30 +1,20 @@
 package com.tetraxchange.trading.dto.response;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public class TradeResponse {
 
     private Long id;
-
-    private Long productId;
-
-    private Long buyerId;
-
-    private Long sellerId;
-
-    private BigDecimal offeredPrice;
-
+    private Long requesterId;
+    private Long recipientId;
+    private Long offeredProductId;
+    private Long requestedProductId;
     private String message;
-
     private String status;
-
+    private Boolean requesterConfirmed;
+    private Boolean recipientConfirmed;
     private LocalDateTime createdAt;
-
     private LocalDateTime updatedAt;
-
-    public TradeResponse() {
-    }
 
     public Long getId() {
         return id;
@@ -34,36 +24,36 @@ public class TradeResponse {
         this.id = id;
     }
 
-    public Long getProductId() {
-        return productId;
+    public Long getRequesterId() {
+        return requesterId;
     }
 
-    public void setProductId(Long productId) {
-        this.productId = productId;
+    public void setRequesterId(Long requesterId) {
+        this.requesterId = requesterId;
     }
 
-    public Long getBuyerId() {
-        return buyerId;
+    public Long getRecipientId() {
+        return recipientId;
     }
 
-    public void setBuyerId(Long buyerId) {
-        this.buyerId = buyerId;
+    public void setRecipientId(Long recipientId) {
+        this.recipientId = recipientId;
     }
 
-    public Long getSellerId() {
-        return sellerId;
+    public Long getOfferedProductId() {
+        return offeredProductId;
     }
 
-    public void setSellerId(Long sellerId) {
-        this.sellerId = sellerId;
+    public void setOfferedProductId(Long offeredProductId) {
+        this.offeredProductId = offeredProductId;
     }
 
-    public BigDecimal getOfferedPrice() {
-        return offeredPrice;
+    public Long getRequestedProductId() {
+        return requestedProductId;
     }
 
-    public void setOfferedPrice(BigDecimal offeredPrice) {
-        this.offeredPrice = offeredPrice;
+    public void setRequestedProductId(Long requestedProductId) {
+        this.requestedProductId = requestedProductId;
     }
 
     public String getMessage() {
@@ -80,6 +70,22 @@ public class TradeResponse {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Boolean getRequesterConfirmed() {
+        return requesterConfirmed;
+    }
+
+    public void setRequesterConfirmed(Boolean requesterConfirmed) {
+        this.requesterConfirmed = requesterConfirmed;
+    }
+
+    public Boolean getRecipientConfirmed() {
+        return recipientConfirmed;
+    }
+
+    public void setRecipientConfirmed(Boolean recipientConfirmed) {
+        this.recipientConfirmed = recipientConfirmed;
     }
 
     public LocalDateTime getCreatedAt() {

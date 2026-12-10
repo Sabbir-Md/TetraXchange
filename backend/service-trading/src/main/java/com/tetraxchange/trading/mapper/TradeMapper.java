@@ -9,51 +9,131 @@ import java.util.List;
 public interface TradeMapper {
 
     @Insert("""
-        INSERT INTO trades
-        (product_id, buyer_id, seller_id, offered_price,
-         message, status, created_at, updated_at)
-        VALUES
-        (#{productId}, #{buyerId}, #{sellerId}, #{offeredPrice},
-         #{message}, #{status}, #{createdAt}, #{updatedAt})
+        INSERT INTO trades (
+            requester_id,
+            recipient_id,
+            offered_product_id,
+            requested_product_id,
+            message,
+            status,
+            requester_confirmed,
+            recipient_confirmed
+        )
+        VALUES (
+            #{requesterId},
+            #{recipientId},
+            #{offeredProductId},
+            #{requestedProductId},
+            #{message},
+            #{status},
+            #{requesterConfirmed},
+            #{recipientConfirmed}
+        )
         """)
-    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Options(
+            useGeneratedKeys = true,
+            keyProperty = "id"
+    )
     int insertTrade(Trade trade);
 
     @Select("""
-        SELECT id, product_id, buyer_id, seller_id,
-               offered_price, message, status, created_at, updated_at
+        SELECT *
         FROM trades
         WHERE id = #{id}
         """)
     @Results(id = "tradeResultMap", value = {
-            @Result(property = "id", column = "id", id = true),
-            @Result(property = "productId", column = "product_id"),
-            @Result(property = "buyerId", column = "buyer_id"),
-            @Result(property = "sellerId", column = "seller_id"),
-            @Result(property = "offeredPrice", column = "offered_price"),
-            @Result(property = "message", column = "message"),
-            @Result(property = "status", column = "status"),
-            @Result(property = "createdAt", column = "created_at"),
-            @Result(property = "updatedAt", column = "updated_at")
+            @Result(property = "id",
+                    column = "id", id = true),
+            @Result(property = "requesterId",
+                    column = "requester_id"),
+            @Result(property = "recipientId",
+                    column = "recipient_id"),
+            @Result(property = "offeredProductId",
+                    column = "offered_product_id"),
+            @Result(property = "requestedProductId",
+                    column = "requested_product_id"),
+            @Result(property = "message",
+                    column = "message"),
+            @Result(property = "status",
+                    column = "status"),
+            @Result(property = "requesterConfirmed",
+                    column = "requester_confirmed"),
+            @Result(property = "recipientConfirmed",
+                    column = "recipient_confirmed"),
+            @Result(property = "createdAt",
+                    column = "created_at"),
+            @Result(property = "updatedAt",
+                    column = "updated_at")
     })
     Trade findById(@Param("id") Long id);
 
     @Select("""
-        SELECT id, product_id, buyer_id, seller_id,
-               offered_price, message, status, created_at, updated_at
+        SELECT *
         FROM trades
-        ORDER BY created_at DESC
+        WHERE id = #{id}
+        FOR UPDATE
         """)
     @ResultMap("tradeResultMap")
-    List<Trade> findAll();
+    Trade findByIdForUpdate(@Param("id") Long id);
+
+    @Select("""
+        SELECT *
+        FROM trades
+        WHERE requester_id = #{userId}
+           OR recipient_id = #{userId}
+        ORDER BY id DESC
+        LIMIT 100
+        """)
+    @ResultMap("tradeResultMap")
+    List<Trade> findByParticipant(
+            @Param("userId") Long userId
+    );
+
+    @Select("""
+        SELECT *
+        FROM trades
+        WHERE requester_id = #{userId}
+        ORDER BY id DESC
+        LIMIT 100
+        """)
+    @ResultMap("tradeResultMap")
+    List<Trade> findOutgoing(
+            @Param("userId") Long userId
+    );
+
+    @Select("""
+        SELECT *
+        FROM trades
+        WHERE recipient_id = #{userId}
+        ORDER BY id DESC
+        LIMIT 100
+        """)
+    @ResultMap("tradeResultMap")
+    List<Trade> findIncoming(
+            @Param("userId") Long userId
+    );
 
     @Update("""
         UPDATE trades
-        SET offered_price = #{offeredPrice},
-            message = #{message},
-            status = #{status},
-            updated_at = #{updatedAt}
+        SET status = #{newStatus},
+            updated_at = CURRENT_TIMESTAMP
         WHERE id = #{id}
+          AND status = #{currentStatus}
         """)
-    int updateTrade(Trade trade);
+    int updateStatus(
+            @Param("id") Long id,
+            @Param("currentStatus") String currentStatus,
+            @Param("newStatus") String newStatus
+    );
+
+    @Update("""
+        UPDATE trades
+        SET requester_confirmed = #{requesterConfirmed},
+            recipient_confirmed = #{recipientConfirmed},
+            status = #{status},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+          AND status = 'ACCEPTED'
+        """)
+    int updateConfirmation(Trade trade);
 }
