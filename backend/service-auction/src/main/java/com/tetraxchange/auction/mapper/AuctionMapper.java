@@ -1,0 +1,93 @@
+package com.tetraxchange.auction.mapper;
+
+import com.tetraxchange.auction.entity.Auction;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface AuctionMapper {
+
+    @Select("SELECT UTC_TIMESTAMP(6)")
+    LocalDateTime utcNow();
+
+    @Select("SELECT * FROM auctions WHERE auction_date = #{day}")
+    Auction findByDay(LocalDate day);
+
+    @Select("SELECT * FROM auctions WHERE id = #{id}")
+    Auction findById(long id);
+
+    @Select("SELECT * FROM auctions WHERE id = #{id} FOR UPDATE")
+    Auction lockById(long id);
+
+    @Select("""
+            SELECT user_id FROM auction_participants
+            WHERE auction_id = #{auctionId} FOR UPDATE
+            """)
+    List<Long> lockParticipants(long auctionId);
+
+    @Insert("""
+            INSERT INTO auction_participants (auction_id, user_id, joined_at)
+            VALUES (#{auctionId}, #{userId}, UTC_TIMESTAMP(6))
+            """)
+    void insertParticipant(@Param("auctionId") long auctionId,
+                           @Param("userId") long userId);
+
+    @Insert("""
+            INSERT INTO auctions (auction_date, starts_at, capacity)
+            VALUES (#{day}, #{start}, #{capacity})
+            ON DUPLICATE KEY UPDATE id = id
+            """)
+    void plan(@Param("day") LocalDate day,
+              @Param("start") LocalDateTime start,
+              @Param("capacity") int capacity);
+
+    @Select("""
+            SELECT id FROM auctions
+            WHERE (status = 'JOINING' AND entry_closes_at <= UTC_TIMESTAMP(6))
+               OR (status = 'BIDDING' AND ends_at <= UTC_TIMESTAMP(6))
+               OR (status = 'SCHEDULED' AND auction_date < #{today})
+            ORDER BY id LIMIT 50
+            """)
+    List<Long> dueTransitions(LocalDate today);
+
+    @Update("""
+            UPDATE auctions
+            SET product_id = #{productId}, seller_id = #{sellerId},
+                starting_price = #{price}, entry_closes_at = #{deadline},
+                status = 'JOINING', revision = revision + 1
+            WHERE id = #{id}
+            """)
+    void open(@Param("id") long id,
+              @Param("productId") long productId,
+              @Param("sellerId") long sellerId,
+              @Param("price") BigDecimal price,
+              @Param("deadline") LocalDateTime deadline);
+
+    @Update("""
+            UPDATE auctions
+            SET joined_count = #{joinedCount}, status = #{status},
+                ends_at = #{endsAt}, revision = revision + 1
+            WHERE id = #{id}
+            """)
+    void updateAdmission(Auction auction);
+
+    @Update("""
+            UPDATE auctions
+            SET highest_bid_id = #{highestBidId}, highest_amount = #{highestAmount},
+                winner_user_id = #{winnerUserId}, revision = revision + 1
+            WHERE id = #{id}
+            """)
+    void updateHighestBid(Auction auction);
+
+    @Update("""
+            UPDATE auctions SET status = #{status}, revision = revision + 1
+            WHERE id = #{id}
+            """)
+    void setStatus(@Param("id") long id, @Param("status") String status);
+}
