@@ -18,11 +18,13 @@ Required values include `DB_PASSWORD` and `JWT_PUBLIC_KEY_PATH`. Start Nacos on 
 - Bid messages are sent to `/app/auctions/{id}/bid` over STOMP and must include `requestId` (UUID) and `amount`. User-specific acknowledgement and error queues are `/user/queue/auction-ack` and `/user/queue/auction-errors`.
 - Auction state updates are broadcast after commit to `/topic/auctions/{id}`. Read current status from `GET /auctions/today` and `GET /auctions/{id}`; join with `POST /auctions/{id}/join`.
 
-## Settlement integration (not yet available)
+## Winner checkout
 
-At the end of bidding, the highest bidder is recorded and a durable row is enqueued in `auction_settlements`; the auction enters `SETTLING`. **It is not marked completed** until a downstream COD order has been created. The current `service-order` and `service-trading` APIs do not expose a trusted internal, idempotent settlement contract. The property `auction.settlement.enabled` therefore remains `false` by default. Do not turn it on until the integration is implemented, secured and tested end-to-end.
+Apply service-order/db/migration/V3__auction_checkout.sql after the auction V1 migration. All three services must use the same MySQL schema and InnoDB tables. This implementation deliberately uses the repository's existing shared database for atomic checkout, not a distributed saga.
 
-Next integration: create an internal authenticated COD order endpoint accepting a stable auction ID as an idempotency key, then implement reservation, order creation, retries and terminal failure handling. Do not use the public buyer order endpoint with a service token or skip delivery-address ownership validation.
+The winner submits POST /orders/auction/{id}/checkout with a saved addressId and their normal JWT. The order service verifies address ownership, locks the auction, decrements stock, creates the COD order at the winning price and completes settlement in one transaction. Retrying returns the existing order ID. Failed transactions roll back. The auction UI polls for the completed status. No background settlement worker is needed for this approach.
+
+Limitations: no automatic expiration of unclaimed wins, no stock hold before checkout, and no automatic stock restoration on order cancellation. Separate databases require a different settlement architecture.
 
 ## Tests
 

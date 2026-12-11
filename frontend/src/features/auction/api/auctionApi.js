@@ -14,6 +14,10 @@ export const auctionApi = {
     return client.get(`/auctions/${id}/participation`)
   },
 
+  checkout(id, addressId) {
+    return client.post(`/orders/auction/${id}/checkout`, { addressId })
+  },
+
   join(id) {
     return client.post(`/auctions/${id}/join`)
   }

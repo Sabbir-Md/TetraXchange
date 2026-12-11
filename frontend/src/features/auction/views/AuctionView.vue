@@ -204,7 +204,12 @@
           </template>
 
           <div v-else class="auction-notice">
-            {{ winner ? 'You placed the winning bid. Order settlement is pending until confirmed by the server.' : statusMessage }}
+            {{ winner && auction.status === 'SETTLING' ? 'You won! Confirm your delivery address to create your COD order.' : statusMessage }}
+            <template v-if="winner && auction.status === 'SETTLING'">
+              <label>Saved delivery address ID</label>
+              <el-input v-model="checkoutAddress" placeholder="Enter your saved address ID" />
+              <button class="primary-button" :disabled="checkingOut" @click="checkoutWinner">Confirm COD order</button>
+            </template>
           </div>
 
           <button class="secondary-button" @click="refresh">
@@ -304,6 +309,25 @@ const joining = ref(false)
 const bidding = ref(false)
 const joined = ref(false)
 const winner = ref(false)
+const checkoutAddress = ref('')
+const checkingOut = ref(false)
+
+async function checkoutWinner() {
+  if (checkingOut.value || !winner.value || auction.value?.status !== 'SETTLING') return
+  const addressId = Number(checkoutAddress.value)
+  if (!Number.isSafeInteger(addressId) || addressId <= 0) {
+    ElMessage.warning('Enter a valid saved address ID')
+    return
+  }
+  checkingOut.value = true
+  try {
+    const result = await auctionApi.checkout(auction.value.id, addressId)
+    ElMessage.success(`COD order ${result.orderId} created`)
+    await refresh()
+  } catch (err) {
+    ElMessage.error(err.message || 'Checkout failed. Please retry.')
+  } finally { checkingOut.value = false }
+}
 const connected = ref(false)
 const imageFailed = ref(false)
 
