@@ -34,6 +34,19 @@
         </div>
       </div>
 
+      <section v-loading="addressLoading">
+        <h3>Delivery address</h3>
+        <el-select v-model="selectedAddressId" placeholder="Select delivery address" style="width: 100%" :disabled="orderStore.creating || addressLoading">
+          <el-option v-for="address in addresses" :key="address.id" :value="address.id"
+            :label="address.recipientName + ' — ' + address.streetAddress + (address.isDefault ? ' (Default)' : '')" />
+        </el-select>
+        <p v-if="selectedAddress">{{ [selectedAddress.recipientName, selectedAddress.phoneNumber, selectedAddress.streetAddress, selectedAddress.district, selectedAddress.city, selectedAddress.province, selectedAddress.postalCode, selectedAddress.country].filter(Boolean).join(', ') }}</p>
+        <el-alert v-if="addressError" :title="addressError" type="error" :closable="false" />
+        <p v-if="!addressLoading && !addressError && !addresses.length">Add a delivery address before placing your order.</p>
+        <el-button :disabled="orderStore.creating || addressLoading" @click="loadAddresses">Refresh addresses</el-button>
+        <router-link v-if="!orderStore.creating" :to="{ name: 'delivery-addresses' }" target="_blank" rel="noopener">Manage addresses (new tab)</router-link>
+      </section>
+
       <div class="payment-option">
         <Banknote :size="26" />
 
@@ -98,6 +111,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { addressApi } from '@/features/user/api/addressApi'
 import {
   Package,
   Banknote,
@@ -127,6 +141,31 @@ const orderStore = useOrderStore()
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
 
+const addresses = ref([])
+const selectedAddressId = ref(null)
+const addressLoading = ref(false)
+const addressError = ref('')
+const selectedAddress = computed(() => addresses.value.find(a => a.id === selectedAddressId.value))
+let addressVersion = 0
+async function loadAddresses() {
+  const version = ++addressVersion
+  const session = authStore.sessionVersion
+  addressLoading.value = true
+  addressError.value = ''
+  addresses.value = []
+  selectedAddressId.value = null
+  try {
+    const result = await addressApi.list()
+    if (version !== addressVersion || session !== authStore.sessionVersion) return
+    if (!Array.isArray(result)) throw new Error('Invalid address response')
+    addresses.value = result
+    selectedAddressId.value = (result.find(a => a.isDefault) || result[0])?.id ?? null
+  } catch (e) {
+    if (version === addressVersion && session === authStore.sessionVersion) addressError.value = e.message || 'Unable to load addresses'
+  } finally {
+    if (version === addressVersion && session === authStore.sessionVersion) addressLoading.value = false
+  }
+}
 const localError = ref('')
 const imageFailed = ref(false)
 
@@ -138,6 +177,7 @@ const imageUrl = computed(() => {
 
 const canPurchase = computed(() => {
   return Boolean(
+    !addressLoading.value && selectedAddress.value &&
     authStore.isAuthenticated &&
     ['BUYER', 'SELLER'].includes(authStore.role) &&
     accountStore.userId &&
@@ -149,12 +189,24 @@ const canPurchase = computed(() => {
   )
 })
 
-watch(() => props.modelValue, () => {
+watch(() => props.modelValue, (open) => {
   localError.value = ''
   imageFailed.value = false
-})
+  if (open) loadAddresses()
+  else {
+    addressVersion++
+    addresses.value = []
+    selectedAddressId.value = null
+    addressLoading.value = false
+  }
+}, { immediate: true })
 
 watch(() => authStore.sessionVersion, () => {
+  addressVersion++
+  addresses.value = []
+  selectedAddressId.value = null
+  addressLoading.value = false
+  addressError.value = ''
   localError.value = ''
   emit('update:modelValue', false)
 }, { flush: 'sync' })
@@ -180,7 +232,7 @@ async function placeOrder() {
   const session = authStore.sessionVersion
 
   const result = await orderStore.createOrder(
-    props.product.id
+    props.product.id, selectedAddressId.value
   )
 
   if (session !== authStore.sessionVersion) return
