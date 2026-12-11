@@ -235,6 +235,12 @@
           </div>
         </section>
 
+        <section v-if="!isOwnProduct && canShowPurchase" class="trade-section">
+          <router-link class="message-seller" :to="{ name: 'my-messages', query: { product: product.id } }">
+            Message Seller
+          </router-link>
+        </section>
+
         <!-- Seller information -->
         <section class="seller-section">
 
@@ -976,6 +982,9 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.message-seller { display:flex; align-items:center; justify-content:center; min-height:52px; border:1px solid var(--tx-action); border-radius:12px; color:var(--tx-action); text-decoration:none; font-weight:600; }
+.message-seller:hover { background:var(--tx-surface-hover); }
+
 .product-details-page {
   max-width: var(--tx-container-width, 1440px);
   min-height: 70vh;

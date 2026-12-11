@@ -52,6 +52,9 @@
           AI Studio
         </router-link>
 
+        <router-link v-if="authStore.isAuthenticated && ['BUYER','SELLER'].includes(authStore.role)"
+          :to="{ name: 'my-messages' }" class="nav-link">Messages <span v-if="unread > 0" class="chat-count">{{ unread > 99 ? '99+' : unread }}</span></router-link>
+
         <!-- Order navigation -->
         <router-link
           v-if="
@@ -202,6 +205,8 @@
 </template>
 
 <script setup>
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { chatApi } from '@/features/chat/api/chatApi'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
@@ -224,6 +229,23 @@ const router = useRouter()
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
 
+const unread = ref(0)
+let active = true
+let timer
+let request = 0
+async function refreshUnread() {
+  const version = ++request
+  const session = authStore.sessionVersion
+  if (!authStore.isAuthenticated || !['BUYER','SELLER'].includes(authStore.role) || !accountStore.hasProfile) { unread.value = 0; return }
+  try {
+    const count = await chatApi.unread()
+    if (active && version === request && session === authStore.sessionVersion) unread.value = Number(count) || 0
+  } catch { /* Chat availability must not block navigation. */ }
+}
+watch(() => [authStore.sessionVersion, accountStore.hasProfile], () => { unread.value = 0; refreshUnread() })
+onMounted(() => { refreshUnread(); timer = setInterval(refreshUnread, 15000); window.addEventListener('tx-chat-changed', refreshUnread) })
+onBeforeUnmount(() => { active = false; clearInterval(timer); window.removeEventListener('tx-chat-changed', refreshUnread) })
+
 async function handleLogout() {
 
   const failure = await router.push({
@@ -241,6 +263,9 @@ async function handleLogout() {
 </script>
 
 <style scoped>
+.chat-count { background: var(--tx-action); color: var(--tx-on-action); border-radius: 20px; padding: 2px 6px; font-size: 11px; }
+@media (min-width: 1281px) { .navigation { flex-wrap: wrap; } }
+
 /* ==========================================
    Application Header
 ========================================== */

@@ -8,6 +8,12 @@ module.exports = defineConfig({
 
     proxy: {
 
+      '/api/chat': {
+        target: 'http://localhost:8082',
+        changeOrigin: true,
+        pathRewrite: { '^/api': '' }
+      },
+
       // Identity Service
       '/api/identity': {
         target: 'http://localhost:8073',
