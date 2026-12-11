@@ -577,4 +577,6 @@ async function handleLogout() {
 @media (min-width: 1051px) { .header-container { flex-wrap: nowrap; } .navigation { order: 0; flex-basis: auto; overflow: visible; padding: 0; } }
 @media (max-width: 1050px) { .navigation { flex-wrap: nowrap; } }
 @media (max-width: 480px) { .header-container { gap: 8px; padding: 12px; } .brand { font-size: 20px; } .header-auth-actions { gap: 5px; } .account-links { right: -35px; } }
+@media (max-width: 1050px) { .navigation { flex-basis:100%; order:3; overflow-x:auto; } }
+@media (max-width: 360px) { .header-container { flex-wrap:wrap; } .header-auth-actions { margin-left:auto; } }
 </style>
