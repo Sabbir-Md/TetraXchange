@@ -23,11 +23,12 @@ public class NotificationController {
  private static final Set<String> TYPES=Set.of("ACCOUNT_ACTIVITY","ORDER_CREATED","ORDER_STATUS_CHANGED","ORDER_CANCELLED","DELIVERY_UPDATE","TRADING_REQUEST","TRADING_ACCEPTED","TRADING_REJECTED","TRADING_COMPLETED","CHAT_MESSAGE","REVIEW_ACTIVITY","MODERATION_DECISION","SYSTEM_ANNOUNCEMENT");
  private final NotificationRecordMapper mapper;
  private final UserProfileClient users;
+ private final com.tetraxchange.notification.service.AuthenticatedUserService authenticatedUsers;
  @Value("${notification.internal.shared-secret:}") private String internalSecret;
- public NotificationController(NotificationRecordMapper mapper,UserProfileClient users){this.mapper=mapper;this.users=users;}
+ public NotificationController(NotificationRecordMapper mapper,UserProfileClient users,com.tetraxchange.notification.service.AuthenticatedUserService authenticatedUsers){this.mapper=mapper;this.users=users;this.authenticatedUsers=authenticatedUsers;}
  public record EventRequest(@NotNull Long recipientUserId,@NotBlank String type,@NotBlank @Size(max=120) String title,@NotBlank @Size(max=2000) String message,@Size(max=60) String referenceType,@Size(max=128) String referenceId,@NotBlank @Size(max=128) String eventId){}
  public record AnnouncementRequest(@NotEmpty List<@NotNull Long> recipientUserIds,@NotBlank @Size(max=120) String title,@NotBlank @Size(max=2000) String message){}
- private Long me(Jwt jwt){try{long id=Long.parseLong(jwt.getSubject());if(id>0)return id;}catch(Exception ignored){} throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);}
+ private Long me(Jwt jwt){return authenticatedUsers.resolveUserId(jwt);}
  private void validateType(String type){if(!TYPES.contains(type))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Unsupported notification type");}
  private NotificationRecord create(EventRequest r){validateType(r.type()); NotificationRecord n=new NotificationRecord();n.setRecipientUserId(r.recipientUserId());n.setType(r.type());n.setTitle(r.title());n.setMessage(r.message());n.setReferenceType(r.referenceType());n.setReferenceId(r.referenceId());n.setEventId(r.eventId());n.setRead(false);n.setCreatedAt(LocalDateTime.now());try{mapper.insert(n);}catch(DuplicateKeyException e){return mapper.selectOne(new LambdaQueryWrapper<NotificationRecord>().eq(NotificationRecord::getRecipientUserId,r.recipientUserId()).eq(NotificationRecord::getEventId,r.eventId()).last("LIMIT 1"));}return n;}
  @PostMapping("/internal/events") public Result<NotificationRecord> internal(@RequestHeader(value="X-Internal-Service-Key",required=false) String key,@Valid @RequestBody EventRequest r){if(!StringUtils.hasText(internalSecret))throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Internal service authentication is not configured");if(!internalSecret.equals(key))throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);return Result.success(create(r));}
