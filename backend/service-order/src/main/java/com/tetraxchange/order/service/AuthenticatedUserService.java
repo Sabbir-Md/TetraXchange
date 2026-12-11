@@ -122,6 +122,39 @@ public class AuthenticatedUserService {
     // VERIFY REQUEST OWNERSHIP
     // ========================================
 
+    public String resolveDeliveryAddress(Jwt jwt, Long addressId) {
+        if (jwt == null || addressId == null || addressId <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Delivery address is required");
+        }
+        Result<JsonNode> result;
+        try {
+            result = userClient.getAddress(addressId, "Bearer " + jwt.getTokenValue());
+        } catch (FeignException e) {
+            if (e.status() == 404 || e.status() == 403) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selected delivery address is unavailable");
+            }
+            if (e.status() == 401) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+            }
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "User Service unavailable");
+        }
+        if (result == null || result.getCode() != 200 || result.getData() == null
+                || result.getData().path("id").asLong(-1) != addressId) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Invalid delivery address response");
+        }
+        JsonNode address = result.getData();
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        for (String field : java.util.List.of("recipientName", "phoneNumber", "streetAddress",
+                "district", "city", "province", "postalCode", "country")) {
+            String value = address.path(field).asText("").strip();
+            if (value.isEmpty() && java.util.List.of("recipientName", "phoneNumber", "streetAddress", "city", "country").contains(field)) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Incomplete delivery address");
+            }
+            if (!value.isEmpty()) parts.add(value);
+        }
+        return String.join(", ", parts);
+    }
+
     public Long verifyUserId(
             Jwt jwt,
             Long requestedUserId

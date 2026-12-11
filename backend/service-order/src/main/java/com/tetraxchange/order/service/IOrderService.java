@@ -10,7 +10,8 @@ public interface IOrderService {
 
     OrderResponse createOrder(
             Long buyerId,
-            CreateOrderRequest request
+            CreateOrderRequest request,
+            String deliveryAddress
     );
 
     OrderResponse getOrderById(Long id, Long userId);

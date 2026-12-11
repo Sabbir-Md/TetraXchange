@@ -47,7 +47,8 @@ public class OrderController {
                 authenticatedUserService.resolveUserId(jwt);
 
         OrderResponse order =
-                orderService.createOrder(buyerId, request);
+                orderService.createOrder(buyerId, request,
+                        authenticatedUserService.resolveDeliveryAddress(jwt, request.getAddressId()));
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

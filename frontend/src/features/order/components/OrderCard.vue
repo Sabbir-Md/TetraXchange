@@ -55,6 +55,11 @@
       <span>Seller #{{ order.sellerId }}</span>
     </div>
 
+    <section style="padding: 12px 22px; overflow-wrap: anywhere">
+      <strong>Delivery address</strong>
+      <p>{{ order.deliveryAddress || 'No delivery address recorded for this order' }}</p>
+    </section>
+
     <footer class="order-footer">
 
       <span class="updated-date">
