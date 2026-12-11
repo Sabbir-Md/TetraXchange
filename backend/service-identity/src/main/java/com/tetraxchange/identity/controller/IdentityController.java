@@ -25,6 +25,14 @@ public class IdentityController {
     // Register
     // ========================================
 
+    public record PasswordChange(String currentPassword, String newPassword) {}
+
+    @PutMapping("/password")
+    public Result<Boolean> changePassword(@AuthenticationPrincipal Jwt jwt, @RequestBody PasswordChange request) {
+        identityService.changePassword(Integer.valueOf(jwt.getSubject()), request.currentPassword(), request.newPassword());
+        return Result.success(true);
+    }
+
     @PostMapping("/Register")
     public Result<IdentityResponse> register(
             @RequestBody RegisterRequest request
