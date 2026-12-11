@@ -134,6 +134,18 @@ const routes = [
           title: 'User Profile'
         }
       },
+      // Daily Auction
+          {
+            path: 'auction',
+            name: 'live-auction',
+
+            component: () =>
+              import('@/features/auction/views/AuctionView.vue'),
+
+            meta: {
+              title: 'Live Auction'
+            }
+          },
 
       // AI Studio
       {
