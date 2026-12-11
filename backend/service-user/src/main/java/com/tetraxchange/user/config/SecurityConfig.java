@@ -15,7 +15,10 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
-import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 import java.io.InputStream;
@@ -36,33 +39,18 @@ public class SecurityConfig {
     @Value("${jwt.audience}")
     private String audience;
 
-    // ========================================
-    // Load RSA Public Key
-    // ========================================
-
     private RSAPublicKey loadPublicKey() throws Exception {
-
-        try (InputStream input =
-                     Files.newInputStream(Path.of(publicKeyPath))) {
-
+        try (InputStream input = Files.newInputStream(Path.of(publicKeyPath))) {
             return RsaKeyConverters.x509().convert(input);
         }
     }
 
-    // ========================================
-    // JWT Decoder
-    // ========================================
-
     @Bean
     public JwtDecoder jwtDecoder() throws Exception {
-
         RSAPublicKey publicKey = loadPublicKey();
 
         if (publicKey == null) {
-
-            throw new IllegalStateException(
-                    "Unable to load RSA public key"
-            );
+            throw new IllegalStateException("Unable to load RSA public key");
         }
 
         NimbusJwtDecoder decoder = NimbusJwtDecoder
@@ -71,25 +59,15 @@ public class SecurityConfig {
                 .build();
 
         OAuth2TokenValidator<Jwt> claimsValidator = jwt -> {
-
             try {
+                int identityId = Integer.parseInt(jwt.getSubject());
+                String username = jwt.getClaimAsString("username");
+                String email = jwt.getClaimAsString("email");
+                String role = jwt.getClaimAsString("role");
 
-                int identityId =
-                        Integer.parseInt(jwt.getSubject());
-
-                String username =
-                        jwt.getClaimAsString("username");
-
-                String email =
-                        jwt.getClaimAsString("email");
-
-                String role =
-                        jwt.getClaimAsString("role");
-
-                boolean validRole =
-                        "BUYER".equals(role)
-                                || "SELLER".equals(role)
-                                || "ADMIN".equals(role);
+                boolean validRole = "BUYER".equals(role)
+                        || "SELLER".equals(role)
+                        || "ADMIN".equals(role);
 
                 if (identityId > 0
                         && jwt.getExpiresAt() != null
@@ -102,20 +80,14 @@ public class SecurityConfig {
                         && !email.isBlank()
                         && email.length() <= 254
                         && validRole) {
-
                     return OAuth2TokenValidatorResult.success();
                 }
-
             } catch (IllegalArgumentException ignored) {
                 // Invalid token claims.
             }
 
             return OAuth2TokenValidatorResult.failure(
-                    new OAuth2Error(
-                            "invalid_token",
-                            "Invalid required token claims",
-                            null
-                    )
+                    new OAuth2Error("invalid_token", "Invalid required token claims", null)
             );
         };
 
@@ -129,67 +101,29 @@ public class SecurityConfig {
         return decoder;
     }
 
-    // ========================================
-    // HTTP Security Configuration
-    // ========================================
-
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http
-    ) throws Exception {
-
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-
                 .csrf(csrf -> csrf.disable())
-
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
-                )
-
+                .sessionManagement(session -> session.sessionCreationPolicy(
+                        SessionCreationPolicy.STATELESS
+                ))
                 .authorizeHttpRequests(auth -> auth
-
-                        .dispatcherTypeMatchers(
-                                DispatcherType.ERROR
-                        ).permitAll()
-
-                        // Public endpoints
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/user/Find/*",
                                 "/user/FindAll",
                                 "/user/port"
                         ).permitAll()
-
-                        // Create own profile
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/user/Create"
-                        ).authenticated()
-
-                        // Get own profile
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/user/Me"
-                        ).authenticated()
-
-                        // Update own profile
-                        .requestMatchers(
-                                HttpMethod.PUT,
-                                "/user/Update"
-                        ).authenticated()
-
-                        // Deny unspecified endpoints
+                        .requestMatchers(HttpMethod.POST, "/user/Create").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/user/Me").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/user/Update").authenticated()
+                        .requestMatchers("/user/addresses", "/user/addresses/**").authenticated()
                         .anyRequest().denyAll()
                 )
-
-                .oauth2ResourceServer(oauth2 ->
-                        oauth2.jwt(jwt -> {})
-                )
-
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}))
                 .formLogin(form -> form.disable())
-
                 .httpBasic(basic -> basic.disable());
 
         return http.build();
