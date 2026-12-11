@@ -39,26 +39,11 @@
         <ChevronRight :size="15" class="nav-arrow" />
       </router-link>
 
-      <!-- Upcoming account features -->
-      <div
-        v-for="item in upcomingItems"
-        :key="item.label"
-        class="nav-item disabled"
-        aria-disabled="true"
-      >
-
-        <component
-          :is="item.icon"
-          :size="19"
-        />
-
+      <router-link v-for="item in upcomingItems" :key="item.label" :to="{ name: item.route }" class="nav-item">
+        <component :is="item.icon" :size="19" />
         <span>{{ item.label }}</span>
-
-        <small class="coming-soon">
-          Soon
-        </small>
-
-      </div>
+        <ChevronRight :size="15" class="nav-arrow" />
+      </router-link>
 
     </nav>
 
@@ -200,15 +185,15 @@ const profileActive = computed(() =>
 
 const upcomingItems = [
   {
-    label: 'Preferences',
+    label: 'Preferences', route: 'account-preferences',
     icon: Settings
   },
   {
-    label: 'Security',
+    label: 'Security', route: 'account-security',
     icon: Shield
   },
   {
-    label: 'Notifications',
+    label: 'Notifications', route: 'account-notifications',
     icon: Bell
   }
 ]
