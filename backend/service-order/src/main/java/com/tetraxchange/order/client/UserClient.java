@@ -16,6 +16,11 @@ public interface UserClient {
             @RequestHeader("Authorization") String authorization
     );
 
+    @GetMapping("/user/addresses/{id}")
+    Result<JsonNode> getAddress(
+            @org.springframework.web.bind.annotation.PathVariable("id") Long id,
+            @RequestHeader("Authorization") String authorization);
+
     // Verify distributed load balancing.
     @GetMapping("/user/port")
     Result<Integer> getPort();
