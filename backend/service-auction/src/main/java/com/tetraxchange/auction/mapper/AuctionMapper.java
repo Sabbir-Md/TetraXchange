@@ -64,7 +64,7 @@ public interface AuctionMapper {
             SET product_id = #{productId}, seller_id = #{sellerId},
                 starting_price = #{price}, entry_closes_at = #{deadline},
                 status = 'JOINING', revision = revision + 1
-            WHERE id = #{id}
+            WHERE id = #{id} AND status = 'SCHEDULED'
             """)
     void open(@Param("id") long id,
               @Param("productId") long productId,
