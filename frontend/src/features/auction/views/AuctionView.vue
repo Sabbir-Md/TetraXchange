@@ -204,7 +204,7 @@
           </template>
 
           <div v-else class="auction-notice">
-            {{ statusMessage }}
+            {{ winner ? 'You placed the winning bid. Order settlement is pending until confirmed by the server.' : statusMessage }}
           </div>
 
           <button class="secondary-button" @click="refresh">
@@ -303,6 +303,7 @@ const loading = ref(false)
 const joining = ref(false)
 const bidding = ref(false)
 const joined = ref(false)
+const winner = ref(false)
 const connected = ref(false)
 const imageFailed = ref(false)
 
@@ -407,9 +408,25 @@ const canBid = computed(() =>
   auction.value?.status === 'BIDDING' &&
   Date.parse(auction.value.endsAt) > now.value &&
   Number.isFinite(Number(bidAmount.value)) &&
-  Number(bidAmount.value) >
-    Number(auction.value.highestAmount ?? auction.value.startingPrice)
+  Number(bidAmount.value) >= minimumBid.value
 )
+
+const minimumBid = computed(() => auction.value?.highestAmount == null
+  ? Number(auction.value?.startingPrice)
+  : Number((Number(auction.value.highestAmount) + 0.01).toFixed(2)))
+
+async function restoreParticipation() {
+  const id = auction.value?.id
+  const session = sessionVersion
+  if (!id || !eligible.value) return
+  try {
+    const result = await auctionApi.participation(id)
+    if (!disposed && session === sessionVersion && auction.value?.id === id) {
+      joined.value = result.joined === true
+      winner.value = result.winner === true
+    }
+  } catch { /* Retry on next refresh. */ }
+}
 
 function money(value) {
   if (value === null || value === undefined) return '—'
@@ -448,6 +465,7 @@ function applyAuction(next) {
 
   if (changed) {
     joined.value = false
+    winner.value = false
     activity.value = []
     finishPendingBid()
   }
@@ -504,6 +522,7 @@ async function refresh() {
     if (!disposed) {
       applyAuction(result)
       error.value = ''
+      await restoreParticipation()
     }
   } catch (err) {
     if (!disposed) {
@@ -702,9 +721,7 @@ async function placeBid() {
     !client?.connected
   ) return
 
-  if (amount <= Number(
-    auction.value.highestAmount ?? auction.value.startingPrice
-  )) {
+  if (amount < minimumBid.value) {
     ElMessage.warning('The highest bid has changed. Enter a new amount.')
     return
   }
@@ -760,6 +777,7 @@ watch(
   async () => {
     sessionVersion++
     joined.value = false
+    winner.value = false
     joining.value = false
 
     finishPendingBid()
@@ -768,6 +786,7 @@ watch(
 
     if (authStore.isAuthenticated) {
       await accountStore.fetchProfile()
+      await restoreParticipation()
     }
   }
 )

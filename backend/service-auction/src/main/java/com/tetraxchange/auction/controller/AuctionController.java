@@ -42,6 +42,19 @@ public class AuctionController {
     @Resource
     private SimpMessagingTemplate broker;
 
+    @Resource
+    private com.tetraxchange.auction.mapper.AuctionMapper auctions;
+
+    @GetMapping("/{id}/participation")
+    public Result<Map<String, Object>> participation(@PathVariable("id") long id, Principal principal) {
+        long uid = identity.requireUserId(principal);
+        var auction = auctions.findById(id);
+        if (auction == null) throw new ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Auction not found");
+        boolean ended = java.util.Set.of("SETTLING", "COMPLETED", "FINISHED").contains(auction.getStatus());
+        return Result.success(Map.of("joined", auctions.participation(id, uid) > 0,
+                "winner", ended && Long.valueOf(uid).equals(auction.getWinnerUserId())));
+    }
+
     @GetMapping("/today")
     public Result<AuctionResponse> today() {
         return Result.success(auctionService.today());

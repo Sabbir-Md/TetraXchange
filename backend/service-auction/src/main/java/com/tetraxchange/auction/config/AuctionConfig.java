@@ -58,6 +58,7 @@ public class AuctionConfig implements WebSocketMessageBrokerConfigurer {
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/ws/auctions", "/auctions/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/auctions/*/participation").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auctions/*/join").authenticated()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt());
