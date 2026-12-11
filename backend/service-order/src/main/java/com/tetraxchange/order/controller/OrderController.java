@@ -28,6 +28,16 @@ public class OrderController {
     @Resource
     private AuthenticatedUserService authenticatedUserService;
 
+    @Resource
+    private com.tetraxchange.order.mapper.OrderTrackingMapper tracking;
+
+    @GetMapping("/{id}/tracking")
+    public Result<List<com.tetraxchange.order.mapper.OrderTrackingMapper.Event>> tracking(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        orderService.getOrderById(id, authenticatedUserService.resolveUserId(jwt));
+        return Result.success(tracking.history(id));
+    }
+
     @PostMapping
     public ResponseEntity<Result<OrderResponse>> createOrder(
             @AuthenticationPrincipal Jwt jwt,
