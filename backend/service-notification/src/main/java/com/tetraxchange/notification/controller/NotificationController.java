@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tetraxchange.common.Result;
 import com.tetraxchange.notification.entity.NotificationRecord;
 import com.tetraxchange.notification.mapper.NotificationRecordMapper;
+import com.tetraxchange.notification.client.UserProfileClient;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
@@ -21,8 +22,9 @@ import org.springframework.validation.annotation.Validated;
 public class NotificationController {
  private static final Set<String> TYPES=Set.of("ACCOUNT_ACTIVITY","ORDER_CREATED","ORDER_STATUS_CHANGED","ORDER_CANCELLED","DELIVERY_UPDATE","TRADING_REQUEST","TRADING_ACCEPTED","TRADING_REJECTED","TRADING_COMPLETED","CHAT_MESSAGE","REVIEW_ACTIVITY","MODERATION_DECISION","SYSTEM_ANNOUNCEMENT");
  private final NotificationRecordMapper mapper;
+ private final UserProfileClient users;
  @Value("${notification.internal.shared-secret:}") private String internalSecret;
- public NotificationController(NotificationRecordMapper mapper){this.mapper=mapper;}
+ public NotificationController(NotificationRecordMapper mapper,UserProfileClient users){this.mapper=mapper;this.users=users;}
  public record EventRequest(@NotNull Long recipientUserId,@NotBlank String type,@NotBlank @Size(max=120) String title,@NotBlank @Size(max=2000) String message,@Size(max=60) String referenceType,@Size(max=128) String referenceId,@NotBlank @Size(max=128) String eventId){}
  public record AnnouncementRequest(@NotEmpty List<@NotNull Long> recipientUserIds,@NotBlank @Size(max=120) String title,@NotBlank @Size(max=2000) String message){}
  private Long me(Jwt jwt){try{long id=Long.parseLong(jwt.getSubject());if(id>0)return id;}catch(Exception ignored){} throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);}
@@ -36,5 +38,5 @@ public class NotificationController {
  @PutMapping("/{id}/read") public Result<Boolean> read(@AuthenticationPrincipal Jwt jwt,@PathVariable Long id){return Result.success(mapper.update(null,new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<NotificationRecord>().eq(NotificationRecord::getId,id).eq(NotificationRecord::getRecipientUserId,me(jwt)).eq(NotificationRecord::getRead,false).set(NotificationRecord::getRead,true).set(NotificationRecord::getReadAt,LocalDateTime.now()))>0);}
  @PutMapping("/ReadAll") public Result<Integer> readAll(@AuthenticationPrincipal Jwt jwt){return Result.success(mapper.update(null,new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<NotificationRecord>().eq(NotificationRecord::getRecipientUserId,me(jwt)).eq(NotificationRecord::getRead,false).set(NotificationRecord::getRead,true).set(NotificationRecord::getReadAt,LocalDateTime.now())));}
  @DeleteMapping("/{id}") public Result<Boolean> delete(@AuthenticationPrincipal Jwt jwt,@PathVariable Long id){return Result.success(mapper.delete(new LambdaQueryWrapper<NotificationRecord>().eq(NotificationRecord::getId,id).eq(NotificationRecord::getRecipientUserId,me(jwt)))>0);}
- @PostMapping("/admin/announcements") public Result<Integer> announce(@Valid @RequestBody AnnouncementRequest r){int count=0;for(Long uid:new LinkedHashSet<>(r.recipientUserIds())){if(uid<=0)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);EventRequest e=new EventRequest(uid,"SYSTEM_ANNOUNCEMENT",r.title(),r.message(),"SYSTEM",null,"announcement:"+UUID.randomUUID()+":"+uid);create(e);count++;}return Result.success(count);}
+ @PostMapping("/admin/announcements") public Result<Integer> announce(@Valid @RequestBody AnnouncementRequest r){int count=0;for(Long uid:new LinkedHashSet<>(r.recipientUserIds())){if(uid<=0)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);try{Map<String,Object> profile=users.findPublicProfile(uid);if(profile==null||profile.get("data")==null)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Unknown announcement recipient");}catch(ResponseStatusException ex){throw ex;}catch(Exception ex){throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"User Service profile lookup unavailable");}EventRequest e=new EventRequest(uid,"SYSTEM_ANNOUNCEMENT",r.title(),r.message(),"SYSTEM",null,"announcement:"+UUID.randomUUID()+":"+uid);create(e);count++;}return Result.success(count);}
 }
