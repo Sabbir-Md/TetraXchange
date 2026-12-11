@@ -767,4 +767,13 @@ onBeforeUnmount(() => {
     padding: 24px;
   }
 }
+
+.marketplace-hero { background:var(--tx-accent); color:#fffef8; }
+.marketplace-hero h1,.marketplace-hero p { color:#fffef8; }
+.marketplace-hero h1 span,.marketplace-hero .hero-eyebrow { color:#e8f2ae; }
+.marketplace-hero .primary-link { background:#e8f2ae; color:#183c31; border-radius:999px; }
+.marketplace-hero .secondary-link { color:#fffef8; border-color:#fffef8; border-radius:999px; }
+.hero-content { animation:tx-enter .6s ease both; }
+.hero-visual { animation:tx-enter .7s .12s ease both; }
+.category-card { border-radius:17px; }
 </style>

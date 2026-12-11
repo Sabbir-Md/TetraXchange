@@ -7,7 +7,7 @@
         INTELLIGENT MARKETPLACE
       </div>
 
-      <h1>TetraXchange AI Studio</h1>
+      <h1>Tetra Intelligence</h1>
 
       <p>
         Smarter buying, selling and exchanging,
