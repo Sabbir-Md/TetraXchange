@@ -31,6 +31,9 @@ public interface AuctionMapper {
             """)
     List<Long> lockParticipants(long auctionId);
 
+    @Select("SELECT COUNT(*) FROM auction_participants WHERE auction_id = #{id} AND user_id = #{uid}")
+    int participation(@Param("id") long id, @Param("uid") long uid);
+
     @Insert("""
             INSERT INTO auction_participants (auction_id, user_id, joined_at)
             VALUES (#{auctionId}, #{userId}, UTC_TIMESTAMP(6))
