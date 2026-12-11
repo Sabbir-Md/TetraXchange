@@ -22,7 +22,7 @@
         <module>service-media</module>
         <module>service-auction</module>
         <module>service-admin</module>
-        <module>service-admin</module>
+        <module>service-chat</module>
     </modules>
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
