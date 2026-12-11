@@ -6,6 +6,9 @@
     </header>
 
     <aside class="tx-auth-showcase">
+      <div class="tx-sakura" aria-hidden="true">
+        <span v-for="(petal, index) in petals" :key="index" class="tx-sakura-petal" :style="petal" />
+      </div>
       <div class="tx-auth-story">
         <span class="tx-auth-eyebrow">The secondhand marketplace</span>
         <h1>Good things<br /><em>go around.</em></h1>
@@ -119,6 +122,14 @@ import { useAuthStore } from '../stores/authStore'
 import { useAccountStore } from '@/features/user/stores/accountStore'
 
 import '@/styles/auth.css'
+
+const petals = Array.from({ length: 20 }, (_, i) => ({
+  '--petal-x': ((i * 37) % 110 - 10) + '%',
+  '--petal-size': (8 + (i * 7) % 12) + 'px',
+  '--petal-duration': (10 + (i * 3) % 9) + 's',
+  '--petal-delay': (-i * 1.37) + 's',
+  '--petal-drift': (45 + (i * 19) % 100) + 'px'
+}))
 
 const router = useRouter()
 
