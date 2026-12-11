@@ -1,0 +1,31 @@
+server:
+  port: ${SERVER_PORT:8082}
+spring:
+  application:
+    name: service-chat
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:true}
+        server-addr: "${NACOS_SERVER_ADDR:127.0.0.1:8848}"
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 3000
+            readTimeout: 5000
+            loggerLevel: basic
+  datasource:
+    url: jdbc:mysql://localhost:3306/tetraxchange?serverTimezone=Asia/Shanghai
+    username: "${DB_USERNAME}"
+    password: "${DB_PASSWORD}"
+    driver-class-name: com.mysql.cj.jdbc.Driver
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+jwt:
+  public-key-path: "${JWT_PUBLIC_KEY_PATH}"
+  issuer: tetraxchange-identity
+  audience: tetraxchange-api
+chat:
+  web-origin: "${CHAT_WEB_ORIGIN:http://localhost:3000}"
