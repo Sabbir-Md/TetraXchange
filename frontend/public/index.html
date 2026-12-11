@@ -1,17 +1,62 @@
+
 <!DOCTYPE html>
-<html lang="">
+<html lang="en">
   <head>
     <meta charset="utf-8">
+
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <link rel="icon" href="<%= BASE_URL %>favicon.ico">
-    <title><%= htmlWebpackPlugin.options.title %></title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <!-- Website Branding -->
+    <title>TetraXchange</title>
+
+    <!-- Official TetraXchange Favicon -->
+    <link rel="icon"
+          type="image/x-icon"
+          href="<%= BASE_URL %>favicon.ico?v=2">
+
+    <link rel="icon"
+          type="image/svg+xml"
+          sizes="any"
+          href="<%= BASE_URL %>tetraxchange-logo.svg?v=2">
+
+    <link rel="shortcut icon"
+          href="<%= BASE_URL %>favicon.ico?v=2">
+
+    <!-- Browser Theme Color -->
+    <meta name="theme-color" content="#17382E">
+
+    <!-- SEO Metadata -->
+    <meta name="description"
+          content="TetraXchange is a smarter secondhand marketplace. Discover, buy, sell, swap and give good things a second life.">
+
+    <meta name="keywords"
+          content="TetraXchange, marketplace, secondhand, buy, sell, swap, auction, sustainable shopping">
+
+    <meta name="author" content="TetraXchange">
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content="TetraXchange">
+
+    <meta property="og:description"
+          content="Good things go around. Discover a smarter way to buy, sell and exchange.">
+
+    <meta property="og:type" content="website">
+
   </head>
+
   <body>
     <noscript>
-      <strong>We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+      <strong>
+        TetraXchange requires JavaScript to work properly.
+        Please enable JavaScript in your browser to continue.
+      </strong>
     </noscript>
+
     <div id="app"></div>
-    <!-- built files will be auto injected -->
+
+    <!-- Built files will be automatically injected -->
   </body>
 </html>

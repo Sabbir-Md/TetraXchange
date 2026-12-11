@@ -1,3 +1,8 @@
+
+/* ==================================================
+   01. BASE AUTHENTICATION LAYOUT
+   ================================================== */
+
 .tx-auth-page {
   min-height: 100vh;
   display: grid;
@@ -12,7 +17,7 @@
   justify-content: space-between;
   padding: clamp(32px, 5vw, 80px);
   background: var(--tx-accent);
-  color: #fff;
+  color: #ffffff;
 }
 
 .tx-auth-brand {
@@ -22,14 +27,15 @@
   font-family: var(--tx-font-heading);
   font-size: 28px;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .tx-auth-showcase h1 {
   max-width: 600px;
+  margin: 24px 0;
   font-family: var(--tx-font-heading);
   font-size: clamp(36px, 4vw, 64px);
   line-height: 1.15;
-  margin: 24px 0;
 }
 
 .tx-auth-showcase p {
@@ -45,6 +51,11 @@
   letter-spacing: 2px;
   text-transform: uppercase;
 }
+
+
+/* ==================================================
+   02. SHARED AUTHENTICATION COMPONENTS
+   ================================================== */
 
 .tx-auth-benefits {
   display: grid;
@@ -71,10 +82,10 @@
 }
 
 .tx-auth-card h2 {
+  margin: 12px 0;
   font-family: var(--tx-font-heading);
   font-size: 36px;
   line-height: 1.2;
-  margin: 12px 0;
 }
 
 .tx-auth-subtitle {
@@ -107,10 +118,10 @@
 }
 
 .tx-auth-footer {
-  text-align: center;
   margin-top: 24px;
   color: var(--tx-text-muted);
   font-size: 14px;
+  text-align: center;
 }
 
 .tx-auth-link {
@@ -153,10 +164,10 @@
 
 .tx-auth-identity {
   padding: 16px;
+  margin-bottom: 24px;
   border: 1px solid var(--tx-border);
   border-radius: 12px;
   background: var(--tx-surface-white);
-  margin-bottom: 24px;
   overflow-wrap: anywhere;
 }
 
@@ -166,16 +177,951 @@
 }
 
 .tx-auth-identity span {
-  font-size: 14px;
   color: var(--tx-text-muted);
+  font-size: 14px;
 }
 
+
+/* ==================================================
+   03. EDITORIAL THEME VARIABLES
+   ================================================== */
+
+.tx-auth-editorial {
+  --auth-ink: #17382e;
+  --auth-lime: #e8f2ae;
+
+  --auth-background: #c4cdbf;
+  --auth-panel: #edf0e7;
+  --auth-input: #f5f7f1;
+
+  --auth-border: #b5c0af;
+  --auth-input-border: #c5cfc0;
+  --auth-muted: #596b5e;
+  --auth-white: #fffef8;
+
+  --auth-font-heading:
+    'Cormorant Garamond', Georgia, serif;
+
+  --auth-input-height: 44px;
+  --auth-form-spacing: 18px;
+  --auth-panel-height: 550px;
+}
+
+
+/* ==================================================
+   04. PAGE BACKGROUND AND GRID
+   ================================================== */
+
+body:has(.tx-auth-editorial),
+#app:has(.tx-auth-editorial) {
+  background: #c4cdbf;
+}
+
+.tx-auth-page.tx-auth-editorial {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0 auto;
+  padding: 20px 24px 28px;
+
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(0, 1fr);
+
+  grid-template-rows: auto 1fr;
+
+  align-items: stretch;
+  align-content: center;
+  gap: 18px;
+
+  background: var(--auth-background);
+  color: var(--auth-ink);
+}
+
+
+/* ==================================================
+   05. HEADER AND BRAND
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-topbar {
+  grid-column: 1 / -1;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 16px;
+
+  border-bottom: 1px solid
+    rgba(24, 60, 49, 0.18);
+}
+
+.tx-auth-editorial .tx-auth-topbar .tx-auth-brand {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 10px;
+
+  color: var(--auth-ink);
+  font-family: var(--auth-font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+}
+
+.tx-auth-editorial .tx-auth-mark {
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--auth-ink);
+  color: var(--auth-lime);
+}
+
+.tx-auth-editorial .tx-auth-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tx-auth-editorial .tx-auth-toplink {
+  color: var(--auth-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: opacity 0.2s ease;
+}
+
+.tx-auth-editorial .tx-auth-toplink:hover {
+  opacity: 0.7;
+}
+
+
+/* ==================================================
+   06. LEFT SHOWCASE PANEL
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-showcase {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-width: 0;
+  min-height: var(--auth-panel-height);
+
+  padding: 40px;
+  border-radius: 20px;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 85% 75%,
+      #6e6941 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      145deg,
+      #142c23,
+      #263e2d 65%,
+      #65543a
+    );
+
+  color: var(--auth-white);
+}
+
+
+/* ==================================================
+   07. CINEMATIC ANIMATED BACKGROUND
+   ================================================== */
+
+.tx-cover-background {
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 75% 65%,
+      rgba(153, 132, 86, 0.65),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 20% 25%,
+      rgba(110, 145, 105, 0.45),
+      transparent 50%
+    ),
+    linear-gradient(
+      135deg,
+      #10271f,
+      #34503b,
+      #645538
+    );
+
+  animation:
+    tx-cover-motion
+    12s ease-in-out infinite alternate;
+}
+
+@keyframes tx-cover-motion {
+  from {
+    transform: scale(1) rotate(-3deg);
+  }
+
+  to {
+    transform: scale(1.18) rotate(6deg);
+  }
+}
+
+
+/* Moving ambient light */
+
+.tx-cover-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  pointer-events: none;
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(232, 242, 174, 0.15),
+    transparent 65%
+  );
+
+  animation:
+    tx-ambient-light
+    8s ease-in-out infinite alternate;
+}
+
+@keyframes tx-ambient-light {
+  from {
+    transform: translate(-20%, -15%);
+    opacity: 0.3;
+  }
+
+  to {
+    transform: translate(25%, 20%);
+    opacity: 0.9;
+  }
+}
+
+
+/* ==================================================
+   08. SHOWCASE TYPOGRAPHY
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-story {
+  position: relative;
+  z-index: 2;
+
+  max-width: 100%;
+}
+
+.tx-auth-editorial .tx-auth-eyebrow {
+  display: inline-block;
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+}
+
+.tx-auth-editorial .tx-auth-showcase .tx-auth-eyebrow {
+  color: var(--auth-lime);
+}
+
+.tx-auth-editorial .tx-auth-story h1 {
+  max-width: 100%;
+  margin: 24px 0 20px;
+
+  color: var(--auth-white);
+
+  font-family: var(--auth-font-heading);
+  font-size: clamp(44px, 4.5vw, 72px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.tx-auth-editorial .tx-auth-story h1 em {
+  color: var(--auth-lime);
+
+  font-family: var(--auth-font-heading);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.tx-auth-editorial .tx-auth-story p {
+  max-width: 380px;
+  margin: 0;
+
+  color: var(--auth-white);
+  font-size: 15px;
+  line-height: 1.7;
+  opacity: 0.95;
+}
+
+
+/* ==================================================
+   09. STAGGERED TEXT ANIMATION
+   ================================================== */
+
+.tx-auth-story .tx-auth-eyebrow {
+  animation: tx-text-reveal 0.9s ease both;
+}
+
+.tx-auth-story h1 {
+  animation: tx-text-reveal 1.2s 0.2s ease both;
+}
+
+.tx-auth-story p {
+  animation: tx-text-reveal 1.2s 0.5s ease both;
+}
+
+@keyframes tx-text-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+
+/* ==================================================
+   10. SAKURA RAIN ANIMATION
+   Login and Register
+   ================================================== */
+
+.tx-sakura {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  overflow: hidden;
+  pointer-events: none;
+
+  container-type: size;
+}
+
+.tx-sakura-petal {
+  position: absolute;
+  top: -24px;
+
+  left: var(--petal-x, 50%);
+
+  width: var(--petal-size, 12px);
+  height: calc(var(--petal-size, 12px) * 0.72);
+
+  border-radius: 80% 15% 70% 35%;
+
+  background: linear-gradient(
+    135deg,
+    #ffe1e8,
+    #eaa2b8
+  );
+
+  opacity: 0;
+
+  animation:
+    tx-sakura-fall
+    var(--petal-duration, 12s)
+    var(--petal-delay, 0s)
+    linear infinite;
+}
+
+@keyframes tx-sakura-fall {
+  0% {
+    transform:
+      translate3d(0, 0, 0)
+      rotate(0deg);
+
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.65;
+  }
+
+  35% {
+    transform:
+      translate3d(
+        calc(var(--petal-drift, 80px) * 0.35),
+        35cqh,
+        0
+      )
+      rotate(120deg);
+  }
+
+  70% {
+    transform:
+      translate3d(
+        calc(var(--petal-drift, 80px) * 0.65),
+        70cqh,
+        0
+      )
+      rotate(260deg);
+
+    opacity: 0.65;
+  }
+
+  100% {
+    transform:
+      translate3d(
+        var(--petal-drift, 80px),
+        calc(100cqh + 48px),
+        0
+      )
+      rotate(420deg);
+
+    opacity: 0;
+  }
+}
+
+
+/* ==================================================
+   11. FLOATING SWAP STUDIO CARD
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-swap {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+
+  gap: 12px;
+
+  width: fit-content;
+  max-width: 100%;
+
+  padding: 12px 16px;
+  margin-top: 32px;
+
+  /* Move the card slightly upward */
+  bottom: 30px;
+
+  box-sizing: border-box;
+  border-radius: 14px;
+
+  background: var(--auth-lime);
+  color: var(--auth-ink);
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.15);
+
+  animation:
+    tx-swap-float
+    4s ease-in-out infinite;
+
+  transition: box-shadow 0.3s ease;
+}
+
+.tx-auth-editorial .tx-auth-swap svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.tx-auth-editorial .tx-auth-swap strong {
+  display: block;
+
+  font-family: var(--auth-font-heading);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tx-auth-editorial .tx-auth-swap small {
+  display: block;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tx-auth-editorial .tx-auth-swap:hover {
+  animation-play-state: paused;
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes tx-swap-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+
+/* ==================================================
+   12. RIGHT AUTHENTICATION PANEL
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-content {
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 0;
+
+  padding: 32px 40px;
+
+  border: 1px solid var(--auth-border);
+  border-radius: 20px;
+
+  background: var(--auth-panel);
+
+  box-shadow:
+    0 8px 32px rgba(24, 60, 49, 0.08);
+}
+
+.tx-auth-editorial .tx-auth-card {
+  box-sizing: border-box;
+
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+
+  padding: 0;
+  margin: 0;
+
+  animation: tx-auth-card-enter 0.45s ease both;
+}
+
+@keyframes tx-auth-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ==================================================
+   13. FORM TYPOGRAPHY
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-card .tx-auth-eyebrow {
+  color: #405f50;
+}
+
+.tx-auth-editorial .tx-auth-card h2 {
+  margin: 14px 0 12px;
+
+  color: var(--auth-ink);
+
+  font-family: var(--auth-font-heading);
+  font-size: clamp(36px, 3.5vw, 48px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.tx-auth-editorial .tx-auth-subtitle {
+  margin: 0 0 24px;
+
+  color: var(--auth-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+
+/* ==================================================
+   14. FORM LAYOUT AND LABELS
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-form {
+  width: 100%;
+  margin: 0;
+}
+
+.tx-auth-editorial .tx-auth-form .el-form-item {
+  margin-bottom: var(--auth-form-spacing);
+}
+
+.tx-auth-editorial .tx-auth-form .el-form-item__label {
+  padding: 0;
+  margin-bottom: 7px;
+
+  color: var(--auth-ink);
+
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.tx-auth-editorial .el-form-item__error {
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+
+/* ==================================================
+   15. INPUT FIELDS
+   ================================================== */
+
+.tx-auth-editorial .el-input {
+  --el-input-height: var(--auth-input-height);
+  --el-input-text-color: var(--auth-ink);
+  --el-input-placeholder-color: #758275;
+  --el-input-bg-color: var(--auth-input);
+  --el-input-border-color: var(--auth-input-border);
+  --el-input-hover-border-color: #8fa38c;
+  --el-input-focus-border-color: var(--auth-ink);
+
+  font-size: 13px;
+}
+
+.tx-auth-editorial .tx-auth-form .el-input__wrapper {
+  box-sizing: border-box;
+
+  min-height: var(--auth-input-height);
+  height: var(--auth-input-height);
+
+  padding: 0 12px;
+  border-radius: 10px;
+
+  background: var(--auth-input);
+
+  box-shadow:
+    0 0 0 1px var(--auth-input-border) inset;
+
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tx-auth-editorial
+.tx-auth-form
+.el-input__wrapper:hover {
+  box-shadow:
+    0 0 0 1px #8fa38c inset;
+}
+
+.tx-auth-editorial
+.tx-auth-form
+.el-input__wrapper.is-focus {
+  background: #fafbf7;
+
+  box-shadow:
+    0 0 0 1px var(--auth-ink) inset,
+    0 0 0 3px rgba(23, 56, 46, 0.07);
+}
+
+.tx-auth-editorial .el-input__inner {
+  color: var(--auth-ink);
+  font-size: 13px;
+}
+
+.tx-auth-editorial .el-input__inner::placeholder {
+  color: #758275;
+}
+
+.tx-auth-editorial
+.el-form-item.is-error
+.el-input__wrapper {
+  box-shadow:
+    0 0 0 1px var(--el-color-danger) inset;
+}
+
+.tx-auth-editorial
+.el-form-item.is-error
+.el-input__wrapper.is-focus {
+  box-shadow:
+    0 0 0 1px var(--el-color-danger) inset;
+}
+
+.tx-auth-editorial
+.el-input.is-disabled
+.el-input__wrapper {
+  background: #e3e7de;
+  cursor: not-allowed;
+}
+
+
+/* ==================================================
+   16. BUYER AND SELLER OPTIONS
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  width: 100%;
+  gap: 10px;
+}
+
+.tx-auth-editorial
+.tx-auth-role-options
+.el-radio.is-bordered {
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  height: 40px;
+
+  margin: 0;
+  padding: 0 12px;
+
+  border: 1px solid var(--auth-input-border);
+  border-radius: 10px;
+
+  background: var(--auth-input);
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.tx-auth-editorial
+.tx-auth-role-options
+.el-radio.is-bordered:hover {
+  border-color: #8fa38c;
+}
+
+.tx-auth-editorial
+.tx-auth-role-options
+.el-radio.is-bordered.is-checked {
+  border-color: var(--auth-ink);
+  background: #e0e8d8;
+}
+
+.tx-auth-editorial .el-radio {
+  --el-radio-text-color: var(--auth-ink);
+  --el-radio-input-border-color: #a6b3a1;
+  --el-radio-input-border-color-hover: var(--auth-ink);
+}
+
+.tx-auth-editorial .el-radio__label {
+  color: var(--auth-ink);
+  font-size: 13px;
+}
+
+.tx-auth-editorial
+.el-radio__input.is-checked
+.el-radio__inner {
+  background: var(--auth-ink);
+  border-color: var(--auth-ink);
+}
+
+.tx-auth-editorial
+.el-radio__input.is-checked
++ .el-radio__label {
+  color: var(--auth-ink);
+  font-weight: 600;
+}
+
+
+/* ==================================================
+   17. PRIMARY AUTHENTICATION BUTTON
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-submit.el-button {
+  --el-button-text-color: #ffffff;
+  --el-button-bg-color: #17382e;
+  --el-button-border-color: #17382e;
+
+  --el-button-hover-text-color: #ffffff;
+  --el-button-hover-bg-color: #285345;
+  --el-button-hover-border-color: #285345;
+
+  --el-button-active-bg-color: #102b22;
+  --el-button-active-border-color: #102b22;
+
+  --el-button-disabled-bg-color: #91a397;
+  --el-button-disabled-border-color: #91a397;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+
+  margin: 6px 0 0;
+  padding: 0 20px;
+
+  border-radius: 999px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.tx-auth-editorial
+.tx-auth-submit.el-button:not(.is-disabled):not(.is-loading):hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(23, 56, 46, 0.15);
+}
+
+.tx-auth-editorial
+.tx-auth-submit.el-button:not(.is-disabled):active {
+  transform: translateY(0);
+}
+
+
+/* ==================================================
+   18. FOOTER, LINKS AND ALERTS
+   ================================================== */
+
+.tx-auth-editorial .tx-auth-footer {
+  margin: 20px 0 0;
+
+  color: var(--auth-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.tx-auth-editorial .tx-auth-link {
+  color: var(--auth-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tx-auth-editorial .tx-auth-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tx-auth-editorial .tx-auth-alert {
+  margin-bottom: 16px;
+  border-radius: 10px;
+}
+
+.tx-auth-editorial a:focus-visible,
+.tx-auth-editorial button:focus-visible {
+  outline: 2px solid var(--auth-ink);
+  outline-offset: 4px;
+}
+
+
+/* ==================================================
+   19. REGISTRATION PAGE ADJUSTMENTS
+   ================================================== */
+
+.tx-auth-editorial.tx-auth-register {
+  --auth-input-height: 42px;
+  --auth-form-spacing: 15px;
+  --auth-panel-height: 620px;
+}
+
+.tx-auth-editorial.tx-auth-register .tx-auth-content {
+  padding: 28px 36px;
+}
+
+.tx-auth-editorial.tx-auth-register .tx-auth-card h2 {
+  font-size: clamp(34px, 3.2vw, 44px);
+}
+
+.tx-auth-editorial.tx-auth-register .tx-auth-subtitle {
+  margin-bottom: 18px;
+}
+
+.tx-auth-editorial.tx-auth-register .tx-auth-story h1 {
+  font-size: clamp(42px, 4.2vw, 66px);
+}
+
+
+/* ==================================================
+   20. SMALL LAPTOP SCREENS
+   ================================================== */
+
+@media (min-width: 901px) and (max-height: 800px) {
+
+  .tx-auth-page.tx-auth-editorial {
+    padding-top: 14px;
+    padding-bottom: 18px;
+    gap: 14px;
+  }
+
+  .tx-auth-editorial {
+    --auth-panel-height: 510px;
+  }
+
+  .tx-auth-editorial .tx-auth-showcase {
+    padding: 32px;
+  }
+
+  .tx-auth-editorial .tx-auth-content {
+    padding: 28px 32px;
+  }
+
+  .tx-auth-editorial.tx-auth-register {
+    --auth-panel-height: 580px;
+    --auth-form-spacing: 13px;
+  }
+
+  .tx-auth-editorial.tx-auth-register .tx-auth-content {
+    padding: 22px 32px;
+  }
+
+  .tx-auth-editorial.tx-auth-register .tx-auth-footer {
+    margin-top: 14px;
+  }
+}
+
+
+/* ==================================================
+   21. TABLET RESPONSIVENESS
+   ================================================== */
+
 @media (max-width: 900px) {
-  .tx-auth-page {
+
+  /* Standard authentication pages */
+
+  .tx-auth-page:not(.tx-auth-editorial) {
     grid-template-columns: 1fr;
   }
 
-  .tx-auth-showcase {
+  .tx-auth-page:not(.tx-auth-editorial) .tx-auth-showcase {
     display: none;
   }
 
@@ -183,13 +1129,64 @@
     display: inline-flex;
   }
 
-  .tx-auth-content {
+  .tx-auth-page:not(.tx-auth-editorial) .tx-auth-content {
     min-height: 100vh;
     padding: 32px 24px;
   }
+
+  /* Editorial login and register */
+
+  .tx-auth-page.tx-auth-editorial {
+    max-width: 620px;
+
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .tx-auth-editorial,
+  .tx-auth-editorial.tx-auth-register {
+    --auth-panel-height: 300px;
+  }
+
+  .tx-auth-editorial .tx-auth-showcase {
+    padding: 28px;
+    gap: 24px;
+  }
+
+  .tx-auth-editorial .tx-auth-story h1,
+  .tx-auth-editorial.tx-auth-register .tx-auth-story h1 {
+    font-size: clamp(42px, 7vw, 58px);
+  }
+
+  .tx-auth-editorial .tx-auth-story p {
+    font-size: 14px;
+  }
+
+  .tx-auth-editorial .tx-auth-swap {
+    bottom: 0;
+    margin-top: 8px;
+  }
+
+  .tx-auth-editorial .tx-auth-content,
+  .tx-auth-editorial.tx-auth-register .tx-auth-content {
+    padding: 32px;
+  }
+
+  .tx-auth-editorial .tx-auth-card {
+    max-width: 100%;
+  }
 }
 
+
+/* ==================================================
+   22. MOBILE RESPONSIVENESS
+   ================================================== */
+
 @media (max-width: 480px) {
+
   .tx-auth-card h2 {
     font-size: 30px;
   }
@@ -198,45 +1195,119 @@
     grid-template-columns: 1fr;
     gap: 0;
   }
-}
-.tx-auth-editorial { --auth-ink:#17382e; --auth-lime:#e8f2ae; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); grid-template-rows:auto 1fr; gap:24px 16px; padding:0 clamp(20px,5.5vw,100px) 32px; background:#f3f3eb; }
-.tx-auth-topbar { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:76px; border-bottom:1px solid #d9ded2; }
-.tx-auth-topbar .tx-auth-brand { color:var(--auth-ink); font-size:clamp(22px,2.2vw,34px); letter-spacing:-.04em; }
-.tx-auth-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--auth-ink); color:var(--auth-lime); }
-.tx-auth-toplink { color:var(--auth-ink); font-weight:600; }
-.tx-auth-editorial .tx-auth-showcase { overflow:hidden; min-height:620px; border-radius:24px; padding:clamp(30px,4.4vw,80px); background:radial-gradient(ellipse at 85% 75%,#6e6941 0%,transparent 55%),linear-gradient(145deg,#142c23,#263e2d 65%,#65543a); color:#fffef8; }
-.tx-auth-story { animation:tx-enter .6s ease both; }
-.tx-auth-editorial .tx-auth-showcase h1 { color:#fffef8; font-size:clamp(46px,6.1vw,100px); font-weight:500; letter-spacing:-.065em; line-height:1.02; margin:22px 0; }
-.tx-auth-editorial .tx-auth-showcase h1 em { color:var(--auth-lime); font-family:Georgia,serif; font-weight:400; }
-.tx-auth-editorial .tx-auth-showcase .tx-auth-eyebrow { color:var(--auth-lime); }
-.tx-auth-editorial .tx-auth-showcase p { font-size:clamp(16px,1.2vw,20px); line-height:1.55; }
-.tx-auth-swap { display:flex; align-items:center; gap:15px; align-self:flex-start; padding:15px 20px; border-radius:16px; color:var(--auth-ink); background:var(--auth-lime); animation:tx-enter .6s .15s ease both; }
-.tx-auth-swap strong { display:block; font-family:var(--tx-font-heading); font-size:23px; line-height:1.2; }
-.tx-auth-swap small { display:block; font-size:13px; }
-.tx-auth-editorial .tx-auth-content { min-width:0; min-height:0; border:1px solid #d9ded2; border-radius:24px; background:#fffef8; padding:clamp(30px,5vw,90px) clamp(24px,4vw,70px); }
-.tx-auth-editorial .tx-auth-card { max-width:480px; animation:tx-enter .45s ease both; }
-.tx-auth-editorial .tx-auth-card h2 { color:var(--auth-ink); font-size:clamp(38px,4.3vw,72px); font-weight:500; letter-spacing:-.055em; line-height:1.05; }
-.tx-auth-editorial .tx-auth-card .tx-auth-eyebrow { color:#405f50; }
-.tx-auth-editorial .tx-auth-subtitle { font-size:16px; }
-.tx-auth-editorial .el-input__wrapper { min-height:54px; background:#f7f7f0; border-radius:12px; }
-.tx-auth-editorial .el-form-item__label { color:var(--auth-ink); font-weight:600; }
-.tx-auth-editorial .tx-auth-submit.el-button { min-height:54px; border-radius:999px; font-size:16px; --el-button-bg-color:#17382e; --el-button-border-color:#17382e; --el-button-hover-bg-color:#285345; --el-button-hover-border-color:#285345; --el-button-active-bg-color:#102b22; --el-button-active-border-color:#102b22; }
-.tx-auth-editorial .tx-auth-link { color:var(--auth-ink); }
-.tx-auth-register .tx-auth-content { padding-block:36px; }
-@media(max-width:900px) { .tx-auth-editorial { grid-template-columns:1fr; gap:16px; } .tx-auth-editorial .tx-auth-showcase { display:flex; min-height:300px; gap:24px; } .tx-auth-editorial .tx-auth-showcase h1 { font-size:clamp(42px,8vw,68px); } .tx-auth-editorial .tx-auth-content { padding:32px 24px; } }
-@media(max-width:480px) { .tx-auth-editorial { padding-inline:14px; } .tx-auth-editorial .tx-auth-showcase { min-height:260px; padding:24px; } .tx-auth-topbar .tx-auth-brand { gap:6px; font-size:20px; } .tx-auth-mark { width:32px; height:32px; } .tx-auth-toplink { font-size:12px; } }
 
-/* Login-only decorative sakura rain */
-.tx-auth-editorial .tx-auth-showcase { position:relative; isolation:isolate; }
-.tx-auth-story,.tx-auth-swap { position:relative; z-index:1; }
-.tx-sakura { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
-.tx-sakura-petal { position:absolute; top:-24px; left:var(--petal-x); width:var(--petal-size); height:calc(var(--petal-size) * .72); border-radius:80% 15% 70% 35%; background:linear-gradient(135deg,#ffe1e8,#eaa2b8); opacity:0; animation:tx-sakura-fall var(--petal-duration) var(--petal-delay) linear infinite; }
-@keyframes tx-sakura-fall {
-  0% { transform:translate3d(0,0,0) rotate(0deg); opacity:0; }
-  12% { opacity:.65; }
-  35% { transform:translate3d(calc(var(--petal-drift) * .35),35cqh,0) rotate(120deg); }
-  70% { transform:translate3d(calc(var(--petal-drift) * .65),70cqh,0) rotate(260deg); opacity:.65; }
-  100% { transform:translate3d(var(--petal-drift),calc(100cqh + 48px),0) rotate(420deg); opacity:0; }
+  .tx-auth-page.tx-auth-editorial {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .tx-auth-editorial .tx-auth-topbar {
+    padding-bottom: 12px;
+  }
+
+  .tx-auth-editorial .tx-auth-topbar .tx-auth-brand {
+    gap: 7px;
+    font-size: 23px;
+  }
+
+  .tx-auth-editorial .tx-auth-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .tx-auth-editorial .tx-auth-mark svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .tx-auth-editorial .tx-auth-toplink {
+    font-size: 12px;
+  }
+
+  .tx-auth-editorial,
+  .tx-auth-editorial.tx-auth-register {
+    --auth-panel-height: 250px;
+  }
+
+  .tx-auth-editorial .tx-auth-showcase {
+    padding: 24px;
+    border-radius: 16px;
+  }
+
+  .tx-auth-editorial .tx-auth-story h1,
+  .tx-auth-editorial.tx-auth-register .tx-auth-story h1 {
+    margin: 16px 0;
+    font-size: clamp(36px, 10vw, 42px);
+  }
+
+  .tx-auth-editorial .tx-auth-story p {
+    font-size: 13px;
+  }
+
+  .tx-auth-editorial .tx-auth-eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.4px;
+  }
+
+  .tx-auth-editorial .tx-auth-swap {
+    display: none;
+  }
+
+  .tx-auth-editorial .tx-auth-content,
+  .tx-auth-editorial.tx-auth-register .tx-auth-content {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .tx-auth-editorial .tx-auth-card h2,
+  .tx-auth-editorial.tx-auth-register .tx-auth-card h2 {
+    font-size: 36px;
+  }
+
+  .tx-auth-editorial .tx-auth-subtitle {
+    font-size: 13px;
+  }
+
+  .tx-auth-editorial .el-input__inner {
+    font-size: 16px;
+  }
+
+  .tx-auth-editorial .tx-auth-submit.el-button {
+    min-height: 46px;
+  }
 }
-.tx-sakura { container-type:size; }
-@media(prefers-reduced-motion:reduce) { .tx-sakura { display:none; } }
+
+
+/* ==================================================
+   23. REDUCED MOTION ACCESSIBILITY
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tx-cover-background,
+  .tx-cover-glow,
+  .tx-auth-story .tx-auth-eyebrow,
+  .tx-auth-story h1,
+  .tx-auth-story p,
+  .tx-auth-editorial .tx-auth-card,
+  .tx-auth-editorial .tx-auth-swap {
+    animation: none;
+  }
+
+  .tx-sakura {
+    display: none;
+  }
+
+  .tx-auth-editorial .tx-auth-submit.el-button,
+  .tx-auth-editorial .el-input__wrapper,
+  .tx-auth-editorial .tx-auth-swap,
+  .tx-auth-editorial .tx-auth-toplink,
+  .tx-auth-editorial .el-radio {
+    transition: none;
+  }
+
+  .tx-auth-editorial
+  .tx-auth-submit.el-button:not(.is-disabled):hover {
+    transform: none;
+  }
+}

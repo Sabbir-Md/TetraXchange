@@ -1,24 +1,77 @@
+
 <template>
   <div class="tx-auth-page tx-auth-editorial tx-auth-register">
-    <header class="tx-auth-topbar">
-      <router-link :to="{ name: 'home' }" class="tx-auth-brand"><span class="tx-auth-mark"><Leaf :size="23" /></span>TetraXchange</router-link>
-      <router-link :to="{ name: 'login' }" class="tx-auth-toplink">Sign in →</router-link>
-    </header>
 
+    <!-- Header -->
+ <header class="tx-auth-topbar">
+  <BrandLogo />
+
+  <router-link
+    :to="{ name: 'login' }"
+    class="tx-auth-toplink"
+  >
+    Sign in →
+  </router-link>
+</header>
+
+    <!-- Animated showcase -->
     <aside class="tx-auth-showcase">
-      <div class="tx-auth-story">
-        <span class="tx-auth-eyebrow">The secondhand marketplace</span>
-        <h1>Great finds.<br /><em>New beginnings.</em></h1>
-        <p>Find something worth keeping. Sell or swap what you’re ready to pass on.</p>
+
+      <!-- Cinematic background -->
+      <div
+        class="tx-cover-background"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Animated ambient lighting -->
+      <div
+        class="tx-cover-glow"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Sakura rain animation -->
+      <div class="tx-sakura" aria-hidden="true">
+        <span
+          v-for="(petal, index) in petals"
+          :key="index"
+          class="tx-sakura-petal"
+          :style="petal"
+        />
       </div>
-      <div class="tx-auth-swap"><RefreshCw :size="30" /><div><strong>Swap Studio</strong><small>Give a good find a second life.</small></div></div>
+
+      <!-- Showcase typography -->
+      <div class="tx-auth-story">
+        <span class="tx-auth-eyebrow">
+          The secondhand marketplace
+        </span>
+
+        <h1>
+          Great finds.
+          <br />
+          <em>New beginnings.</em>
+        </h1>
+
+        <p>
+          Find something worth keeping. Sell or swap
+          what you’re ready to pass on.
+        </p>
+      </div>
+
+      <!-- Swap Studio -->
+      <div class="tx-auth-swap">
+        <RefreshCw :size="30" />
+
+        <div>
+          <strong>Swap Studio</strong>
+          <small>Give a good find a second life.</small>
+        </div>
+      </div>
+
     </aside>
 
+    <!-- Registration content -->
     <main class="tx-auth-content">
-
       <section class="tx-auth-card">
-
-
 
         <span class="tx-auth-eyebrow">
           Your TetraXchange account
@@ -30,6 +83,7 @@
           Start your TetraXchange journey today.
         </p>
 
+        <!-- Error notification -->
         <el-alert
           v-if="errorMessage"
           :title="errorMessage"
@@ -39,6 +93,7 @@
           class="tx-auth-alert"
         />
 
+        <!-- Registration form -->
         <el-form
           ref="formRef"
           :model="form"
@@ -49,6 +104,7 @@
           @submit.prevent="handleRegister"
         >
 
+          <!-- Username -->
           <el-form-item
             label="Username"
             prop="username"
@@ -61,6 +117,7 @@
             />
           </el-form-item>
 
+          <!-- Email address -->
           <el-form-item
             label="Email address"
             prop="email"
@@ -73,6 +130,7 @@
             />
           </el-form-item>
 
+          <!-- Password -->
           <el-form-item
             label="Password"
             prop="password"
@@ -86,6 +144,7 @@
             />
           </el-form-item>
 
+          <!-- Confirm password -->
           <el-form-item
             label="Confirm password"
             prop="confirmPassword"
@@ -99,16 +158,15 @@
             />
           </el-form-item>
 
+          <!-- Account type -->
           <el-form-item
             label="Account type"
             prop="role"
           >
-
             <el-radio-group
               v-model="form.role"
               class="tx-auth-role-options"
             >
-
               <el-radio
                 label="BUYER"
                 value="BUYER"
@@ -124,11 +182,10 @@
               >
                 Seller
               </el-radio>
-
             </el-radio-group>
-
           </el-form-item>
 
+          <!-- Submit button -->
           <el-button
             type="primary"
             native-type="submit"
@@ -140,8 +197,8 @@
 
         </el-form>
 
+        <!-- Existing account -->
         <p class="tx-auth-footer">
-
           Already have an account?
 
           <router-link
@@ -150,11 +207,9 @@
           >
             Sign in
           </router-link>
-
         </p>
 
       </section>
-
     </main>
 
   </div>
@@ -174,32 +229,53 @@ import { useAuthStore } from '../stores/authStore'
 import { useAccountStore } from '@/features/user/stores/accountStore'
 
 import '@/styles/auth.css'
+import BrandLogo from '@/components/BrandLogo.vue'
+
+// ========================================
+// ROUTER AND STORES
+// ========================================
 
 const router = useRouter()
-
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
+
+// ========================================
+// SAKURA RAIN CONFIGURATION
+// ========================================
+
+const petals = Array.from({ length: 20 }, (_, i) => ({
+  '--petal-x': ((i * 37) % 110 - 10) + '%',
+  '--petal-size': (8 + (i * 7) % 12) + 'px',
+  '--petal-duration': (10 + (i * 3) % 9) + 's',
+  '--petal-delay': (-i * 1.37) + 's',
+  '--petal-drift': (45 + (i * 19) % 100) + 'px'
+}))
+
+// ========================================
+// FORM STATE
+// ========================================
 
 const formRef = ref(null)
 const submitting = ref(false)
 const localError = ref('')
 
 const form = reactive({
-
   username: '',
   email: '',
   password: '',
   confirmPassword: '',
   role: 'BUYER'
-
 })
 
 const errorMessage = computed(() =>
   localError.value || authStore.error
 )
 
-const rules = {
+// ========================================
+// FORM VALIDATION
+// ========================================
 
+const rules = {
   username: [
     {
       required: true,
@@ -234,29 +310,23 @@ const rules = {
     },
     {
       validator: (rule, value, callback) => {
-
-        if (!value.trim() || value.length < 8) {
-
-          callback(new Error(
-            'Password must contain at least 8 characters'
-          ))
-
+        if (!value || !value.trim() || value.length < 8) {
+          callback(
+            new Error(
+              'Password must contain at least 8 characters'
+            )
+          )
           return
-
         }
 
         if (new TextEncoder().encode(value).length > 72) {
-
-          callback(new Error(
-            'Password exceeds 72 bytes'
-          ))
-
+          callback(
+            new Error('Password exceeds 72 bytes')
+          )
           return
-
         }
 
         callback()
-
       },
       trigger: 'blur'
     }
@@ -270,19 +340,14 @@ const rules = {
     },
     {
       validator: (rule, value, callback) => {
-
         if (value !== form.password) {
-
-          callback(new Error(
-            'Passwords do not match'
-          ))
-
+          callback(
+            new Error('Passwords do not match')
+          )
           return
-
         }
 
         callback()
-
       },
       trigger: 'blur'
     }
@@ -295,18 +360,21 @@ const rules = {
       trigger: 'change'
     }
   ]
-
 }
 
-async function handleRegister() {
+// ========================================
+// REGISTRATION HANDLER
+// ========================================
 
-  if (submitting.value) return
+async function handleRegister() {
+  if (submitting.value || !formRef.value) return
 
   submitting.value = true
   localError.value = ''
   authStore.clearError()
 
   try {
+    // Validate the registration form
 
     const valid = await formRef.value
       .validate()
@@ -314,31 +382,36 @@ async function handleRegister() {
 
     if (!valid) return
 
-    const registered = await authStore.register({
+    // Register the new account
 
+    const registered = await authStore.register({
       username: form.username.trim(),
       email: form.email.trim().toLowerCase(),
       password: form.password,
       role: form.role
-
     })
 
     if (!registered) return
 
+    // Clear previously cached profile
+
     accountStore.clearProfile()
 
-    const authenticated = await authStore.login({
+    // Automatically authenticate the new user
 
+    const authenticated = await authStore.login({
       usernameOrEmail: form.username.trim(),
       password: form.password
-
     })
+
+    // Clear password fields
 
     form.password = ''
     form.confirmPassword = ''
 
-    if (!authenticated) {
+    // Redirect to login if automatic login fails
 
+    if (!authenticated) {
       ElMessage.warning(
         'Account created. Please sign in.'
       )
@@ -348,25 +421,26 @@ async function handleRegister() {
       })
 
       return
-
     }
 
-    ElMessage.success('Account created successfully')
+    // Registration successful
+
+    ElMessage.success(
+      'Account created successfully'
+    )
+
+    // Redirect to profile creation
 
     await router.replace({
       name: 'create-profile'
     })
 
   } catch (error) {
-
     localError.value =
-      error.message || 'Unable to create account'
+      error?.message || 'Unable to create account'
 
   } finally {
-
     submitting.value = false
-
   }
-
 }
 </script>

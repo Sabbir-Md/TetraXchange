@@ -1,11 +1,19 @@
 <template>
   <div class="tx-auth-page tx-auth-editorial">
-    <header class="tx-auth-topbar">
-      <router-link :to="{ name: 'home' }" class="tx-auth-brand"><span class="tx-auth-mark"><Leaf :size="23" /></span>TetraXchange</router-link>
-      <router-link :to="{ name: 'register' }" class="tx-auth-toplink">Create account →</router-link>
-    </header>
+<header class="tx-auth-topbar">
+  <BrandLogo />
+
+  <router-link
+    :to="{ name: 'register' }"
+    class="tx-auth-toplink"
+  >
+    Create account →
+  </router-link>
+</header>
 
     <aside class="tx-auth-showcase">
+      <div class="tx-cover-background" aria-hidden="true"></div>
+    <div class="tx-cover-glow" aria-hidden="true"></div>
       <div class="tx-sakura" aria-hidden="true">
         <span v-for="(petal, index) in petals" :key="index" class="tx-sakura-petal" :style="petal" />
       </div>
@@ -122,6 +130,7 @@ import { useAuthStore } from '../stores/authStore'
 import { useAccountStore } from '@/features/user/stores/accountStore'
 
 import '@/styles/auth.css'
+import BrandLogo from '@/components/BrandLogo.vue'
 
 const petals = Array.from({ length: 20 }, (_, i) => ({
   '--petal-x': ((i * 37) % 110 - 10) + '%',

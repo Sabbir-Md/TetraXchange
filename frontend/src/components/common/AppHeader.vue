@@ -3,21 +3,15 @@
   <header class="app-header">
     <div class="header-container">
 
-      <!-- Brand -->
-      <router-link
-        :to="{ name: 'home' }"
-        class="brand"
-      >
-        Tetra<span>X</span>change
-      </router-link>
+      <!-- Official TetraXchange Brand -->
+      <BrandLogo />
 
-      <!-- Main navigation -->
+      <!-- Main Navigation -->
       <nav
         class="navigation"
         aria-label="Main navigation"
       >
 
-        <!-- Home -->
         <router-link
           :to="{ name: 'home' }"
           class="nav-link"
@@ -25,7 +19,6 @@
           Home
         </router-link>
 
-        <!-- Marketplace -->
         <router-link
           :to="{ name: 'product-catalog' }"
           class="nav-link"
@@ -43,7 +36,6 @@
           Live Auction
         </router-link>
 
-        <!-- Tetra Intelligence -->
         <router-link
           v-if="authStore.isAuthenticated"
           :to="{ name: 'ai-studio' }"
@@ -52,18 +44,30 @@
           Tetra Intelligence
         </router-link>
 
-        <router-link v-if="authStore.isAuthenticated && ['BUYER','SELLER'].includes(authStore.role)"
-          :to="{ name: 'my-messages' }" class="nav-link">Messages <span v-if="unread > 0" class="chat-count">{{ unread > 99 ? '99+' : unread }}</span></router-link>
+        <router-link
+          v-if="authStore.isAuthenticated && isMarketplaceUser"
+          :to="{ name: 'my-messages' }"
+          class="nav-link"
+        >
+          Messages
+
+          <span
+            v-if="unread > 0"
+            class="chat-count"
+          >
+            {{ unread > 99 ? '99+' : unread }}
+          </span>
+        </router-link>
 
       </nav>
 
-      <!-- Authenticated user -->
+      <!-- Authenticated User Actions -->
       <div
         v-if="authStore.isAuthenticated"
         class="header-auth-actions"
       >
 
-        <!-- Seller action -->
+        <!-- Seller Action -->
         <router-link
           v-if="authStore.isSeller"
           :to="{ name: 'create-product' }"
@@ -73,93 +77,100 @@
           <span>Sell</span>
         </router-link>
 
-        <details class="account-menu" ref="accountMenu" @keydown.esc="closeMenu">
-          <summary class="header-user" aria-label="Account menu">
-            <UserAvatar :user="accountStore.profile || { username: authStore.username }" :size="34" />
-            <span class="header-username">{{ authStore.username }}</span>
-            <span aria-hidden="true">⌄</span>
-          </summary>
-          <div class="account-links" @click="closeMenu">
-        <!-- Order navigation -->
-        <router-link
-          v-if="
-            authStore.isAuthenticated &&
-            ['BUYER', 'SELLER'].includes(authStore.role)
-          "
-          :to="{ name: 'my-orders' }"
-          class="nav-link"
+        <!-- Account Dropdown -->
+        <details
+          ref="accountMenu"
+          class="account-menu"
+          @keydown.esc="closeMenu"
         >
-          My Orders
-        </router-link>
 
-        <!-- Review navigation -->
-        <router-link
-          v-if="
-            authStore.isAuthenticated &&
-            ['BUYER', 'SELLER'].includes(authStore.role)
-          "
-          :to="{ name: 'my-reviews' }"
-          class="nav-link"
-        >
-          My Reviews
-        </router-link>
-
-        <!-- Seller navigation -->
-         <!-- Trading navigation -->
-          <router-link
-            v-if="
-              authStore.isAuthenticated &&
-              authStore.isSeller
-            "
-            :to="{ name: 'my-trades' }"
-            class="nav-link"
+          <summary
+            class="header-user"
+            aria-label="Account menu"
           >
-            My Trades
-          </router-link>
 
-        <router-link
-          v-if="
-            authStore.isAuthenticated &&
-            authStore.isSeller
-          "
-          :to="{ name: 'my-listings' }"
-          class="nav-link"
-          :class="{
-            'section-active': $route.path.startsWith('/seller/')
-          }"
-        >
-          My Listings
-        </router-link>
+            <UserAvatar
+              :user="accountStore.profile || {
+                username: authStore.username
+              }"
+              :size="34"
+            />
 
-        <!-- Administrator navigation -->
-        <router-link
-          v-if="
-            authStore.isAuthenticated &&
-            authStore.isAdmin
-          "
-          :to="{ name: 'user-management' }"
-          class="nav-link"
-        >
-          Users
-        </router-link>
+            <span class="header-username">
+              {{ authStore.username }}
+            </span>
 
-        <!-- Account navigation -->
-        <router-link
-          v-if="authStore.isAuthenticated"
-          :to="{ name: 'my-profile' }"
-          class="nav-link"
-          :class="{
-            'section-active': $route.path.startsWith('/account/')
-          }"
-        >
-          My Account
-        </router-link>
+            <ChevronDown
+              :size="15"
+              class="account-chevron"
+              aria-hidden="true"
+            />
 
+          </summary>
+
+          <div
+            class="account-links"
+            @click="closeMenu"
+          >
+
+            <router-link
+              v-if="isMarketplaceUser"
+              :to="{ name: 'my-orders' }"
+              class="nav-link"
+            >
+              My Orders
+            </router-link>
+
+            <router-link
+              v-if="isMarketplaceUser"
+              :to="{ name: 'my-reviews' }"
+              class="nav-link"
+            >
+              My Reviews
+            </router-link>
+
+            <router-link
+              v-if="authStore.isSeller"
+              :to="{ name: 'my-trades' }"
+              class="nav-link"
+            >
+              My Trades
+            </router-link>
+
+            <router-link
+              v-if="authStore.isSeller"
+              :to="{ name: 'my-listings' }"
+              class="nav-link"
+              :class="{
+                'section-active': $route.path.startsWith('/seller/')
+              }"
+            >
+              My Listings
+            </router-link>
+
+            <router-link
+              v-if="authStore.isAdmin"
+              :to="{ name: 'user-management' }"
+              class="nav-link"
+            >
+              Users
+            </router-link>
+
+            <router-link
+              :to="{ name: 'my-profile' }"
+              class="nav-link"
+              :class="{
+                'section-active': $route.path.startsWith('/account/')
+              }"
+            >
+              My Account
+            </router-link>
 
           </div>
+
         </details>
 
-        <!-- Sign out -->
+        <!-- Logout -->
         <button
           type="button"
           class="header-logout"
@@ -172,8 +183,11 @@
 
       </div>
 
-      <!-- Guest actions -->
-      <div v-else class="header-guest-actions">
+      <!-- Guest Actions -->
+      <div
+        v-else
+        class="header-guest-actions"
+      >
 
         <router-link
           :to="{ name: 'login' }"
@@ -196,15 +210,24 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
-import { chatApi } from '@/features/chat/api/chatApi'
+import {
+  computed,
+  ref,
+  watch,
+  onMounted,
+  onBeforeUnmount
+} from 'vue'
+
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import {
   Plus,
-  LogOut
+  LogOut,
+  ChevronDown
 } from 'lucide-vue-next'
+
+import BrandLogo from '@/components/BrandLogo.vue'
 
 import UserAvatar from
   '@/features/user/components/UserAvatar.vue'
@@ -215,35 +238,156 @@ import { useAuthStore } from
 import { useAccountStore } from
   '@/features/user/stores/accountStore'
 
+import { chatApi } from
+  '@/features/chat/api/chatApi'
+
+
+/* ==========================================
+   Stores and Router
+========================================== */
+
 const router = useRouter()
 
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
 
+const isMarketplaceUser = computed(() =>
+  ['BUYER', 'SELLER'].includes(authStore.role)
+)
+
+
+/* ==========================================
+   Account Dropdown
+========================================== */
+
 const accountMenu = ref(null)
-function closeMenu() { if (accountMenu.value) accountMenu.value.open = false }
-watch(() => router.currentRoute.value.fullPath, closeMenu)
-function outsideMenu(event) { if (accountMenu.value && !accountMenu.value.contains(event.target)) closeMenu() }
-onMounted(() => document.addEventListener('click', outsideMenu))
-onBeforeUnmount(() => document.removeEventListener('click', outsideMenu))
+
+function closeMenu() {
+  if (accountMenu.value) {
+    accountMenu.value.open = false
+  }
+}
+
+function outsideMenu(event) {
+  if (
+    accountMenu.value &&
+    !accountMenu.value.contains(event.target)
+  ) {
+    closeMenu()
+  }
+}
+
+watch(
+  () => router.currentRoute.value.fullPath,
+  closeMenu
+)
+
+
+/* ==========================================
+   Unread Messages
+========================================== */
+
 const unread = ref(0)
+
 let active = true
 let timer
 let request = 0
+
 async function refreshUnread() {
+
   const version = ++request
   const session = authStore.sessionVersion
-  if (!authStore.isAuthenticated || !['BUYER','SELLER'].includes(authStore.role) || !accountStore.hasProfile) { unread.value = 0; return }
+
+  if (
+    !authStore.isAuthenticated ||
+    !isMarketplaceUser.value ||
+    !accountStore.hasProfile
+  ) {
+    unread.value = 0
+    return
+  }
+
   try {
+
     const count = await chatApi.unread()
-    if (active && version === request && session === authStore.sessionVersion) unread.value = Number(count) || 0
-  } catch { /* Chat availability must not block navigation. */ }
+
+    if (
+      active &&
+      version === request &&
+      session === authStore.sessionVersion
+    ) {
+      unread.value = Number(count) || 0
+    }
+
+  } catch {
+    // Chat availability must not block navigation.
+  }
+
 }
-watch(() => [authStore.sessionVersion, accountStore.hasProfile], () => { unread.value = 0; refreshUnread() })
-onMounted(() => { refreshUnread(); timer = setInterval(refreshUnread, 15000); window.addEventListener('tx-chat-changed', refreshUnread) })
-onBeforeUnmount(() => { active = false; clearInterval(timer); window.removeEventListener('tx-chat-changed', refreshUnread) })
+
+watch(
+  () => [
+    authStore.sessionVersion,
+    accountStore.hasProfile
+  ],
+  () => {
+    unread.value = 0
+    refreshUnread()
+  }
+)
+
+
+/* ==========================================
+   Component Lifecycle
+========================================== */
+
+onMounted(() => {
+
+  document.addEventListener(
+    'click',
+    outsideMenu
+  )
+
+  refreshUnread()
+
+  timer = setInterval(
+    refreshUnread,
+    15000
+  )
+
+  window.addEventListener(
+    'tx-chat-changed',
+    refreshUnread
+  )
+
+})
+
+onBeforeUnmount(() => {
+
+  active = false
+
+  clearInterval(timer)
+
+  document.removeEventListener(
+    'click',
+    outsideMenu
+  )
+
+  window.removeEventListener(
+    'tx-chat-changed',
+    refreshUnread
+  )
+
+})
+
+
+/* ==========================================
+   Logout
+========================================== */
 
 async function handleLogout() {
+
+  closeMenu()
 
   const failure = await router.push({
     name: 'login',
@@ -254,23 +398,25 @@ async function handleLogout() {
 
   if (failure) return
 
-  ElMessage.success('Signed out successfully')
+  ElMessage.success(
+    'Signed out successfully'
+  )
 
 }
 </script>
 
 <style scoped>
-.chat-count { background: var(--tx-action); color: var(--tx-on-action); border-radius: 20px; padding: 2px 6px; font-size: 11px; }
-
 
 /* ==========================================
    Application Header
 ========================================== */
 
 .app-header {
+  position: relative;
+  z-index: 30;
+
   background: var(--tx-surface-white);
   border-bottom: 1px solid var(--tx-border);
-  box-shadow: var(--tx-shadow-sm);
 }
 
 .header-container {
@@ -278,41 +424,15 @@ async function handleLogout() {
   min-height: var(--tx-header-height);
 
   margin: 0 auto;
-  padding: 16px 40px;
+  padding: 16px 32px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  gap: 24px;
+  gap: clamp(16px, 2vw, 30px);
 }
 
-/* ==========================================
-   Brand
-========================================== */
-
-.brand {
-  flex-shrink: 0;
-
-  color: var(--tx-text-primary);
-  font-family: var(--tx-font-heading);
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -1px;
-
-  white-space: nowrap;
-  text-decoration: none;
-
-  transition: color var(--tx-transition);
-}
-
-.brand span {
-  color: var(--tx-primary);
-}
-
-.brand:hover {
-  color: var(--tx-action);
-}
 
 /* ==========================================
    Main Navigation
@@ -323,12 +443,19 @@ async function handleLogout() {
   align-items: center;
   justify-content: center;
 
+  flex-wrap: nowrap;
   min-width: 0;
-  gap: 24px;
+
+  gap: clamp(14px, 1.7vw, 25px);
 }
 
 .nav-link {
   position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
   flex-shrink: 0;
 
   padding: 8px 0;
@@ -353,8 +480,10 @@ async function handleLogout() {
   font-weight: 600;
 }
 
-.nav-link.router-link-exact-active::after,
-.nav-link.section-active::after {
+
+/* Animated Navigation Underline */
+
+.nav-link::after {
   content: '';
 
   position: absolute;
@@ -366,7 +495,42 @@ async function handleLogout() {
 
   background: var(--tx-action);
   border-radius: var(--tx-radius-full);
+
+  transform: scaleX(0);
+  transform-origin: center;
+
+  transition: transform 0.22s ease;
 }
+
+.nav-link:hover::after,
+.nav-link.router-link-exact-active::after,
+.nav-link.section-active::after {
+  transform: scaleX(1);
+}
+
+
+/* ==========================================
+   Unread Message Badge
+========================================== */
+
+.chat-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 18px;
+  padding: 2px 6px;
+
+  background: var(--tx-action);
+  color: var(--tx-on-action);
+
+  border-radius: 20px;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 
 /* ==========================================
    Authentication Actions
@@ -376,6 +540,7 @@ async function handleLogout() {
 .header-guest-actions {
   display: flex;
   align-items: center;
+
   flex-shrink: 0;
   gap: 14px;
 }
@@ -385,19 +550,113 @@ async function handleLogout() {
   align-items: center;
   gap: 9px;
 
-  text-decoration: none;
   color: var(--tx-text-primary);
+  text-decoration: none;
 }
 
 .header-username {
-  font-size: 13px;
-  font-weight: 600;
-
   max-width: 120px;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  font-size: 13px;
+  font-weight: 600;
 }
+
+
+/* ==========================================
+   Account Dropdown
+========================================== */
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-chevron {
+  flex-shrink: 0;
+
+  color: var(--tx-text-muted);
+
+  transition: transform 0.25s ease;
+}
+
+.account-menu[open] .account-chevron {
+  transform: rotate(180deg);
+}
+
+.account-links {
+  position: absolute;
+
+  top: calc(100% + 12px);
+  right: 0;
+
+  width: 220px;
+  padding: 10px;
+
+  display: grid;
+  gap: 3px;
+
+  background: var(--tx-surface-white);
+
+  border: 1px solid var(--tx-border);
+  border-radius: 16px;
+
+  box-shadow: var(--tx-shadow-lg);
+
+  animation: account-menu-enter 0.2s ease both;
+}
+
+.account-links .nav-link {
+  display: flex;
+
+  padding: 10px 12px;
+  border-radius: 8px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.account-links .nav-link:hover,
+.account-links .nav-link.section-active,
+.account-links .nav-link.router-link-exact-active {
+  background: var(--tx-surface-hover);
+  color: var(--tx-action);
+}
+
+.account-links .nav-link::after {
+  display: none;
+}
+
+@keyframes account-menu-enter {
+
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}
+
+
+/* ==========================================
+   Logout Button
+========================================== */
 
 .header-logout {
   display: inline-flex;
@@ -407,6 +666,8 @@ async function handleLogout() {
   width: 36px;
   height: 36px;
 
+  flex-shrink: 0;
+
   border: 1px solid var(--tx-border);
   border-radius: var(--tx-radius-md);
 
@@ -414,6 +675,7 @@ async function handleLogout() {
   color: var(--tx-text-muted);
 
   cursor: pointer;
+
   transition: var(--tx-transition);
 }
 
@@ -422,8 +684,9 @@ async function handleLogout() {
   color: var(--tx-danger);
 }
 
+
 /* ==========================================
-   Seller and Registration Buttons
+   Sell and Registration Buttons
 ========================================== */
 
 .sell-button,
@@ -431,11 +694,11 @@ async function handleLogout() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
 
+  gap: 7px;
   padding: 10px 17px;
 
-  border-radius: var(--tx-radius-md);
+  border-radius: 999px;
 
   background: var(--tx-action);
   color: var(--tx-on-action);
@@ -446,25 +709,33 @@ async function handleLogout() {
   white-space: nowrap;
   text-decoration: none;
 
-  transition: background var(--tx-transition);
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
 }
 
 .sell-button:hover,
 .register-button:hover {
   background: var(--tx-action-hover);
+  transform: translateY(-1px);
 }
 
 .sign-in-link {
   color: var(--tx-text-primary);
+
   font-size: 13px;
   font-weight: 600;
-  text-decoration: none;
+
   white-space: nowrap;
+  text-decoration: none;
+
+  transition: color 0.2s ease;
 }
 
 .sign-in-link:hover {
   color: var(--tx-action);
 }
+
 
 /* ==========================================
    Keyboard Accessibility
@@ -472,7 +743,6 @@ async function handleLogout() {
 
 .header-logout:focus-visible,
 .nav-link:focus-visible,
-.brand:focus-visible,
 .header-user:focus-visible,
 .sell-button:focus-visible,
 .register-button:focus-visible,
@@ -481,19 +751,20 @@ async function handleLogout() {
   outline-offset: 3px;
 }
 
+
 /* ==========================================
-   Responsive Design
+   Smaller Desktop Screens
 ========================================== */
 
 @media (max-width: 1280px) {
 
   .header-container {
-    padding: 16px 24px;
+    padding: 14px 24px;
     gap: 18px;
   }
 
   .navigation {
-    gap: 18px;
+    gap: 16px;
   }
 
   .header-username {
@@ -502,20 +773,27 @@ async function handleLogout() {
 
 }
 
-@media (max-width: 1280px) {
+
+/* ==========================================
+   Tablet Navigation
+========================================== */
+
+@media (max-width: 1150px) {
 
   .header-container {
     flex-wrap: wrap;
+    gap: 12px;
   }
 
   .navigation {
     order: 3;
-    flex-basis: 100%;
 
+    flex-basis: 100%;
     justify-content: flex-start;
 
     overflow-x: auto;
-    padding: 4px 4px 8px;
+
+    padding: 4px 2px 8px;
 
     scrollbar-width: thin;
     scrollbar-color:
@@ -530,19 +808,20 @@ async function handleLogout() {
 
 }
 
+
+/* ==========================================
+   Mobile Navigation
+========================================== */
+
 @media (max-width: 480px) {
 
   .header-container {
-    padding: 14px 16px;
-    gap: 14px;
-  }
-
-  .brand {
-    font-size: 23px;
+    padding: 12px;
+    gap: 10px;
   }
 
   .navigation {
-    gap: 20px;
+    gap: 18px;
   }
 
   .nav-link {
@@ -556,27 +835,62 @@ async function handleLogout() {
 
   .sell-button,
   .register-button {
-    padding: 9px 12px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .sell-button span {
+    display: none;
+  }
+
+  .header-logout {
+    width: 32px;
+    height: 32px;
+  }
+
+  .account-links {
+    right: -35px;
+    width: 200px;
   }
 
 }
 
-.header-container { gap: clamp(12px,2vw,30px); }
-.navigation { flex-wrap: nowrap; gap: clamp(12px,1.7vw,25px); }
-.app-header { position: relative; z-index: 30; box-shadow: none; }
-.account-menu { position: relative; }
-.account-menu summary { cursor: pointer; list-style: none; }
-.account-menu summary::-webkit-details-marker { display: none; }
-.account-links { position: absolute; right: 0; top: calc(100% + 12px); width: 220px; padding: 10px; display: grid; gap: 2px; background: var(--tx-surface-white); border: 1px solid var(--tx-border); border-radius: 16px; box-shadow: var(--tx-shadow-lg); animation: tx-enter .2s ease both; }
-.account-links .nav-link { padding: 9px 12px; border-radius: 8px; }
-.account-links .nav-link:hover,.account-links .section-active { background: var(--tx-surface-hover); }
-.account-links .nav-link::after { display: none; }
-.nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--tx-action); transform: scaleX(0); transition: transform .22s ease; }
-.nav-link:hover::after,.nav-link.router-link-exact-active::after,.nav-link.section-active::after { transform: scaleX(1); }
-.sell-button,.register-button { border-radius: 999px; }
-@media (min-width: 1051px) { .header-container { flex-wrap: nowrap; } .navigation { order: 0; flex-basis: auto; overflow: visible; padding: 0; } }
-@media (max-width: 1050px) { .navigation { flex-wrap: nowrap; } }
-@media (max-width: 480px) { .header-container { gap: 8px; padding: 12px; } .brand { font-size: 20px; } .header-auth-actions { gap: 5px; } .account-links { right: -35px; } }
-@media (max-width: 1050px) { .navigation { flex-basis:100%; order:3; overflow-x:auto; } }
-@media (max-width: 360px) { .header-container { flex-wrap:wrap; } .header-auth-actions { margin-left:auto; } }
+@media (max-width: 360px) {
+
+  .header-container {
+    flex-wrap: wrap;
+  }
+
+  .header-auth-actions,
+  .header-guest-actions {
+    margin-left: auto;
+  }
+
+}
+
+
+/* ==========================================
+   Reduced Motion Accessibility
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .nav-link,
+  .nav-link::after,
+  .account-chevron,
+  .account-links,
+  .header-logout,
+  .sell-button,
+  .register-button {
+    animation: none;
+    transition: none;
+  }
+
+  .sell-button:hover,
+  .register-button:hover {
+    transform: none;
+  }
+
+}
+
 </style>
