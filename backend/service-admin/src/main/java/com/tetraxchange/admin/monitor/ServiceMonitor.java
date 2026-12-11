@@ -3,7 +3,7 @@ package com.tetraxchange.admin.monitor;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
 import java.time.Instant;
 import java.util.List;
 
@@ -13,7 +13,7 @@ public class ServiceMonitor {
             "service-product", "service-order", "service-trading", "service-delivery",
             "service-review", "service-moderation", "service-notification");
     private final DiscoveryClient discovery;
-    private final RestClient http = RestClient.builder().build();
+    private final RestTemplate http = new RestTemplate();
 
     public ServiceMonitor(DiscoveryClient discovery) { this.discovery = discovery; }
 
@@ -32,7 +32,7 @@ public class ServiceMonitor {
         for (ServiceInstance instance : instances) {
             try {
                 String healthUrl = instance.getUri().toString() + "/actuator/health";
-                var response = http.get().uri(healthUrl).retrieve().toEntity(String.class);
+                var response = http.getForEntity(healthUrl, String.class);
                 if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null
                         && response.getBody().contains("\"status\":\"UP\"")) healthy++;
             } catch (Exception ignored) { /* A failed probe is not a healthy instance. */ }
