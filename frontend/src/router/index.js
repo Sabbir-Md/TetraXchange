@@ -317,6 +317,13 @@ const routes = [
 
         children: [
 
+          {
+            path: 'addresses',
+            name: 'delivery-addresses',
+            component: () => import('@/features/user/views/DeliveryAddressesView.vue'),
+            meta: { title: 'Delivery Addresses' }
+          },
+
           // My Profile
           {
             path: 'profile',
