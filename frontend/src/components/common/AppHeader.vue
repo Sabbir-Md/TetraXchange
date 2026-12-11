@@ -43,18 +43,43 @@
           Live Auction
         </router-link>
 
-        <!-- AI Studio -->
+        <!-- Tetra Intelligence -->
         <router-link
           v-if="authStore.isAuthenticated"
           :to="{ name: 'ai-studio' }"
           class="nav-link"
         >
-          AI Studio
+          Tetra Intelligence
         </router-link>
 
         <router-link v-if="authStore.isAuthenticated && ['BUYER','SELLER'].includes(authStore.role)"
           :to="{ name: 'my-messages' }" class="nav-link">Messages <span v-if="unread > 0" class="chat-count">{{ unread > 99 ? '99+' : unread }}</span></router-link>
 
+      </nav>
+
+      <!-- Authenticated user -->
+      <div
+        v-if="authStore.isAuthenticated"
+        class="header-auth-actions"
+      >
+
+        <!-- Seller action -->
+        <router-link
+          v-if="authStore.isSeller"
+          :to="{ name: 'create-product' }"
+          class="sell-button"
+        >
+          <Plus :size="18" />
+          <span>Sell</span>
+        </router-link>
+
+        <details class="account-menu" ref="accountMenu" @keydown.esc="closeMenu">
+          <summary class="header-user" aria-label="Account menu">
+            <UserAvatar :user="accountStore.profile || { username: authStore.username }" :size="34" />
+            <span class="header-username">{{ authStore.username }}</span>
+            <span aria-hidden="true">⌄</span>
+          </summary>
+          <div class="account-links" @click="closeMenu">
         <!-- Order navigation -->
         <router-link
           v-if="
@@ -130,43 +155,9 @@
           My Account
         </router-link>
 
-      </nav>
 
-      <!-- Authenticated user -->
-      <div
-        v-if="authStore.isAuthenticated"
-        class="header-auth-actions"
-      >
-
-        <!-- Seller action -->
-        <router-link
-          v-if="authStore.isSeller"
-          :to="{ name: 'create-product' }"
-          class="sell-button"
-        >
-          <Plus :size="18" />
-          <span>Sell</span>
-        </router-link>
-
-        <!-- User profile -->
-        <router-link
-          :to="{ name: 'my-profile' }"
-          class="header-user"
-          aria-label="My profile"
-        >
-
-          <UserAvatar
-            :user="accountStore.profile || {
-              username: authStore.username
-            }"
-            :size="34"
-          />
-
-          <span class="header-username">
-            {{ authStore.username }}
-          </span>
-
-        </router-link>
+          </div>
+        </details>
 
         <!-- Sign out -->
         <button
@@ -229,6 +220,12 @@ const router = useRouter()
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
 
+const accountMenu = ref(null)
+function closeMenu() { if (accountMenu.value) accountMenu.value.open = false }
+watch(() => router.currentRoute.value.fullPath, closeMenu)
+function outsideMenu(event) { if (accountMenu.value && !accountMenu.value.contains(event.target)) closeMenu() }
+onMounted(() => document.addEventListener('click', outsideMenu))
+onBeforeUnmount(() => document.removeEventListener('click', outsideMenu))
 const unread = ref(0)
 let active = true
 let timer
@@ -264,7 +261,7 @@ async function handleLogout() {
 
 <style scoped>
 .chat-count { background: var(--tx-action); color: var(--tx-on-action); border-radius: 20px; padding: 2px 6px; font-size: 11px; }
-@media (min-width: 1281px) { .navigation { flex-wrap: wrap; } }
+
 
 /* ==========================================
    Application Header
@@ -563,4 +560,21 @@ async function handleLogout() {
   }
 
 }
+
+.header-container { gap: clamp(12px,2vw,30px); }
+.navigation { flex-wrap: nowrap; gap: clamp(12px,1.7vw,25px); }
+.app-header { position: relative; z-index: 30; box-shadow: none; }
+.account-menu { position: relative; }
+.account-menu summary { cursor: pointer; list-style: none; }
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-links { position: absolute; right: 0; top: calc(100% + 12px); width: 220px; padding: 10px; display: grid; gap: 2px; background: var(--tx-surface-white); border: 1px solid var(--tx-border); border-radius: 16px; box-shadow: var(--tx-shadow-lg); animation: tx-enter .2s ease both; }
+.account-links .nav-link { padding: 9px 12px; border-radius: 8px; }
+.account-links .nav-link:hover,.account-links .section-active { background: var(--tx-surface-hover); }
+.account-links .nav-link::after { display: none; }
+.nav-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--tx-action); transform: scaleX(0); transition: transform .22s ease; }
+.nav-link:hover::after,.nav-link.router-link-exact-active::after,.nav-link.section-active::after { transform: scaleX(1); }
+.sell-button,.register-button { border-radius: 999px; }
+@media (min-width: 1051px) { .header-container { flex-wrap: nowrap; } .navigation { order: 0; flex-basis: auto; overflow: visible; padding: 0; } }
+@media (max-width: 1050px) { .navigation { flex-wrap: nowrap; } }
+@media (max-width: 480px) { .header-container { gap: 8px; padding: 12px; } .brand { font-size: 20px; } .header-auth-actions { gap: 5px; } .account-links { right: -35px; } }
 </style>
