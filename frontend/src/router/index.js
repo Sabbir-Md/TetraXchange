@@ -161,7 +161,7 @@ const routes = [
         meta: { title: 'Messages', requiresAuth: true, requiresProfile: true, requiresMarketplaceUser: true }
       },
 
-      // AI Studio
+      // Tetra Intelligence
       {
         path: 'ai',
         name: 'ai-studio',
@@ -170,7 +170,7 @@ const routes = [
           import('@/features/ai/views/AiStudioView.vue'),
 
         meta: {
-          title: 'AI Studio',
+          title: 'Tetra Intelligence',
           requiresAuth: true,
           requiresProfile: true
         }
