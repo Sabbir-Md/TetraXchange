@@ -12,18 +12,11 @@ import com.tetraxchange.product.mapper.ProductMapper;
 import com.tetraxchange.product.service.IProductService;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.tetraxchange.product.client.UserProfileClient;
+import feign.FeignException;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -31,20 +24,10 @@ public class ProductServiceImpl
         extends ServiceImpl<ProductMapper, Product>
         implements IProductService {
 
-    @Value("${user.base-url}")
-    private String userBaseUrl;
+    private final UserProfileClient users;
 
-    private final RestTemplate restTemplate;
-
-    public ProductServiceImpl() {
-
-        SimpleClientHttpRequestFactory factory =
-                new SimpleClientHttpRequestFactory();
-
-        factory.setConnectTimeout(5000);
-        factory.setReadTimeout(5000);
-
-        this.restTemplate = new RestTemplate(factory);
+    public ProductServiceImpl(UserProfileClient users) {
+        this.users = users;
     }
 
     // ========================================
@@ -267,27 +250,8 @@ public class ProductServiceImpl
             );
         }
 
-        HttpHeaders headers = new HttpHeaders();
-
-        headers.setBearerAuth(accessToken);
-
-        HttpEntity<Void> request =
-                new HttpEntity<>(headers);
-
         try {
-
-            String url = userBaseUrl.replaceAll("/+$", "")
-                    + "/user/Me";
-
-            ResponseEntity<JsonNode> response =
-                    restTemplate.exchange(
-                            url,
-                            HttpMethod.GET,
-                            request,
-                            JsonNode.class
-                    );
-
-            JsonNode body = response.getBody();
+            JsonNode body = users.me("Bearer " + accessToken);
 
             if (body == null
                     || body.path("code").asInt(-1) != 200) {
@@ -312,9 +276,9 @@ public class ProductServiceImpl
 
             return idNode.asLong();
 
-        } catch (HttpClientErrorException exception) {
+        } catch (FeignException exception) {
 
-            int status = exception.getStatusCode().value();
+            int status = exception.status();
 
             if (status == 401) {
 
@@ -341,16 +305,10 @@ public class ProductServiceImpl
             }
 
             throw new ResponseStatusException(
-                    HttpStatus.BAD_GATEWAY,
+                    status < 0 || status >= 500 ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.BAD_GATEWAY,
                     "Unable to retrieve user profile"
             );
 
-        } catch (RestClientException exception) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "User Service is temporarily unavailable"
-            );
         }
     }
 
