@@ -196,6 +196,12 @@ public class SecurityConfig {
                                 "/identity/Me"
                         ).authenticated()
 
+                        // Protected password-change endpoint
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/identity/password"
+                        ).authenticated()
+
                         // Deny all unspecified endpoints
                         .anyRequest().denyAll()
                 )
