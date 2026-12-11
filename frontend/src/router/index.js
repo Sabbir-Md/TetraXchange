@@ -324,6 +324,10 @@ const routes = [
             meta: { title: 'Delivery Addresses' }
           },
 
+          { path: 'preferences', name: 'account-preferences', component: () => import('@/features/user/views/PreferencesView.vue'), meta: { title: 'Preferences' } },
+          { path: 'security', name: 'account-security', component: () => import('@/features/user/views/SecurityView.vue'), meta: { title: 'Security' } },
+          { path: 'notifications', name: 'account-notifications', component: () => import('@/features/notification/views/NotificationsView.vue'), meta: { title: 'Notifications', requiresMarketplaceUser: true } },
+
           // My Profile
           {
             path: 'profile',
