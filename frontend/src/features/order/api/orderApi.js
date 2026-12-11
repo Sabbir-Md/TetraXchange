@@ -3,9 +3,9 @@ import apiClient from '@/services/api/client'
 
 export const orderApi = {
 
-    createOrder(productId) {
+    createOrder(productId, addressId) {
         return apiClient.post('/orders', {
-            productId
+            productId, addressId
         })
     },
 
