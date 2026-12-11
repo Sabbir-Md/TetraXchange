@@ -1,12 +1,5 @@
 server:
   port: 8074
-logging:
-  level:
-    com:
-      mall:
-        mybatisplusdemo:
-          mapper: debug
-      hexadecimal: debug
 spring:
   application:
     name: service-moderation
@@ -14,13 +7,22 @@ spring:
     nacos:
       discovery:
         enabled: ${NACOS_ENABLED:true}
-        server-addr: 127.0.0.1:8848
-
+        server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 3000
+            readTimeout: 5000
   datasource:
-    url: jdbc:mysql://localhost:3306/tetraxchange?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    url: ${DB_URL:jdbc:mysql://localhost:3306/tetraxchange?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
-
 mybatis-plus:
-  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+jwt:
+  public-key-path: ${JWT_PUBLIC_KEY_PATH}
+  issuer: ${JWT_ISSUER:tetraxchange-identity}
+  audience: ${JWT_AUDIENCE:tetraxchange-api}
