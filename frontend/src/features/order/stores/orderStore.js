@@ -87,7 +87,7 @@ export const useOrderStore = defineStore('order', {
             }
         },
 
-        async createOrder(productId) {
+        async createOrder(productId, addressId) {
 
             const auth = useAuthStore()
 
@@ -107,7 +107,7 @@ export const useOrderStore = defineStore('order', {
 
             try {
 
-                const result = await orderApi.createOrder(productId)
+                const result = await orderApi.createOrder(productId, addressId)
 
                 if (
                     version !== this.mutationVersion ||
