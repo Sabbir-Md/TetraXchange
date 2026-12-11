@@ -147,6 +147,13 @@ const routes = [
             }
           },
 
+      {
+        path: 'messages',
+        name: 'my-messages',
+        component: () => import('@/features/chat/views/ChatView.vue'),
+        meta: { title: 'Messages', requiresAuth: true, requiresProfile: true, requiresMarketplaceUser: true }
+      },
+
       // AI Studio
       {
         path: 'ai',
