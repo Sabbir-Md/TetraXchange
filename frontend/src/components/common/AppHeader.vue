@@ -36,6 +36,13 @@
           Marketplace
         </router-link>
 
+        <router-link
+          :to="{ name: 'live-auction' }"
+          class="nav-link"
+        >
+          Live Auction
+        </router-link>
+
         <!-- AI Studio -->
         <router-link
           v-if="authStore.isAuthenticated"

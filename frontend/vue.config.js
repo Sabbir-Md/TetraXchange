@@ -89,6 +89,15 @@ module.exports = defineConfig({
         pathRewrite: {
           '^/api': ''
         }
+      },
+
+      // Auction Service
+      '/api/auctions': {
+        target: 'http://localhost:8086',
+        changeOrigin: true,
+        pathRewrite: {
+          '^/api': ''
+        }
       }
 
     }
