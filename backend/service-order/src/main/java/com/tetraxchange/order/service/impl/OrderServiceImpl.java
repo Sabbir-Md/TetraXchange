@@ -31,7 +31,8 @@ public class OrderServiceImpl implements IOrderService {
     @Override
     public OrderResponse createOrder(
             Long buyerId,
-            CreateOrderRequest request
+            CreateOrderRequest request,
+            String deliveryAddress
     ) {
 
         JsonNode product = findProduct(request.getProductId());
@@ -89,6 +90,7 @@ public class OrderServiceImpl implements IOrderService {
 
         Order order = new Order();
 
+        order.setDeliveryAddress(deliveryAddress);
         order.setTradeId(null);
         order.setProductId(request.getProductId());
         order.setBuyerId(buyerId);
@@ -269,6 +271,7 @@ public class OrderServiceImpl implements IOrderService {
 
         OrderResponse response = new OrderResponse();
 
+        response.setDeliveryAddress(order.getDeliveryAddress());
         response.setId(order.getId());
         response.setTradeId(order.getTradeId());
         response.setProductId(order.getProductId());
