@@ -33,6 +33,12 @@
         />
       </router-link>
 
+      <router-link :to="{ name: 'delivery-addresses' }" class="nav-item">
+        <MapPin :size="19" />
+        <span>Addresses</span>
+        <ChevronRight :size="15" class="nav-arrow" />
+      </router-link>
+
       <!-- Upcoming account features -->
       <div
         v-for="item in upcomingItems"
@@ -193,10 +199,6 @@ const profileActive = computed(() =>
 )
 
 const upcomingItems = [
-  {
-    label: 'Addresses',
-    icon: MapPin
-  },
   {
     label: 'Preferences',
     icon: Settings
