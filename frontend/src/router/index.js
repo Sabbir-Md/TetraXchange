@@ -83,6 +83,13 @@ const routes = [
 
     children: [
 
+      {
+        path: 'notifications',
+        name: 'notifications',
+        component: () => import('@/features/notification/views/NotificationsView.vue'),
+        meta: { title: 'Notifications', requiresAuth: true, requiresProfile: true, requiresMarketplaceUser: true }
+      },
+
       // Marketplace homepage
       {
         path: '',
