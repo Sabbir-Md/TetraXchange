@@ -218,6 +218,27 @@ public class IdentityServiceImpl
     // Generate RSA JWT
     // ========================================
 
+    @Override
+    @Transactional
+    public void changePassword(Integer id, String currentPassword, String newPassword) {
+        if (currentPassword == null || currentPassword.isBlank() || currentPassword.getBytes(StandardCharsets.UTF_8).length > 72
+                || newPassword == null || newPassword.isBlank() || newPassword.length() < 8
+                || newPassword.getBytes(StandardCharsets.UTF_8).length > 72 || newPassword.equals(currentPassword)) {
+            throw badRequest("Choose a different password with at least 8 characters and at most 72 UTF-8 bytes");
+        }
+        Identity identity = baseMapper.selectById(id);
+        if (identity == null || !Boolean.TRUE.equals(identity.getIsActive())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account unavailable");
+        }
+        if (!passwordEncoder.matches(currentPassword, identity.getPassword())) {
+            throw badRequest("Current password is incorrect");
+        }
+        boolean updated = lambdaUpdate().eq(Identity::getId, id)
+                .eq(Identity::getPassword, identity.getPassword())
+                .set(Identity::getPassword, passwordEncoder.encode(newPassword)).update();
+        if (!updated) throw new ResponseStatusException(HttpStatus.CONFLICT, "Password changed concurrently; try again");
+    }
+
     private String generateToken(Identity identity) {
 
         Instant now = Instant.now();
