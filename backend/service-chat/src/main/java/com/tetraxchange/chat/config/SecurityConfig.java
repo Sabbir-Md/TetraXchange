@@ -183,6 +183,7 @@ public class SecurityConfig {
                         ).permitAll()
 
                         // All chat endpoints require authentication.
+                        .requestMatchers("/ws/chat").permitAll()
                         .requestMatchers("/chat/**")
                         .hasAnyRole("BUYER", "SELLER")
 
