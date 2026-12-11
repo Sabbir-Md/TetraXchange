@@ -1,0 +1,58 @@
+server:
+  port: 8095
+
+logging:
+  level:
+    com:
+      tetraxchange:
+        ai:
+          mapper: info
+
+spring:
+  application:
+    name: service-ai
+
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:true}
+        server-addr: 127.0.0.1:8848
+
+    openfeign:
+      client:
+        config:
+          service-user:
+            connectTimeout: 3000
+            readTimeout: 5000
+            loggerLevel: basic
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/tetraxchange?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+
+jwt:
+  public-key-path: ${JWT_PUBLIC_KEY_PATH}
+  issuer: tetraxchange-identity
+  audience: tetraxchange-api
+
+ai:
+  openrouter:
+    base-url: https://openrouter.ai/api/v1
+    api-key: ${OPENROUTER_API_KEY}
+
+    text-model: ${OPENROUTER_MODEL:nvidia/nemotron-3.5-lightning:free}
+    text-fallback-model: ${OPENROUTER_TEXT_FALLBACK_MODEL:baidu/ernie-5.5-flash-preview:free}
+
+    vision-model: ${OPENROUTER_VISION_MODEL:nvidia/nemotron-3.5-super-vl:free}
+    vision-fallback-model: ${OPENROUTER_VISION_FALLBACK_MODEL:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free}
+
+    connect-timeout: 10000
+    read-timeout: 120000
+
+    max-tokens: 4096
+    temperature: 0.3

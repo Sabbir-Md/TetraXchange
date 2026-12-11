@@ -1,0 +1,68 @@
+server:
+  port: ${SERVER_PORT:8086}
+
+spring:
+  application:
+    name: service-auction
+
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_ENABLED:true}
+        server-addr: "${NACOS_SERVER_ADDR:127.0.0.1:8848}"
+
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 3000
+            readTimeout: 5000
+            loggerLevel: basic
+
+  datasource:
+    url: "${AUCTION_DB_URL:jdbc:mysql://localhost:3306/tetraxchange?connectionTimeZone=UTC}"
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: "${REDIS_PASSWORD:}"
+      connect-timeout: 500ms
+      timeout: 500ms
+
+  task:
+    scheduling:
+      pool:
+        size: 3
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    local-cache-scope: statement
+
+jwt:
+  public-key-path: ${JWT_PUBLIC_KEY_PATH}
+  issuer: tetraxchange-identity
+  audience: tetraxchange-api
+
+auction:
+  zone: ${AUCTION_ZONE:Asia/Shanghai}
+  capacity: ${AUCTION_CAPACITY:5}
+  web-origin: "${AUCTION_WEB_ORIGIN:http://localhost:3000}"
+  tick-ms: ${AUCTION_TICK_MS:2000}
+
+  settlement:
+    enabled: false
+    order-base-url: "${ORDER_BASE_URL:}"
+    trading-base-url: "${TRADING_BASE_URL:}"
+    token: "${AUCTION_SETTLEMENT_TOKEN:}"
+
+logging:
+  level:
+    com:
+      tetraxchange:
+        auction:
+          mapper: info

@@ -1,0 +1,753 @@
+
+<template>
+  <main class="orders-page">
+
+    <header class="page-heading">
+      <div>
+        <span class="eyebrow">Your marketplace activity</span>
+        <h1>My Orders</h1>
+        <p>Manage your purchases and marketplace sales.</p>
+      </div>
+
+      <el-button
+        :loading="orderStore.loading"
+        :disabled="busy"
+        @click="loadOrders"
+      >
+        <RefreshCw :size="16" />
+        &nbsp; Refresh
+      </el-button>
+    </header>
+
+    <div class="statistics">
+
+      <div class="stat-card">
+        <ShoppingBag :size="24" />
+        <span>Total orders</span>
+        <strong>{{ orderStore.totalOrders }}</strong>
+      </div>
+
+      <div class="stat-card">
+        <Truck :size="24" />
+        <span>In progress</span>
+        <strong>{{ orderStore.activeOrders }}</strong>
+      </div>
+
+      <div class="stat-card">
+        <CircleCheck :size="24" />
+        <span>Completed</span>
+        <strong>{{ orderStore.completedOrders }}</strong>
+      </div>
+
+    </div>
+
+    <div class="toolbar">
+
+      <div class="tabs">
+        <button
+          :class="{ active: mode === 'purchases' }"
+          :disabled="busy"
+          @click="changeMode('purchases')"
+        >
+          <ShoppingBag :size="17" />
+          My Purchases
+        </button>
+
+        <button
+          v-if="authStore.isSeller"
+          :class="{ active: mode === 'sales' }"
+          :disabled="busy"
+          @click="changeMode('sales')"
+        >
+          <Store :size="17" />
+          My Sales
+        </button>
+      </div>
+
+      <div class="filters">
+
+        <el-input
+          v-model="keyword"
+          placeholder="Search orders..."
+          clearable
+        />
+
+        <el-select
+          v-model="statusFilter"
+          placeholder="All statuses"
+          style="width: 160px"
+        >
+          <el-option label="All statuses" value="" />
+
+          <el-option
+            v-for="status in statuses"
+            :key="status"
+            :label="status"
+            :value="status"
+          />
+        </el-select>
+
+      </div>
+
+    </div>
+
+    <el-alert
+      v-if="orderStore.error"
+      :title="orderStore.error"
+      type="error"
+      :closable="false"
+      show-icon
+    />
+
+          <el-alert
+          v-if="reviewLoadError && mode === 'purchases'"
+          type="warning"
+          :closable="false"
+          show-icon
+        >
+          <template #title>
+            Review information is temporarily unavailable.
+          </template>
+
+          <p>{{ reviewLoadError }}</p>
+
+          <el-button
+            size="small"
+            :loading="reviewStore.loading"
+            @click="loadOrderReviews"
+          >
+            Retry
+          </el-button>
+        </el-alert>
+
+    <div v-if="orderStore.loading" class="loading-list">
+      <el-skeleton
+        v-for="n in 3"
+        :key="n"
+        :rows="4"
+        animated
+      />
+    </div>
+
+    <div
+      v-else-if="filteredOrders.length === 0"
+      class="empty-state"
+    >
+      <PackageOpen :size="52" />
+
+      <h2>No orders found</h2>
+
+      <p>
+        {{
+          keyword || statusFilter
+            ? 'Try changing your search or filters.'
+            : 'Your marketplace orders will appear here.'
+        }}
+      </p>
+
+      <el-button
+        v-if="keyword || statusFilter"
+        @click="clearFilters"
+      >
+        Clear filters
+      </el-button>
+
+      <el-button
+        v-else
+        type="primary"
+        @click="router.push({ name: 'product-catalog' })"
+      >
+        Browse marketplace
+      </el-button>
+    </div>
+
+    <div v-else class="order-list">
+
+      <OrderCard
+        v-for="order in filteredOrders"
+        :key="order.id"
+        :order="order"
+        :product="products[order.productId] || null"
+        :mode="mode"
+        :disabled="busy"
+        :updating="orderStore.updatingId === order.id"
+        :review="reviewStore.reviewForOrder(order.id)"
+        :reviews-ready="
+          reviewStore.loaded &&
+          !reviewStore.loading &&
+          !reviewLoadError
+        "
+        @update-status="updateStatus"
+        @view-product="viewProduct"
+        @write-review="openReviewDialog"
+      />
+
+    </div>
+
+    <p class="footer-note">
+      Showing up to 100 recent orders.
+      All purchases use Cash on Delivery.
+    </p>
+
+    <!-- Verified purchase review dialog -->
+
+    <ReviewDialog
+      v-model="reviewDialogVisible"
+      :order="selectedReviewOrder"
+      :review="selectedReview"
+      :product="
+        products[selectedReviewOrder?.productId] || null
+      "
+      @saved="handleReviewSaved"
+    />
+
+  </main>
+</template>
+
+<script setup>
+import {
+  ref,
+  reactive,
+  computed,
+  watch,
+  onMounted,
+  onUnmounted
+} from 'vue'
+
+import { useRouter, useRoute } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+import {
+  ShoppingBag,
+  Truck,
+  CircleCheck,
+  Store,
+  RefreshCw,
+  PackageOpen
+} from 'lucide-vue-next'
+
+import OrderCard from '../components/OrderCard.vue'
+import { useOrderStore } from '../stores/orderStore'
+import { useAuthStore } from '@/features/auth/stores/authStore'
+import { productApi } from '@/features/product/api/productApi'
+import { useReviewStore } from '@/features/review/stores/reviewStore'
+import ReviewDialog from '@/features/review/components/ReviewDialog.vue'
+import { useAccountStore } from '@/features/user/stores/accountStore'
+
+const router = useRouter()
+const route = useRoute()
+const authStore = useAuthStore()
+const orderStore = useOrderStore()
+const reviewStore = useReviewStore()
+const accountStore = useAccountStore()
+
+const mode = ref(
+  route.query.tab === 'sales' && authStore.isSeller
+    ? 'sales'
+    : 'purchases'
+)
+
+const keyword = ref('')
+const statusFilter = ref('')
+const products = reactive({})
+const confirming = ref(false)
+const reviewDialogVisible = ref(false)
+const selectedReviewOrder = ref(null)
+const selectedReview = ref(null)
+const reviewLoadError = ref('')
+
+let loadVersion = 0
+let disposed = false
+
+const statuses = [
+  'PENDING',
+  'PROCESSING',
+  'SHIPPED',
+  'COMPLETED',
+  'CANCELLED'
+]
+
+const busy = computed(() =>
+  orderStore.loading ||
+  orderStore.creating ||
+  orderStore.updatingId !== null ||
+  confirming.value ||
+  reviewStore.busy ||
+  reviewDialogVisible.value
+)
+
+const filteredOrders = computed(() => {
+  const query = keyword.value.trim().toLowerCase()
+
+  return orderStore.orders.filter(order => {
+
+    if (
+      statusFilter.value &&
+      order.status !== statusFilter.value
+    ) return false
+
+    if (!query) return true
+
+    const product = products[order.productId]
+
+    const searchable = [
+      order.id,
+      order.productId,
+      order.status,
+      product?.name,
+      product?.category
+    ].join(' ').toLowerCase()
+
+    return searchable.includes(query)
+  })
+})
+
+function clearFilters() {
+  keyword.value = ''
+  statusFilter.value = ''
+}
+
+async function loadOrderReviews() {
+
+  if (
+    disposed ||
+    !authStore.isAuthenticated ||
+    mode.value !== 'purchases'
+  ) return
+
+  const session = authStore.sessionVersion
+
+  reviewLoadError.value = ''
+
+  try {
+
+    await reviewStore.fetchMyReviews()
+
+  } catch (error) {
+
+    if (
+      !disposed &&
+      session === authStore.sessionVersion
+    ) {
+      reviewLoadError.value =
+        error.message || 'Unable to load your reviews.'
+    }
+  }
+}
+
+async function loadOrders() {
+  if (!authStore.isAuthenticated || disposed) return
+
+  const version = ++loadVersion
+  const session = authStore.sessionVersion
+
+  await Promise.all([
+  orderStore.fetchOrders(mode.value),
+  loadOrderReviews()
+])
+
+  if (
+    disposed ||
+    version !== loadVersion ||
+    session !== authStore.sessionVersion
+  ) return
+
+  const productIds = [
+    ...new Set(
+      orderStore.orders.map(order => order.productId)
+    )
+  ]
+
+  // Load product information in small batches.
+  for (let i = 0; i < productIds.length; i += 5) {
+
+    const batch = productIds.slice(i, i + 5)
+
+    await Promise.allSettled(
+      batch.map(async id => {
+
+        try {
+          const product = await productApi.getProductById(id)
+
+          if (
+            !disposed &&
+            version === loadVersion &&
+            session === authStore.sessionVersion
+          ) {
+            products[id] = product
+          }
+
+        } catch {
+          // Orders remain visible even if a product was deleted.
+        }
+      })
+    )
+
+    if (
+      disposed ||
+      version !== loadVersion ||
+      session !== authStore.sessionVersion
+    ) return
+  }
+}
+
+async function changeMode(value) {
+  if (busy.value || mode.value === value) return
+
+  mode.value = value
+  clearFilters()
+
+  await loadOrders()
+}
+
+async function updateStatus(order, action) {
+  if (busy.value) return
+
+  const session = authStore.sessionVersion
+
+  const messages = {
+    PROCESSING: 'Accept this order and begin processing?',
+    SHIPPED: 'Confirm that this product has been shipped?',
+    COMPLETED: 'Confirm that you received the product and paid on delivery?',
+    CANCELLED: 'Are you sure you want to cancel this order?'
+  }
+
+  confirming.value = true
+
+  try {
+
+    await ElMessageBox.confirm(
+      messages[action.status],
+      action.label,
+      {
+        type: 'warning',
+        confirmButtonText: 'Confirm',
+        cancelButtonText: 'Back'
+      }
+    )
+
+    if (
+      disposed ||
+      session !== authStore.sessionVersion
+    ) return
+
+    const result = await orderStore.updateStatus(
+      order.id,
+      action.status
+    )
+
+    if (
+      disposed ||
+      session !== authStore.sessionVersion
+    ) return
+
+    if (result) {
+      ElMessage.success('Order status updated')
+    } else {
+      ElMessage.error(
+        orderStore.error || 'Unable to update order'
+      )
+    }
+
+  } catch {
+    // Confirmation cancelled.
+  } finally {
+    confirming.value = false
+  }
+}
+
+// ========================================
+// Verified purchase reviews
+// ========================================
+
+async function openReviewDialog(order) {
+
+  if (
+    disposed ||
+    busy.value ||
+    mode.value !== 'purchases' ||
+    order.status !== 'COMPLETED' ||
+    !reviewStore.loaded ||
+    reviewStore.loading
+  ) return
+
+  const session = authStore.sessionVersion
+
+  try {
+
+    if (!accountStore.hasProfile) {
+      await accountStore.fetchProfile()
+    }
+
+    if (
+      disposed ||
+      session !== authStore.sessionVersion ||
+      mode.value !== 'purchases' ||
+      busy.value
+    ) return
+
+    if (
+      !accountStore.userId ||
+      String(order.buyerId) !==
+        String(accountStore.userId)
+    ) {
+
+      ElMessage.warning(
+        'Only the buyer can review this purchase.'
+      )
+
+      return
+    }
+
+    selectedReviewOrder.value = order
+
+    selectedReview.value =
+      reviewStore.reviewForOrder(order.id)
+
+    reviewDialogVisible.value = true
+
+  } catch (error) {
+
+    if (
+      !disposed &&
+      session === authStore.sessionVersion
+    ) {
+      ElMessage.error(
+        error.message || 'Unable to prepare review.'
+      )
+    }
+  }
+}
+
+function handleReviewSaved() {
+
+  reviewDialogVisible.value = false
+
+  selectedReviewOrder.value = null
+  selectedReview.value = null
+}
+
+function resetReviewState() {
+
+  reviewDialogVisible.value = false
+  selectedReviewOrder.value = null
+  selectedReview.value = null
+  reviewLoadError.value = ''
+}
+
+function viewProduct(id) {
+  router.push({
+    name: 'product-details',
+    params: { id }
+  })
+}
+
+watch(() => authStore.sessionVersion, () => {
+
+  loadVersion++
+
+  orderStore.resetSession()
+  resetReviewState()
+
+  Object.keys(products).forEach(key => {
+    delete products[key]
+  })
+
+  clearFilters()
+
+}, { flush: 'sync' })
+
+onMounted(loadOrders)
+
+onUnmounted(() => {
+
+  disposed = true
+  loadVersion++
+
+  resetReviewState()
+})
+</script>
+
+<style scoped>
+.orders-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+  color: var(--tx-text-primary);
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 600;
+  color: var(--tx-accent);
+}
+
+.page-heading h1 {
+  font-family: var(--tx-font-heading);
+  font-size: 42px;
+  margin: 8px 0;
+}
+
+.page-heading p {
+  margin: 0;
+  color: var(--tx-text-muted);
+}
+
+.statistics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--tx-surface);
+  border: 1px solid var(--tx-border);
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-card svg {
+  color: var(--tx-accent);
+}
+
+.stat-card span {
+  font-size: 13px;
+  color: var(--tx-text-muted);
+}
+
+.stat-card strong {
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.tabs,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tabs button {
+  border: 1px solid var(--tx-border);
+  border-radius: 9px;
+  background: var(--tx-surface-white);
+  color: var(--tx-text-primary);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: var(--tx-accent);
+  border-color: var(--tx-accent);
+  color: white;
+}
+
+.tabs button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.filters :deep(.el-input) {
+  width: 220px;
+}
+
+.order-list,
+.loading-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.loading-list,
+.order-list,
+.empty-state {
+  margin-top: 20px;
+}
+
+.empty-state {
+  padding: 60px 20px;
+  text-align: center;
+  border: 1px dashed var(--tx-border);
+  border-radius: 16px;
+  background: var(--tx-surface-white);
+}
+
+.empty-state svg {
+  color: var(--tx-accent);
+}
+
+.empty-state h2 {
+  margin: 20px 0 10px;
+}
+
+.empty-state p {
+  color: var(--tx-text-muted);
+  margin-bottom: 24px;
+}
+
+.footer-note {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--tx-text-muted);
+}
+
+@media (max-width: 650px) {
+  .orders-page {
+    padding: 24px 14px;
+  }
+
+  .page-heading h1 {
+    font-size: 32px;
+  }
+
+  .statistics {
+    gap: 8px;
+  }
+
+  .stat-card {
+    padding: 14px;
+  }
+
+  .stat-card strong {
+    font-size: 24px;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .filters :deep(.el-input) {
+    flex: 1;
+    width: auto;
+  }
+}
+</style>
