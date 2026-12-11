@@ -28,7 +28,11 @@ public class OrderServiceImpl implements IOrderService {
     @Resource
     private ProductClient productClient;
 
+    @Resource
+    private com.tetraxchange.order.mapper.OrderTrackingMapper tracking;
+
     @Override
+    @Transactional
     public OrderResponse createOrder(
             Long buyerId,
             CreateOrderRequest request,
@@ -105,6 +109,7 @@ public class OrderServiceImpl implements IOrderService {
             );
         }
 
+        tracking.record(order.getId(), "PENDING");
         return convertToResponse(
                 requireOrder(order.getId())
         );
@@ -202,6 +207,7 @@ public class OrderServiceImpl implements IOrderService {
             );
         }
 
+        tracking.record(id, newStatus);
         return convertToResponse(requireOrder(id));
     }
 
