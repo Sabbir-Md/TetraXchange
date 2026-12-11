@@ -60,6 +60,18 @@
       <p>{{ order.deliveryAddress || 'No delivery address recorded for this order' }}</p>
     </section>
 
+    <section style="padding: 12px 22px">
+      <el-button @click="loadTracking" :loading="trackingBusy">Track order</el-button>
+      <el-dialog v-model="trackingOpen" title="Order tracking" width="min(520px, 94vw)">
+        <el-alert v-if="trackingError" :title="trackingError" type="error" :closable="false"/>
+        <el-timeline v-else-if="trackingEvents.length">
+          <el-timeline-item v-for="(event,index) in trackingEvents" :key="index" :timestamp="formatDate(event.recordedAt)">
+            {{ event.status }}
+          </el-timeline-item>
+        </el-timeline>
+        <p v-else>Historical tracking is unavailable for this older order. Current status: {{ order.status }}</p>
+      </el-dialog>
+    </section>
     <footer class="order-footer">
 
       <span class="updated-date">
@@ -114,6 +126,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import api from '@/services/api/client'
 import {
   Package,
   Banknote,
@@ -159,6 +172,17 @@ defineEmits([
   'write-review'
 ])
 
+const trackingOpen = ref(false), trackingBusy = ref(false), trackingError = ref('')
+const trackingEvents = ref([])
+async function loadTracking() {
+  if (trackingBusy.value) return
+  trackingBusy.value = true
+  trackingError.value = ''
+  trackingEvents.value = []
+  try { trackingEvents.value = await api.get('/orders/' + props.order.id + '/tracking') }
+  catch(e) { trackingError.value = e.message || 'Unable to load tracking' }
+  finally { trackingBusy.value = false; trackingOpen.value = true }
+}
 const imageFailed = ref(false)
 
 const imageUrl = computed(() => {
