@@ -126,3 +126,20 @@ select {
   background: var(--tx-action);
   color: var(--tx-on-action);
 }
+
+@keyframes tx-enter { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+@keyframes tx-pulse { 0%,100% { box-shadow:0 0 0 0 #4d704855; } 65% { box-shadow:0 0 0 7px #4d704800; } }
+@keyframes tx-shimmer { to { background-position:-200% 0; } }
+.main-content > * { animation:tx-enter .36s cubic-bezier(.2,.65,.3,1) both; }
+.main-content h1,.main-content .section-heading h2 { font-family:var(--tx-font-heading); letter-spacing:-.035em; }
+.el-button,.primary-button,.secondary-button,.primary-link,.secondary-link { transition:background .2s,transform .2s,box-shadow .2s; }
+.el-button:not(:disabled):hover,.primary-button:not(:disabled):hover,.primary-link:hover { transform:translateY(-2px); }
+.el-button:not(:disabled):active,.primary-button:not(:disabled):active { transform:translateY(0); }
+.product-card,.category-card,.benefit-card,.trade-card,.order-card { transition:transform .24s,box-shadow .24s; }
+.product-card:hover,.category-card:hover,.benefit-card:hover { transform:translateY(-4px); box-shadow:var(--tx-shadow-md); }
+.product-card__image { overflow:hidden; }
+.product-card__image img { transition:transform .5s cubic-bezier(.2,.65,.3,1); }
+.product-card:hover .product-card__image img { transform:scale(1.04); }
+.connection-dot.online { animation:tx-pulse 2s infinite; }
+.el-skeleton.is-animated .el-skeleton__item { background:linear-gradient(90deg,#e5ecdf 25%,#f6f5ee 50%,#e5ecdf 75%); background-size:200% 100%; animation:tx-shimmer 1.6s linear infinite; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
