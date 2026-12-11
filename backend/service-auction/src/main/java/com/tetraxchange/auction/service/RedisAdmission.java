@@ -41,8 +41,8 @@ public class RedisAdmission {
                     (Object[]) args
             );
 
-            if (result != null && (result == 0L || result == 1L)) {
-                return result == 1L;
+            if (result != null && (result == 0L || result == 1L || result == 2L)) {
+                return result == 1L || result == 2L;
             }
 
             throw new ResponseStatusException(

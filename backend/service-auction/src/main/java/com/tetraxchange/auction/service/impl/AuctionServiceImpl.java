@@ -73,6 +73,9 @@ public class AuctionServiceImpl implements IAuctionService {
         Auction auction = requireAuction(auctions.lockById(auctionId));
         List<Long> participants = auctions.lockParticipants(auctionId);
 
+        if (userId <= 0) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid participant");
+        }
         if (participants.contains(userId)) {
             return new JoinResponse(true, "ALREADY_JOINED", view(auction));
         }
@@ -122,7 +125,7 @@ public class AuctionServiceImpl implements IAuctionService {
 
         Auction auction = requireAuction(auctions.lockById(auctionId));
 
-        if (!auctions.lockParticipants(auctionId).contains(userId)) {
+        if (userId <= 0 || !auctions.lockParticipants(auctionId).contains(userId)) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN, "Only joined bidders can bid");
         }
@@ -169,6 +172,12 @@ public class AuctionServiceImpl implements IAuctionService {
     public void open(long auctionId, long productId, long sellerId, BigDecimal startingPrice) {
         Auction auction = requireAuction(auctions.lockById(auctionId));
         LocalDateTime now = auctions.utcNow();
+
+        if (productId <= 0 || sellerId <= 0 || startingPrice == null
+                || startingPrice.signum() <= 0 || startingPrice.scale() > 2
+                || startingPrice.compareTo(MAX_BID) > 0) {
+            throw new IllegalArgumentException("Invalid auction product or starting price");
+        }
 
         if ("SCHEDULED".equals(auction.getStatus())
                 && !now.isBefore(auction.getStartsAt())

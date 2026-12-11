@@ -26,63 +26,48 @@ public class ProductClient {
     }
 
     public Optional<Product> sample() {
-
         JsonNode firstPage = page(1);
-
         long total = firstPage.path("total").asLong(-1);
-
-        if (total == 0
-                && firstPage.path("items").isEmpty()) {
-
+        if (total == 0 && firstPage.path("items").isEmpty()) {
             return Optional.empty();
         }
-
         if (total <= 0 || total > MAX_PRODUCTS) {
-
-            throw new IllegalStateException(
-                    "Product API must supply a correct total "
-                            + "within its page limit"
-            );
+            throw new IllegalStateException("Product API supplied an invalid total");
         }
 
-        int offset = ThreadLocalRandom.current()
-                .nextInt((int) total);
+        // Sweep from a random offset, wrapping once; sold-out products are skipped.
+        // This prevents today's auction from stalling because one random item is unavailable.
+        int start = ThreadLocalRandom.current().nextInt((int) total);
+        int lastPage = 1 + (int) ((total - 1) / PAGE_SIZE);
+        int startPage = 1 + start / PAGE_SIZE;
+        int startIndex = start % PAGE_SIZE;
 
-        JsonNode selectedPage = offset < PAGE_SIZE
-                ? firstPage
-                : page(1 + offset / PAGE_SIZE);
-
-        JsonNode item = selectedPage.path("items")
-                .path(offset % PAGE_SIZE);
-
-        if (item.path("stock").asInt() <= 0) {
-
-            return Optional.empty();
+        for (int n = startPage; n <= lastPage; n++) {
+            JsonNode items = n == 1 ? firstPage.path("items") : page(n).path("items");
+            for (int i = n == startPage ? startIndex : 0; i < items.size(); i++) {
+                Optional<Product> product = eligible(items.path(i));
+                if (product.isPresent()) return product;
+            }
         }
+        for (int n = 1; n <= startPage; n++) {
+            JsonNode items = n == 1 ? firstPage.path("items") : page(n).path("items");
+            int end = n == startPage ? Math.min(startIndex, items.size()) : items.size();
+            for (int i = 0; i < end; i++) {
+                Optional<Product> product = eligible(items.path(i));
+                if (product.isPresent()) return product;
+            }
+        }
+        return Optional.empty();
+    }
 
-        long id = item.path("id").asLong();
-
-        long sellerId = item.path("sellerId").asLong();
-
+    private Optional<Product> eligible(JsonNode item) {
+        if (item.path("stock").asInt(0) <= 0) return Optional.empty();
+        long id = item.path("id").asLong(0);
+        long sellerId = item.path("sellerId").asLong(0);
         JsonNode price = item.path("price");
-
-        if (id <= 0
-                || sellerId <= 0
-                || !price.isNumber()
-                || price.decimalValue().signum() < 0) {
-
-            throw new IllegalStateException(
-                    "Product API returned invalid product data"
-            );
-        }
-
-        return Optional.of(
-                new Product(
-                        id,
-                        sellerId,
-                        price.decimalValue()
-                )
-        );
+        if (id <= 0 || sellerId <= 0 || !price.isNumber()
+                || price.decimalValue().signum() <= 0) return Optional.empty();
+        return Optional.of(new Product(id, sellerId, price.decimalValue()));
     }
 
     private JsonNode page(int number) {
