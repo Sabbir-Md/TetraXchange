@@ -1,70 +1,33 @@
 <template>
-  <div class="tx-auth-page">
+  <div class="tx-auth-page tx-auth-editorial">
+    <header class="tx-auth-topbar">
+      <router-link :to="{ name: 'home' }" class="tx-auth-brand"><span class="tx-auth-mark"><Leaf :size="23" /></span>TetraXchange</router-link>
+      <router-link :to="{ name: 'register' }" class="tx-auth-toplink">Create account →</router-link>
+    </header>
 
     <aside class="tx-auth-showcase">
-
-      <div class="tx-auth-brand">
-        <Leaf :size="30" />
-        TetraXchange
+      <div class="tx-auth-story">
+        <span class="tx-auth-eyebrow">The secondhand marketplace</span>
+        <h1>Good things<br /><em>go around.</em></h1>
+        <p>Find something worth keeping. Sell or swap what you’re ready to pass on.</p>
       </div>
-
-      <div>
-
-        <span class="tx-auth-eyebrow">
-          A better way to exchange
-        </span>
-
-        <h1>Good finds. New beginnings.</h1>
-
-        <p>
-          Buy, sell and exchange with a community
-          that believes in second chances.
-        </p>
-
-        <div class="tx-auth-benefits">
-
-          <div class="tx-auth-benefit">
-            <ShieldCheck :size="22" />
-            Secure authentication
-          </div>
-
-          <div class="tx-auth-benefit">
-            <RefreshCw :size="22" />
-            Sustainable shopping
-          </div>
-
-          <div class="tx-auth-benefit">
-            <Truck :size="22" />
-            Cash on delivery
-          </div>
-
-        </div>
-
-      </div>
-
-      <small>
-        Better finds. Less waste. More possibilities.
-      </small>
-
+      <div class="tx-auth-swap"><RefreshCw :size="30" /><div><strong>Swap Studio</strong><small>Give a good find a second life.</small></div></div>
     </aside>
 
     <main class="tx-auth-content">
 
       <section class="tx-auth-card">
 
-        <div class="tx-auth-brand tx-auth-mobile-brand">
-          <Leaf :size="26" />
-          TetraXchange
-        </div>
+
 
         <span class="tx-auth-eyebrow">
-          Your marketplace awaits
+          Your TetraXchange account
         </span>
 
         <h2>Welcome back.</h2>
 
         <p class="tx-auth-subtitle">
-          Sign in to your TetraXchange account.
+          Sign in to manage your listings, orders, and trades.
         </p>
 
         <el-alert
@@ -92,7 +55,7 @@
           >
             <el-input
               v-model="form.usernameOrEmail"
-              placeholder="Enter username or email"
+              placeholder="you@example.com or username"
               autocomplete="username"
               maxlength="254"
             />
@@ -117,7 +80,7 @@
             :loading="submitting"
             class="tx-auth-submit"
           >
-            Sign in
+            Sign in →
           </el-button>
 
         </el-form>
@@ -149,9 +112,7 @@ import { ElMessage } from 'element-plus'
 
 import {
   Leaf,
-  ShieldCheck,
-  RefreshCw,
-  Truck
+  RefreshCw
 } from 'lucide-vue-next'
 
 import { useAuthStore } from '../stores/authStore'
