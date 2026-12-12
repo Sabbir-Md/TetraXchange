@@ -20,7 +20,7 @@
 
         <Image :size="21" />
 
-        <h2>Profile Picture</h2>
+        <h2>{{ $t('batchProfile.s35') }}</h2>
 
       </div>
 
@@ -47,7 +47,7 @@
 
         <UserRound :size="21" />
 
-        <h2>Personal Information</h2>
+        <h2>{{ $t('batchProfile.s36') }}</h2>
 
       </div>
 
@@ -55,34 +55,34 @@
 
         <!-- First name -->
         <el-form-item
-          label="First name"
+          :label="$t('batchProfile.s12')"
           prop="firstName"
         >
 
           <el-input
             v-model="form.firstName"
             maxlength="50"
-            placeholder="Enter first name"
+            :placeholder="$t('batchProfile.s42')"
           />
 
         </el-form-item>
 
         <!-- Last name -->
         <el-form-item
-          label="Last name"
+          :label="$t('batchProfile.s13')"
           prop="lastName"
         >
 
           <el-input
             v-model="form.lastName"
             maxlength="50"
-            placeholder="Enter last name"
+            :placeholder="$t('batchProfile.s43')"
           />
 
         </el-form-item>
 
         <!-- Username -->
-        <el-form-item label="Username">
+        <el-form-item :label="$t('batchProfile.s44')">
 
           <el-input
             :model-value="profile.username"
@@ -90,13 +90,13 @@
           />
 
           <span class="field-hint">
-            Manage your username in the Account Identity section.
+            {{ $t('batchProfile.s37') }}
           </span>
 
         </el-form-item>
 
         <!-- Email address -->
-        <el-form-item label="Email address">
+        <el-form-item :label="$t('batchProfile.s45')">
 
           <el-input
             :model-value="profile.email"
@@ -109,13 +109,13 @@
 
       <!-- Phone number -->
       <el-form-item
-        label="Phone number"
+        :label="$t('batchProfile.s46')"
         prop="phoneNumber"
       >
 
         <el-input
           v-model="form.phoneNumber"
-          placeholder="Enter phone number"
+          :placeholder="$t('batchProfile.s47')"
           maxlength="20"
           clearable
         />
@@ -124,7 +124,7 @@
 
       <!-- Biography -->
       <el-form-item
-        label="Biography"
+        :label="$t('batchProfile.s48')"
         prop="bio"
       >
 
@@ -134,7 +134,7 @@
           :rows="5"
           maxlength="500"
           show-word-limit
-          placeholder="Tell us about yourself..."
+          :placeholder="$t('batchProfile.s17')"
         />
 
       </el-form-item>
@@ -157,8 +157,7 @@
         />
 
         <span>
-          Your profile picture is uploading.
-          Please wait before saving your changes.
+          {{ $t('batchProfile.s38') }}
         </span>
 
       </div>
@@ -183,7 +182,7 @@
 
           <RotateCcw :size="15" />
 
-          <span>Reset</span>
+          <span>{{ $t('batchProfile.s39') }}</span>
 
         </el-button>
 
@@ -198,7 +197,7 @@
           @click="cancelForm"
         >
 
-          Cancel
+          {{ $t('batchProfile.s40') }}
 
         </el-button>
 
@@ -220,7 +219,7 @@
             :size="16"
           />
 
-          <span>Save Changes</span>
+          <span>{{ $t('batchProfile.s41') }}</span>
 
         </el-button>
 
