@@ -241,10 +241,11 @@ public class AuctionServiceImpl implements IAuctionService {
     }
 
     @Transactional
-    public void cancel(long id) {
+    public void cancel(long id,long admin,String reason) {
         Auction auction=requireAuction(auctions.lockById(id));
         if (!List.of("SCHEDULED","JOINING","BIDDING").contains(auction.getStatus())) throw new ResponseStatusException(HttpStatus.CONFLICT,"Auction cannot be cancelled");
         auctions.setStatus(id,"CANCELLED");
+        auctions.auditCancellation(id,admin,reason);
         auctions.releaseStock(id);
         changed(id);
     }

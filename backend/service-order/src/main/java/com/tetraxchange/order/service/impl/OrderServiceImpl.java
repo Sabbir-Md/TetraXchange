@@ -26,6 +26,9 @@ public class OrderServiceImpl implements IOrderService {
     private OrderMapper orderMapper;
 
     @Resource
+    private com.tetraxchange.order.mapper.AuctionCheckoutMapper auctionCheckout;
+
+    @Resource
     private ProductClient productClient;
 
     @Resource
@@ -207,6 +210,7 @@ public class OrderServiceImpl implements IOrderService {
             );
         }
 
+        if ("CANCELLED".equals(newStatus)) auctionCheckout.restoreCancelledAuctionOrder(id);
         tracking.record(id, newStatus);
         return convertToResponse(requireOrder(id));
     }

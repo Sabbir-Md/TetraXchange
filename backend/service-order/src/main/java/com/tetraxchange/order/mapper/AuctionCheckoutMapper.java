@@ -5,6 +5,9 @@ import java.math.BigDecimal;
 
 @Mapper
 public interface AuctionCheckoutMapper {
+    @Update("UPDATE product p JOIN orders o ON o.product_id=p.id SET p.stock=p.stock+1 WHERE o.id=#{id} AND o.auction_id IS NOT NULL AND o.status='CANCELLED'")
+    int restoreCancelledAuctionOrder(long id);
+
     record Winner(long id, long productId, long sellerId, long winnerUserId,
                   BigDecimal highestAmount, String status, boolean stockReserved, boolean expired) {}
 

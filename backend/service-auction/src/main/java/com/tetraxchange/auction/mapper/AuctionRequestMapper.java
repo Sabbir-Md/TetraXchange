@@ -8,6 +8,12 @@ import java.util.List;
 import java.util.Map;
 
 public interface AuctionRequestMapper {
+    @Insert("INSERT INTO notification(recipient_user_id,type,title,message,reference_type,reference_id,event_id,is_read,created_at) SELECT u.id,'SYSTEM_ANNOUNCEMENT','Auction scheduled',CONCAT('Auction #',#{id},' starts at ',#{start},' UTC'),'AUCTION',CAST(#{id} AS CHAR),CONCAT('auction-scheduled:',#{id}),0,UTC_TIMESTAMP(6) FROM `user` u JOIN `identity` i ON i.id=u.identity_id WHERE i.role='BUYER' AND i.is_active=1")
+    int announce(@Param("id") long id,@Param("start") LocalDateTime start);
+
+    @Insert("INSERT INTO notification(recipient_user_id,type,title,message,reference_type,reference_id,event_id,is_read,created_at) VALUES(#{seller},'SYSTEM_ANNOUNCEMENT','Auction request decision',#{message},'AUCTION_REQUEST',CAST(#{id} AS CHAR),CONCAT('auction-request:',#{id}),0,UTC_TIMESTAMP(6))")
+    void notifySeller(@Param("seller") long seller,@Param("id") long id,@Param("message") String message);
+
     @Select("SELECT id FROM auction_schedule_guard WHERE id=1 FOR UPDATE")
     Long scheduleGuard();
 

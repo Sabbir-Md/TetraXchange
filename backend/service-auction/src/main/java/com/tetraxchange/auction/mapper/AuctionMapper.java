@@ -12,6 +12,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface AuctionMapper {
+    @Update("UPDATE auctions SET cancelled_by=#{admin}, cancellation_reason=#{reason}, cancelled_at=UTC_TIMESTAMP(6) WHERE id=#{id}")
+    void auditCancellation(@Param("id") long id,@Param("admin") long admin,@Param("reason") String reason);
+
 
     @Select("SELECT UTC_TIMESTAMP(6)")
     LocalDateTime utcNow();

@@ -81,6 +81,8 @@ public class AuctionRequestController {
         requests.schedule(schedule);
         long auction=((Number)schedule.get("id")).longValue();
         check(requests.review(id,"APPROVED",admin,body.note(),auction)==1,"Review conflict");
+        requests.announce(auction,start);
+        requests.notifySeller(seller,id,"Approved. Auction #"+auction+" starts at "+start+" UTC.");
         return Result.success(Map.of("status","APPROVED","auctionId",auction));
     }
     @PostMapping("/requests/{id}/reject")
@@ -88,13 +90,16 @@ public class AuctionRequestController {
     public Result<?> reject(JwtAuthenticationToken auth,@PathVariable("id") long id,@RequestBody Decision body) {
         long admin=role(auth,"ADMIN");
         note(body.note()); check(body.note()!=null && !body.note().isBlank(),"Rejection reason required");
+        var row=requests.lock(id);
+        check(row!=null && "PENDING".equals(row.get("status")),"Request is not pending");
         check(requests.review(id,"REJECTED",admin,body.note(),null)==1,"Request is not pending");
+        requests.notifySeller(((Number)row.get("seller_id")).longValue(),id,"Rejected: "+body.note());
         return Result.success(Map.of("status","REJECTED"));
     }
     @PostMapping("/requests/auction/{id}/cancel")
     public Result<?> cancel(JwtAuthenticationToken auth,@PathVariable("id") long id,@RequestBody Decision body) {
-        role(auth,"ADMIN"); note(body.note()); check(body.note()!=null && !body.note().isBlank(),"Cancellation reason required");
-        lifecycle.cancel(id);
+        long admin=role(auth,"ADMIN"); note(body.note()); check(body.note()!=null && !body.note().isBlank(),"Cancellation reason required");
+        lifecycle.cancel(id,admin,body.note());
         return Result.success(Map.of("status","CANCELLED"));
     }
     @GetMapping("/upcoming")
