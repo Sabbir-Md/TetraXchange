@@ -834,5 +834,30 @@
     "s97": "Image attached successfully",
     "s98": "The existing image could not be loaded. You can upload a replacement.",
     "s99": "Product details unavailable"
+  },
+  "pageTitles": {
+    "p0": "Sign In",
+    "p1": "Create Account",
+    "p2": "Complete Profile",
+    "p3": "User Management",
+    "p4": "Notifications",
+    "p5": "Marketplace",
+    "p6": "Explore Marketplace",
+    "p7": "Product Details",
+    "p8": "User Profile",
+    "p9": "Live Auction",
+    "p10": "Messages",
+    "p11": "Tetra Intelligence",
+    "p12": "My Trades",
+    "p13": "My Orders",
+    "p14": "My Reviews",
+    "p15": "My Listings",
+    "p16": "Create Listing",
+    "p17": "Edit Listing",
+    "p18": "Delivery Addresses",
+    "p19": "Preferences",
+    "p20": "Security",
+    "p21": "My Profile",
+    "p22": "Edit Profile"
   }
 }
