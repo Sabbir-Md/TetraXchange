@@ -53,12 +53,12 @@
 
       <AlertCircle :size="44" :stroke-width="1.4" />
 
-      <h3>Unable to load products</h3>
+      <h3>{{ $t('batchProduct.s21') }}</h3>
 
       <p>{{ error }}</p>
 
       <el-button type="primary" @click="$emit('retry')">
-        Try Again
+        {{ $t('batchProduct.s4') }}
       </el-button>
 
     </div>
