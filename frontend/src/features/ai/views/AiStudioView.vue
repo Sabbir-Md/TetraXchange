@@ -32,7 +32,7 @@
         >
           <component :is="tool.icon" :size="19" />
 
-          <span>{{ tool.label }}</span>
+          <span>{{ $t(tool.label) }}</span>
         </button>
 
         <div class="sidebar-note">
@@ -97,49 +97,49 @@ const activeTool = ref('chat')
 const tools = [
   {
     id: 'chat',
-    label: 'AI Assistant',
+    label: 'aiInterface.k0',
     icon: MessageCircle,
     available: true
   },
   {
     id: 'listing',
-    label: 'Listing Assistant',
+    label: 'aiInterface.k1',
     icon: Tag,
     available: true
   },
   {
     id: 'discovery',
-    label: 'Smart Discovery',
+    label: 'aiInterface.k2',
     icon: Search,
     available: true
   },
   {
     id: 'image',
-    label: 'Image Analysis',
+    label: 'aiInterface.k3',
     icon: Image,
     available: true
   },
   {
     id: 'communication',
-    label: 'Communication',
+    label: 'aiInterface.k4',
     icon: Languages,
     available: true
   },
   {
     id: 'trade',
-    label: 'Trade Intelligence',
+    label: 'aiInterface.k5',
     icon: ArrowLeftRight,
     available: true
   },
   {
     id: 'safety',
-    label: 'Trust & Safety',
+    label: 'aiInterface.k6',
     icon: ShieldCheck,
     available: true
   },
   {
     id: 'history',
-    label: 'AI History',
+    label: 'aiInterface.k7',
     icon: History,
     available: true
   }
