@@ -29,11 +29,11 @@ public class AuctionCheckoutService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the winner can checkout");
         Long existing = checkout.existingOrder(auctionId);
         if (existing != null) return existing;
-        if (!"SETTLING".equals(winner.status()))
+        if (!"SETTLING".equals(winner.status()) || winner.expired())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Auction is not awaiting checkout");
         if (address == null || address.isBlank() || winner.highestAmount() == null || winner.highestAmount().signum() <= 0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid checkout details");
-        if (checkout.reserve(winner.productId(), winner.sellerId()) != 1)
+        if (!winner.stockReserved() && checkout.reserve(winner.productId(), winner.sellerId()) != 1)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Auction product unavailable");
         Order order = new Order();
         order.setProductId(winner.productId());

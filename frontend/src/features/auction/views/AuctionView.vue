@@ -8,6 +8,7 @@
       <p>{{ $t('batchOrder.s2') }}</p>
     </section>
 
+    <AuctionManagement :role="authStore.role" @select="selectAuction" />
     <div v-if="loading && !auction" class="auction-panel">
       <el-skeleton :rows="6" animated />
     </div>
@@ -296,11 +297,14 @@ import { useAccountStore } from '@/features/user/stores/accountStore'
 import { productApi } from '@/features/product/api/productApi'
 import { mediaApi } from '@/features/media/api/mediaApi'
 import { auctionApi } from '../api/auctionApi'
+import AuctionManagement from '../components/AuctionManagement.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
 
+const selectedId = ref(null)
+function selectAuction(id) { selectedId.value = id; refresh() }
 const auction = ref(null)
 const product = ref(null)
 
@@ -541,7 +545,7 @@ async function refresh() {
   loading.value = true
 
   try {
-    const result = await auctionApi.getToday()
+    const result = await (selectedId.value ? auctionApi.getById(selectedId.value) : auctionApi.getToday())
 
     if (!disposed) {
       applyAuction(result)

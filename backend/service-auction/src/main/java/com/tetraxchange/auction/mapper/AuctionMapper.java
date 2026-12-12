@@ -12,11 +12,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public interface AuctionMapper {
+    @Update("UPDATE auctions SET cancelled_by=#{admin}, cancellation_reason=#{reason}, cancelled_at=UTC_TIMESTAMP(6) WHERE id=#{id}")
+    void auditCancellation(@Param("id") long id,@Param("admin") long admin,@Param("reason") String reason);
+
 
     @Select("SELECT UTC_TIMESTAMP(6)")
     LocalDateTime utcNow();
 
-    @Select("SELECT * FROM auctions WHERE auction_date = #{day}")
+    @Select("SELECT * FROM auctions WHERE auction_date = #{day} ORDER BY CASE WHEN status IN ('JOINING','BIDDING') THEN 0 WHEN status = 'SCHEDULED' THEN 1 ELSE 2 END, starts_at, id LIMIT 1")
     Auction findByDay(LocalDate day);
 
     @Select("SELECT * FROM auctions WHERE id = #{id}")
@@ -55,6 +58,7 @@ public interface AuctionMapper {
             WHERE (status = 'JOINING' AND entry_closes_at <= UTC_TIMESTAMP(6))
                OR (status = 'BIDDING' AND ends_at <= UTC_TIMESTAMP(6))
                OR (status = 'SCHEDULED' AND auction_date < #{today})
+               OR (status = 'SETTLING' AND checkout_deadline <= UTC_TIMESTAMP(6))
             ORDER BY id LIMIT 50
             """)
     List<Long> dueTransitions(LocalDate today);
@@ -87,6 +91,18 @@ public interface AuctionMapper {
             WHERE id = #{id}
             """)
     void updateHighestBid(Auction auction);
+
+    @Update("UPDATE product p JOIN auctions a ON a.product_id=p.id SET p.stock=p.stock+1,a.stock_reserved=0 WHERE a.id=#{id} AND a.stock_reserved=1")
+    int releaseStock(long id);
+
+    @Update("UPDATE auctions SET checkout_deadline=UTC_TIMESTAMP(6)+INTERVAL 24 HOUR WHERE id=#{id}")
+    void setCheckoutDeadline(long id);
+
+    @Update("UPDATE auction_settlements SET step='FAILED',lease_token=NULL,lease_until=NULL WHERE auction_id=#{id} AND step='RESERVE'")
+    void expireSettlement(long id);
+
+    @Select("SELECT COUNT(*) FROM auctions WHERE id=#{id} AND checkout_deadline<=UTC_TIMESTAMP(6)")
+    int checkoutExpired(long id);
 
     @Update("""
             UPDATE auctions SET status = #{status}, revision = revision + 1

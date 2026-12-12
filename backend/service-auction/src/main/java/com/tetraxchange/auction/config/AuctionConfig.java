@@ -57,6 +57,7 @@ public class AuctionConfig implements WebSocketMessageBrokerConfigurer {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/auctions/requests/**", "/auctions/requests").authenticated()
                         .requestMatchers(HttpMethod.GET, "/ws/auctions", "/auctions/today", "/auctions/*").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auctions/*/participation").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auctions/*/join").authenticated()

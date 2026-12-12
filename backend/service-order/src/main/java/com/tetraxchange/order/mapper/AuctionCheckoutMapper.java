@@ -5,10 +5,13 @@ import java.math.BigDecimal;
 
 @Mapper
 public interface AuctionCheckoutMapper {
-    record Winner(long id, long productId, long sellerId, long winnerUserId,
-                  BigDecimal highestAmount, String status) {}
+    @Update("UPDATE product p JOIN orders o ON o.product_id=p.id SET p.stock=p.stock+1 WHERE o.id=#{id} AND o.auction_id IS NOT NULL AND o.status='CANCELLED'")
+    int restoreCancelledAuctionOrder(long id);
 
-    @Select("SELECT id, product_id AS productId, seller_id AS sellerId, winner_user_id AS winnerUserId, highest_amount AS highestAmount, status FROM auctions WHERE id = #{id} AND winner_user_id IS NOT NULL FOR UPDATE")
+    record Winner(long id, long productId, long sellerId, long winnerUserId,
+                  BigDecimal highestAmount, String status, boolean stockReserved, boolean expired) {}
+
+    @Select("SELECT id, product_id AS productId, seller_id AS sellerId, winner_user_id AS winnerUserId, highest_amount AS highestAmount, status, stock_reserved AS stockReserved, COALESCE(checkout_deadline<=UTC_TIMESTAMP(6),0) AS expired FROM auctions WHERE id = #{id} AND winner_user_id IS NOT NULL FOR UPDATE")
     Winner lockWinner(@Param("id") long id);
 
     @Select("SELECT id FROM orders WHERE auction_id = #{id}")
@@ -23,6 +26,6 @@ public interface AuctionCheckoutMapper {
     @Update("UPDATE auction_settlements SET step = 'DONE', order_id = #{order}, lease_token = NULL, lease_until = NULL WHERE auction_id = #{auction} AND step = 'RESERVE'")
     int settle(@Param("auction") long auction, @Param("order") String order);
 
-    @Update("UPDATE auctions SET status = 'COMPLETED', revision = revision + 1 WHERE id = #{id} AND status = 'SETTLING'")
+    @Update("UPDATE auctions SET status = 'COMPLETED', stock_reserved=0, revision = revision + 1 WHERE id = #{id} AND status = 'SETTLING'")
     int complete(@Param("id") long id);
 }
