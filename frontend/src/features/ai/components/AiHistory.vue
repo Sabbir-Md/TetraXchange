@@ -9,8 +9,8 @@
         </div>
 
         <div>
-          <h2>AI History</h2>
-          <p>Revisit your previous AI activities.</p>
+          <h2>{{ $t('batchAiAdmin.s16') }}</h2>
+          <p>{{ $t('batchAiAdmin.s17') }}</p>
         </div>
       </div>
 
@@ -23,7 +23,7 @@
           :size="16"
           :class="{ spinning: aiStore.historyLoading }"
         />
-        Refresh
+        {{ $t('batchAiAdmin.s18') }}
       </button>
     </header>
 
@@ -35,16 +35,16 @@
         <input
           v-model="keyword"
           type="search"
-          placeholder="Search history..."
-          aria-label="Search AI history"
+          :placeholder="$t('batchAiAdmin.s25')"
+          :aria-label="$t('batchAiAdmin.s26')"
         />
       </div>
 
       <select
         v-model="operationFilter"
-        aria-label="Filter by AI operation"
+        :aria-label="$t('batchAiAdmin.s27')"
       >
-        <option value="">All operations</option>
+        <option value="">{{ $t('batchAiAdmin.s19') }}</option>
 
         <option
           v-for="(operation, key) in operations"
@@ -74,7 +74,7 @@
         :size="30"
         class="spinning"
       />
-      <p>Loading your AI history...</p>
+      <p>{{ $t('batchAiAdmin.s20') }}</p>
     </div>
 
     <div
@@ -100,7 +100,7 @@
         class="secondary-button"
         @click="clearFilters"
       >
-        Clear filters
+        {{ $t('batchAiAdmin.s21') }}
       </button>
     </div>
 
@@ -187,8 +187,8 @@
 
             <button
               class="icon-button"
-              title="Copy result"
-              aria-label="Copy result"
+              :title="$t('batchAiAdmin.s28')"
+              :aria-label="$t('batchAiAdmin.s28')"
               :disabled="!selectedRecord.output"
               @click="copyResult"
             >
@@ -201,8 +201,8 @@
 
             <button
               class="icon-button delete-button"
-              title="Delete record"
-              aria-label="Delete record"
+              :title="$t('batchAiAdmin.s29')"
+              :aria-label="$t('batchAiAdmin.s29')"
               :disabled="busy"
               @click="deleteRecord"
             >
@@ -251,14 +251,14 @@
           />
 
           <div v-else class="no-output">
-            No generated output is available for this record.
+            {{ $t('batchAiAdmin.s22') }}
           </div>
 
         </div>
 
         <footer class="detail-footer">
 
-          <span>AI-generated assistance</span>
+          <span>{{ $t('batchAiAdmin.s23') }}</span>
 
           <span class="model-name">
             {{ selectedRecord.modelName || 'Unknown model' }}
@@ -271,7 +271,7 @@
     </div>
 
     <p class="history-note">
-      Showing up to 100 recent AI activity records.
+      {{ $t('batchAiAdmin.s24') }}
     </p>
 
   </section>
