@@ -29,7 +29,7 @@
           :loading="uploading"
           @click="openFilePicker"
         >
-          Replace Image
+          {{ $t('batchAiAdmin.s92') }}
         </el-button>
 
         <el-button
@@ -62,9 +62,9 @@
         <ImagePlus :size="32" :stroke-width="1.5" />
       </div>
 
-      <h3>Upload a product image</h3>
+      <h3>{{ $t('batchAiAdmin.s93') }}</h3>
 
-      <p>Choose a file or drag and drop it here.</p>
+      <p>{{ $t('batchAiAdmin.s94') }}</p>
 
       <el-button
         type="primary"
@@ -75,7 +75,7 @@
         {{ uploading ? 'Uploading...' : 'Choose Image' }}
       </el-button>
 
-      <small>JPEG or PNG · Maximum 5 MB</small>
+      <small>{{ $t('batchAiAdmin.s95') }}</small>
 
     </div>
 
@@ -88,7 +88,7 @@
         :show-text="false"
       />
 
-      <span>Uploading and processing your image...</span>
+      <span>{{ $t('batchAiAdmin.s96') }}</span>
 
     </div>
 
@@ -102,7 +102,7 @@
 
     <el-alert
       v-if="imageFailed"
-      title="The existing image could not be loaded. You can upload a replacement."
+      :title="$t('batchAiAdmin.s98')"
       type="warning"
       show-icon
       :closable="false"
@@ -113,7 +113,7 @@
       class="upload-success"
     >
       <CheckCircle :size="16" />
-      Image attached successfully
+      {{ $t('batchAiAdmin.s97') }}
     </p>
 
   </div>
