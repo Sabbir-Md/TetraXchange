@@ -8,8 +8,8 @@
         </div>
 
         <div>
-          <h2>AI Assistant</h2>
-          <p>Your intelligent marketplace companion</p>
+          <h2>{{ $t('batchAiAdmin.s6') }}</h2>
+          <p>{{ $t('batchAiAdmin.s7') }}</p>
         </div>
       </div>
 
@@ -19,7 +19,7 @@
         @click="newConversation"
       >
         <Plus :size="17" />
-        New Chat
+        {{ $t('batchAiAdmin.s8') }}
       </button>
     </header>
 
@@ -35,14 +35,13 @@
         </div>
 
         <span class="eyebrow">
-          POWERED BY TETRAXCHANGE AI
+          {{ $t('batchAiAdmin.s9') }}
         </span>
 
-        <h1>How can I help you today?</h1>
+        <h1>{{ $t('batchAiAdmin.s10') }}</h1>
 
         <p>
-          Discover products, improve your listings,
-          explore trading opportunities and shop smarter.
+          {{ $t('batchAiAdmin.s11') }}
         </p>
 
         <div class="suggestions">
@@ -102,7 +101,7 @@
       <!-- Loading -->
       <div v-if="aiStore.loading" class="thinking">
         <LoaderCircle :size="20" class="spinner" />
-        AI is thinking...
+        {{ $t('batchAiAdmin.s12') }}
       </div>
 
     </div>
@@ -120,7 +119,7 @@
           v-model="message"
           rows="2"
           maxlength="4000"
-          placeholder="Ask TetraXchange AI anything..."
+          :placeholder="$t('batchAiAdmin.s14')"
           :disabled="aiStore.loading"
           @keydown.enter.exact.prevent="send"
         />
@@ -129,7 +128,7 @@
           type="submit"
           class="send-button"
           :disabled="!message.trim() || aiStore.loading"
-          aria-label="Send message"
+          :aria-label="$t('batchAiAdmin.s15')"
         >
           <LoaderCircle
             v-if="aiStore.loading"
@@ -143,8 +142,7 @@
       </form>
 
       <p class="disclaimer">
-        AI can make mistakes. Verify important information.
-        Do not include passwords or private information.
+        {{ $t('batchAiAdmin.s13') }}
       </p>
     </footer>
 
