@@ -60,18 +60,35 @@
       <p>{{ order.deliveryAddress || 'No delivery address recorded for this order' }}</p>
     </section>
 
-    <section style="padding: 12px 22px">
-      <el-button @click="loadTracking" :loading="trackingBusy">Track order</el-button>
-      <el-dialog v-model="trackingOpen" title="Order tracking" width="min(520px, 94vw)">
-        <el-alert v-if="trackingError" :title="trackingError" type="error" :closable="false"/>
-        <el-timeline v-else-if="trackingEvents.length">
-          <el-timeline-item v-for="(event,index) in trackingEvents" :key="index" :timestamp="formatDate(event.recordedAt)">
-            {{ event.status }}
-          </el-timeline-item>
-        </el-timeline>
-        <p v-else>Historical tracking is unavailable for this older order. Current status: {{ order.status }}</p>
-      </el-dialog>
-    </section>
+<details
+  v-if="mode === 'purchases'"
+  class="order-tracking-dropdown"
+>
+  <summary class="tracking-dropdown-summary">
+
+    <div class="tracking-dropdown-left">
+
+      <PackageCheck :size="22" />
+
+      <div class="tracking-dropdown-text">
+        <strong>Order tracking</strong>
+        <small>View delivery progress</small>
+      </div>
+
+    </div>
+
+    <ChevronDown
+      :size="20"
+      class="tracking-dropdown-arrow"
+    />
+
+  </summary>
+
+  <div class="tracking-dropdown-content">
+    <OrderTracking :order="order" />
+  </div>
+
+</details>
     <footer class="order-footer">
 
       <span class="updated-date">
@@ -126,7 +143,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import api from '@/services/api/client'
+import OrderTracking from './OrderTracking.vue'
 import {
   Package,
   Banknote,
@@ -134,6 +151,7 @@ import {
 } from 'lucide-vue-next'
 import OrderStatusBadge from './OrderStatusBadge.vue'
 import { mediaApi } from '@/features/media/api/mediaApi'
+import { PackageCheck, ChevronDown } from 'lucide-vue-next'
 
 const props = defineProps({
   order: {
@@ -172,17 +190,6 @@ defineEmits([
   'write-review'
 ])
 
-const trackingOpen = ref(false), trackingBusy = ref(false), trackingError = ref('')
-const trackingEvents = ref([])
-async function loadTracking() {
-  if (trackingBusy.value) return
-  trackingBusy.value = true
-  trackingError.value = ''
-  trackingEvents.value = []
-  try { trackingEvents.value = await api.get('/orders/' + props.order.id + '/tracking') }
-  catch(e) { trackingError.value = e.message || 'Unable to load tracking' }
-  finally { trackingBusy.value = false; trackingOpen.value = true }
-}
 const imageFailed = ref(false)
 
 const imageUrl = computed(() => {
@@ -458,5 +465,177 @@ function formatDate(value) {
 .review-action-button.reviewed:hover:not(:disabled) {
   background: var(--tx-surface-hover);
   border-color: var(--tx-action);
+}
+/* =========================================
+   COLLAPSIBLE ORDER TRACKING
+========================================= */
+
+.order-tracking-dropdown {
+  margin: 12px 22px 22px;
+
+  background: #edf0e7;
+  border: 1px solid #d2dacb;
+  border-radius: 14px;
+
+  overflow: hidden;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.order-tracking-dropdown:hover {
+  border-color: #a8b9a1;
+}
+
+.tracking-dropdown-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 16px;
+  padding: 16px 20px;
+
+  color: #17382e;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+
+  transition: background 0.25s ease;
+}
+
+.tracking-dropdown-summary::-webkit-details-marker {
+  display: none;
+}
+
+.tracking-dropdown-summary::marker {
+  content: '';
+}
+
+.tracking-dropdown-summary:hover {
+  background: #e2e8db;
+}
+
+.tracking-dropdown-summary:focus-visible {
+  outline: 2px solid #38664b;
+  outline-offset: -3px;
+}
+
+.tracking-dropdown-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.tracking-dropdown-left > svg {
+  flex-shrink: 0;
+}
+
+.tracking-dropdown-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tracking-dropdown-text strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #17382e;
+}
+
+.tracking-dropdown-text small {
+  font-size: 12px;
+  font-weight: 400;
+  color: #637363;
+}
+
+.tracking-dropdown-arrow {
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+
+/* Expanded state */
+
+.order-tracking-dropdown[open]
+.tracking-dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.order-tracking-dropdown[open]
+.tracking-dropdown-summary {
+  border-bottom: 1px solid #d2dacb;
+}
+
+.tracking-dropdown-content {
+  padding: 8px;
+}
+
+/* Remove duplicate styling from inner component */
+
+.tracking-dropdown-content :deep(.order-tracking) {
+  margin: 0;
+  border: none;
+  background: transparent;
+}
+
+/* Hide duplicate tracking heading,
+   but retain the refresh button */
+
+.tracking-dropdown-content :deep(.tracking-heading) {
+  display: none;
+}
+
+.tracking-dropdown-content :deep(.tracking-header) {
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+/* Opening animation */
+
+.order-tracking-dropdown[open]
+.tracking-dropdown-content {
+  animation: tracking-expand 0.3s ease both;
+}
+
+@keyframes tracking-expand {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 600px) {
+  .order-tracking-dropdown {
+    margin: 10px 12px 16px;
+  }
+
+  .tracking-dropdown-summary {
+    padding: 13px 14px;
+  }
+
+  .tracking-dropdown-content {
+    padding: 4px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .tracking-dropdown-arrow {
+    transition: none;
+  }
+
+  .order-tracking-dropdown[open]
+  .tracking-dropdown-content {
+    animation: none;
+  }
 }
 </style>

@@ -1,5 +1,6 @@
 
 <template>
+
   <el-form
     ref="formRef"
     :model="form"
@@ -9,113 +10,124 @@
     @submit.prevent="submitForm"
   >
 
-    <!-- Profile picture -->
+    <!-- ========================================
+         Profile Picture
+    ========================================= -->
+
     <section class="form-card">
 
       <div class="section-heading">
+
         <Image :size="21" />
+
         <h2>Profile Picture</h2>
-      </div>
-
-      <div class="avatar-preview">
-
-        <UserAvatar
-          :user="avatarPreview"
-          :size="88"
-        />
-
-        <div>
-          <h3>Profile avatar</h3>
-
-          <p class="muted">
-            Use an image URL for now.
-          </p>
-
-          <p class="muted">
-            Direct image uploading will be available later.
-          </p>
-        </div>
 
       </div>
 
-        <el-form-item
-          label="Avatar URL"
-          prop="avatarUrl"
-        >
-          <el-input
-            v-model="form.avatarUrl"
-            placeholder="https://example.com/avatar.jpg"
-            maxlength="2048"
-            clearable
-          />
-        </el-form-item>
+      <AvatarUploader
+        v-model="form.avatarUrl"
+        :user="{
+          firstName: form.firstName,
+          lastName: form.lastName,
+          username: profile.username
+        }"
+        :disabled="saving"
+        @uploading-change="handleUploadingChange"
+      />
 
     </section>
 
-    <!-- Personal information -->
+    <!-- ========================================
+         Personal Information
+    ========================================= -->
+
     <section class="form-card">
 
       <div class="section-heading">
+
         <UserRound :size="21" />
+
         <h2>Personal Information</h2>
+
       </div>
 
       <div class="form-grid">
 
+        <!-- First name -->
         <el-form-item
           label="First name"
           prop="firstName"
         >
+
           <el-input
             v-model="form.firstName"
             maxlength="50"
             placeholder="Enter first name"
           />
+
         </el-form-item>
 
+        <!-- Last name -->
         <el-form-item
           label="Last name"
           prop="lastName"
         >
+
           <el-input
             v-model="form.lastName"
             maxlength="50"
             placeholder="Enter last name"
           />
+
         </el-form-item>
 
+        <!-- Username -->
         <el-form-item label="Username">
+
           <el-input
             :model-value="profile.username"
             disabled
           />
+
+          <span class="field-hint">
+            Manage your username in the Account Identity section.
+          </span>
+
         </el-form-item>
 
+        <!-- Email address -->
         <el-form-item label="Email address">
+
           <el-input
             :model-value="profile.email"
             disabled
           />
+
         </el-form-item>
 
       </div>
 
+      <!-- Phone number -->
       <el-form-item
         label="Phone number"
         prop="phoneNumber"
       >
+
         <el-input
           v-model="form.phoneNumber"
           placeholder="Enter phone number"
           maxlength="20"
           clearable
         />
+
       </el-form-item>
 
+      <!-- Biography -->
       <el-form-item
         label="Biography"
         prop="bio"
       >
+
         <el-input
           v-model="form.bio"
           type="textarea"
@@ -124,42 +136,92 @@
           show-word-limit
           placeholder="Tell us about yourself..."
         />
+
       </el-form-item>
 
       <el-divider />
 
-      <!-- Form actions -->
+      <!-- ========================================
+           Upload Status
+      ========================================= -->
+
+      <div
+        v-if="avatarUploading"
+        class="upload-status"
+        role="status"
+      >
+
+        <LoaderCircle
+          :size="17"
+          class="loading-icon"
+        />
+
+        <span>
+          Your profile picture is uploading.
+          Please wait before saving your changes.
+        </span>
+
+      </div>
+
+      <!-- ========================================
+           Form Actions
+      ========================================= -->
+
       <div class="form-actions">
 
+        <!-- Reset -->
         <el-button
           native-type="button"
-          :disabled="saving || !hasChanges"
+          :disabled="
+            saving ||
+            avatarUploading ||
+            validating ||
+            !hasChanges
+          "
           @click="resetForm"
         >
+
           <RotateCcw :size="15" />
+
           <span>Reset</span>
+
         </el-button>
 
+        <!-- Cancel -->
         <el-button
           native-type="button"
-          :disabled="saving"
-          @click="emit('cancel')"
+          :disabled="
+            saving ||
+            avatarUploading ||
+            validating
+          "
+          @click="cancelForm"
         >
+
           Cancel
+
         </el-button>
 
+        <!-- Save Changes -->
         <el-button
           type="primary"
           native-type="submit"
-          :loading="saving"
-          :disabled="!hasChanges || saving"
+          :loading="saving || validating"
+          :disabled="
+            !hasChanges ||
+            saving ||
+            avatarUploading ||
+            validating
+          "
         >
+
           <Save
-            v-if="!saving"
+            v-if="!saving && !validating"
             :size="16"
           />
 
           <span>Save Changes</span>
+
         </el-button>
 
       </div>
@@ -167,9 +229,11 @@
     </section>
 
   </el-form>
+
 </template>
 
 <script setup>
+
 import {
   reactive,
   ref,
@@ -181,13 +245,14 @@ import {
   Image,
   UserRound,
   RotateCcw,
-  Save
+  Save,
+  LoaderCircle
 } from 'lucide-vue-next'
 
-import UserAvatar from './UserAvatar.vue'
+import AvatarUploader from './AvatarUploader.vue'
 
 // ==========================================
-// Component properties
+// Component Properties
 // ==========================================
 
 const props = defineProps({
@@ -204,16 +269,41 @@ const props = defineProps({
 
 })
 
+// ==========================================
+// Component Events
+// ==========================================
+
 const emit = defineEmits([
+
   'save',
+
   'cancel',
-  'dirty-change'
+
+  'dirty-change',
+
+  'uploading-change'
+
 ])
+
+// ==========================================
+// Component State
+// ==========================================
 
 const formRef = ref(null)
 
+const avatarUploading = ref(false)
+
+const validating = ref(false)
+
 // ==========================================
-// Editable profile fields
+// Supported Internal Media URLs
+// ==========================================
+
+const MEDIA_AVATAR_PATTERN =
+  /^\/api\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png)$/
+
+// ==========================================
+// Editable Profile Fields
 // ==========================================
 
 function editableProfile(profile) {
@@ -234,25 +324,79 @@ function editableProfile(profile) {
 
 }
 
+// Initialize form using the saved profile.
+
 const form = reactive(
+
   editableProfile(props.profile)
+
 )
 
 // ==========================================
-// Avatar URL validation
+// Avatar Upload State
+// ==========================================
+
+function handleUploadingChange(value) {
+
+  avatarUploading.value = value
+
+  // Notify EditProfileView.vue so that
+  // navigation and username editing can
+  // be disabled during image uploads.
+
+  emit('uploading-change', value)
+
+}
+
+// ==========================================
+// Avatar URL Validation
 // ==========================================
 
 function validAvatar(value) {
 
-  if (!value || !value.trim()) {
+  // Empty value is allowed.
+  // It removes the existing profile picture.
+
+  if (value === null || value === undefined) {
+
     return true
+
+  }
+
+  if (typeof value !== 'string') {
+
+    return false
+
   }
 
   const address = value.trim()
 
-  if (address.length > 2048) {
-    return false
+  if (!address) {
+
+    return true
+
   }
+
+  // Match the database column length.
+
+  if (address.length > 2048) {
+
+    return false
+
+  }
+
+  // Accept internally uploaded media images.
+  //
+  // Example:
+  // /api/media/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.jpg
+
+  if (MEDIA_AVATAR_PATTERN.test(address)) {
+
+    return true
+
+  }
+
+  // Accept external HTTP and HTTPS image URLs.
 
   try {
 
@@ -284,34 +428,19 @@ function validAvatar(value) {
 }
 
 // ==========================================
-// Live avatar preview
-// ==========================================
-
-const avatarPreview = computed(() => ({
-
-  firstName: form.firstName,
-
-  lastName: form.lastName,
-
-  avatarUrl: validAvatar(form.avatarUrl)
-    ? form.avatarUrl.trim()
-    : null
-
-}))
-
-// ==========================================
-// Unsaved changes detection
+// Unsaved Changes Detection
 // ==========================================
 
 const hasChanges = computed(() =>
 
   JSON.stringify(form) !==
+
   JSON.stringify(editableProfile(props.profile))
 
 )
 
 // ==========================================
-// Name validation
+// Name Validation
 // ==========================================
 
 function validateName(rule, value, callback) {
@@ -320,7 +449,9 @@ function validateName(rule, value, callback) {
 
   if (!name) {
 
-    callback(new Error('Name is required'))
+    callback(new Error(
+      'Name is required'
+    ))
 
     return
 
@@ -335,6 +466,8 @@ function validateName(rule, value, callback) {
     return
 
   }
+
+  // Reject control characters.
 
   if (/[\u0000-\u001F\u007F-\u009F]/.test(name)) {
 
@@ -351,14 +484,15 @@ function validateName(rule, value, callback) {
 }
 
 // ==========================================
-// Phone number validation
+// Phone Number Validation
 // ==========================================
 
 function validatePhone(rule, value, callback) {
 
   const phone = (value || '').trim()
 
-  // Phone number is optional
+  // Phone number is optional.
+
   if (!phone) {
 
     callback()
@@ -392,42 +526,65 @@ function validatePhone(rule, value, callback) {
 }
 
 // ==========================================
-// Form validation rules
+// Form Validation Rules
 // ==========================================
 
 const rules = {
 
+  // First name
   firstName: [
+
     {
+
       required: true,
+
       validator: validateName,
+
       trigger: 'blur'
+
     }
+
   ],
 
+  // Last name
   lastName: [
+
     {
+
       required: true,
+
       validator: validateName,
+
       trigger: 'blur'
+
     }
+
   ],
 
+  // Phone number
   phoneNumber: [
+
     {
+
       validator: validatePhone,
+
       trigger: 'blur'
+
     }
+
   ],
 
+  // Avatar URL
   avatarUrl: [
+
     {
+
       validator: (_, value, callback) => {
 
         if (!validAvatar(value)) {
 
           callback(new Error(
-            'Enter a valid HTTP or HTTPS URL without credentials'
+            'Upload a photo or enter a valid HTTP or HTTPS image URL without credentials'
           ))
 
           return
@@ -439,28 +596,40 @@ const rules = {
       },
 
       trigger: 'blur'
+
     }
+
   ],
 
+  // Biography
   bio: [
+
     {
+
       max: 500,
+
       message: 'Biography cannot exceed 500 characters',
+
       trigger: 'blur'
+
     }
+
   ]
 
 }
 
 // ==========================================
-// Reset form to saved profile
+// Synchronize Form With Saved Profile
 // ==========================================
 
-function resetForm() {
+function synchronizeForm() {
 
   Object.assign(
+
     form,
+
     editableProfile(props.profile)
+
   )
 
   formRef.value?.clearValidate()
@@ -468,16 +637,87 @@ function resetForm() {
 }
 
 // ==========================================
-// Synchronize saved profile changes
+// Reset Form
+// ==========================================
+
+function resetForm() {
+
+  if (
+
+    props.saving ||
+
+    avatarUploading.value ||
+
+    validating.value
+
+  ) {
+
+    return
+
+  }
+
+  synchronizeForm()
+
+}
+
+// ==========================================
+// Cancel Form
+// ==========================================
+
+function cancelForm() {
+
+  if (
+
+    props.saving ||
+
+    avatarUploading.value ||
+
+    validating.value
+
+  ) {
+
+    return
+
+  }
+
+  emit('cancel')
+
+}
+
+// ==========================================
+// Synchronize Saved Profile Changes
 // ==========================================
 
 watch(
+
   () => props.profile,
-  resetForm
+
+  synchronizeForm
+
 )
 
 // ==========================================
-// Notify parent about unsaved changes
+// Clear Avatar Validation Error
+// ==========================================
+
+watch(
+
+  () => form.avatarUrl,
+
+  value => {
+
+    if (validAvatar(value)) {
+
+      formRef.value?.clearValidate('avatarUrl')
+
+    }
+
+  }
+
+)
+
+// ==========================================
+// Notify Parent About Unsaved Changes
 // ==========================================
 
 watch(
@@ -487,22 +727,32 @@ watch(
   value => emit('dirty-change', value),
 
   {
-    immediate: true
+
+    immediate: true,
+
+    flush: 'sync'
+
   }
 
 )
 
 // ==========================================
-// Validate and submit profile
+// Validate and Submit Profile
 // ==========================================
 
 async function submitForm() {
+
+  // Prevent invalid or simultaneous submissions.
 
   if (
 
     !formRef.value ||
 
     props.saving ||
+
+    avatarUploading.value ||
+
+    validating.value ||
 
     !hasChanges.value
 
@@ -512,31 +762,68 @@ async function submitForm() {
 
   }
 
-  const valid = await formRef.value
-    .validate()
-    .catch(() => false)
+  validating.value = true
 
-  if (!valid) return
+  try {
 
-  // Submit editable fields only
-  emit('save', {
+    // Validate all registered form fields.
 
-    firstName: form.firstName.trim(),
+    const valid = await formRef.value
 
-    lastName: form.lastName.trim(),
+      .validate()
 
-    phoneNumber: form.phoneNumber.trim(),
+      .catch(() => false)
 
-    bio: form.bio.trim(),
+    if (
 
-    avatarUrl: form.avatarUrl.trim()
+      !valid ||
 
-  })
+      props.saving ||
+
+      avatarUploading.value ||
+
+      !hasChanges.value
+
+    ) {
+
+      return
+
+    }
+
+    // Submit editable fields only.
+    //
+    // Username is managed separately through
+    // Identity Service.
+    //
+    // An empty avatarUrl removes the existing
+    // profile picture from the user profile.
+
+    emit('save', {
+
+      firstName: form.firstName.trim(),
+
+      lastName: form.lastName.trim(),
+
+      phoneNumber: form.phoneNumber.trim(),
+
+      bio: form.bio.trim(),
+
+      avatarUrl: form.avatarUrl.trim()
+
+    })
+
+  } finally {
+
+    validating.value = false
+
+  }
 
 }
+
 </script>
 
 <style scoped>
+
 /* ==========================================
    Profile Form
    Warm Neutrals & Earthy
@@ -544,8 +831,10 @@ async function submitForm() {
 
 .form-card {
   background: var(--tx-surface-white);
+
   border: 1px solid var(--tx-border);
   border-radius: var(--tx-radius-lg);
+
   box-shadow: var(--tx-shadow-sm);
 
   padding: 28px;
@@ -572,52 +861,17 @@ async function submitForm() {
 
 .section-heading svg {
   color: var(--tx-action);
+
   flex-shrink: 0;
 }
 
 .section-heading h2 {
   color: var(--tx-text-primary);
+
   font-size: 20px;
   font-weight: 600;
 
   margin: 0;
-}
-
-/* ==========================================
-   Avatar Preview
-========================================== */
-
-.avatar-preview {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-
-  padding: 20px;
-  margin-bottom: 24px;
-
-  background: var(--tx-surface-raised);
-  border: 1px solid var(--tx-border);
-  border-radius: var(--tx-radius-md);
-}
-
-.avatar-preview > div {
-  min-width: 0;
-}
-
-.avatar-preview h3 {
-  color: var(--tx-text-primary);
-  font-size: 16px;
-  font-weight: 600;
-
-  margin: 0 0 8px;
-}
-
-.muted {
-  color: var(--tx-text-muted);
-  font-size: 13px;
-  line-height: 1.6;
-
-  margin: 4px 0;
 }
 
 /* ==========================================
@@ -626,7 +880,10 @@ async function submitForm() {
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
   gap: 0 24px;
 }
 
@@ -636,6 +893,7 @@ async function submitForm() {
 
 :deep(.el-form-item__label) {
   color: var(--tx-text-primary);
+
   font-size: 13px;
   font-weight: 500;
 }
@@ -644,7 +902,26 @@ async function submitForm() {
 
 :deep(.el-form-item.is-required
   .el-form-item__label::before) {
+
   color: var(--tx-danger);
+
+}
+
+/* ==========================================
+   Field Hint
+========================================== */
+
+.field-hint {
+  display: block;
+
+  width: 100%;
+
+  margin-top: 6px;
+
+  color: var(--tx-text-muted);
+
+  font-size: 11px;
+  line-height: 1.6;
 }
 
 /* ==========================================
@@ -653,7 +930,9 @@ async function submitForm() {
 
 :deep(.el-input__wrapper),
 :deep(.el-textarea__inner) {
+
   background: var(--tx-input-background);
+
   border-radius: var(--tx-radius-md);
 
   box-shadow:
@@ -662,42 +941,60 @@ async function submitForm() {
   transition:
     box-shadow var(--tx-transition),
     background var(--tx-transition);
+
 }
 
 :deep(.el-input__wrapper) {
   min-height: 42px;
+
   padding: 1px 12px;
 }
 
 :deep(.el-input__inner),
 :deep(.el-textarea__inner) {
+
   color: var(--tx-text-primary);
+
   font-family: var(--tx-font-body);
   font-size: 14px;
+
 }
 
-/* Placeholder text */
+/* ==========================================
+   Placeholder Text
+========================================== */
 
 :deep(.el-input__inner::placeholder),
 :deep(.el-textarea__inner::placeholder) {
+
   color: var(--tx-text-muted);
+
   opacity: 1;
+
 }
 
-/* Hover state */
+/* ==========================================
+   Hover State
+========================================== */
 
 :deep(.el-input__wrapper:hover),
 :deep(.el-textarea__inner:hover) {
+
   box-shadow:
     0 0 0 1px var(--tx-primary) inset;
+
 }
 
-/* Focus state */
+/* ==========================================
+   Focus State
+========================================== */
 
 :deep(.el-input__wrapper.is-focus),
 :deep(.el-textarea__inner:focus) {
+
   box-shadow:
     0 0 0 1px var(--tx-action) inset;
+
 }
 
 /* ==========================================
@@ -706,20 +1003,27 @@ async function submitForm() {
 
 :deep(.el-textarea__inner) {
   padding: 12px;
+
   line-height: 1.7;
+
   resize: vertical;
 }
 
 :deep(.el-textarea .el-input__count) {
+
   background: var(--tx-input-background);
+
   color: var(--tx-text-muted);
 
   font-size: 11px;
+
   border-radius: var(--tx-radius-sm);
+
 }
 
 :deep(.el-input__count-inner) {
   background: transparent;
+
   color: var(--tx-text-muted);
 }
 
@@ -729,20 +1033,25 @@ async function submitForm() {
 
 :deep(.el-input.is-disabled .el-input__wrapper),
 :deep(.el-textarea.is-disabled .el-textarea__inner) {
+
   background: var(--tx-surface-raised);
 
   box-shadow:
     0 0 0 1px var(--tx-border) inset;
 
   cursor: not-allowed;
+
 }
 
 :deep(.el-input.is-disabled .el-input__inner),
 :deep(.el-textarea.is-disabled .el-textarea__inner) {
+
   color: var(--tx-text-muted);
+
   -webkit-text-fill-color: var(--tx-text-muted);
 
   cursor: not-allowed;
+
 }
 
 /* ==========================================
@@ -753,14 +1062,19 @@ async function submitForm() {
 :deep(.el-form-item.is-error .el-textarea__inner),
 :deep(.el-form-item.is-error .el-input__wrapper.is-focus),
 :deep(.el-form-item.is-error .el-textarea__inner:focus) {
+
   box-shadow:
     0 0 0 1px var(--tx-danger) inset;
+
 }
 
 :deep(.el-form-item__error) {
+
   color: var(--tx-danger);
+
   font-size: 12px;
   line-height: 1.4;
+
 }
 
 /* ==========================================
@@ -772,6 +1086,51 @@ async function submitForm() {
 }
 
 /* ==========================================
+   Upload Status
+========================================== */
+
+.upload-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+
+  padding: 14px 16px;
+  margin-bottom: 20px;
+
+  background: var(--tx-surface-raised);
+
+  border: 1px solid var(--tx-border);
+  border-radius: var(--tx-radius-md);
+
+  color: var(--tx-action);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.upload-status svg {
+  flex-shrink: 0;
+
+  margin-top: 2px;
+}
+
+.loading-icon {
+  animation: avatar-spin 1s linear infinite;
+}
+
+@keyframes avatar-spin {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+/* ==========================================
    Form Actions
 ========================================== */
 
@@ -779,14 +1138,18 @@ async function submitForm() {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
+
   gap: 12px;
 
   margin-top: 24px;
 }
 
 .form-actions .el-button {
+
   margin-left: 0;
+
   min-height: 42px;
+
   padding: 10px 18px;
 
   border-radius: var(--tx-radius-md);
@@ -794,16 +1157,23 @@ async function submitForm() {
   font-family: var(--tx-font-body);
   font-size: 13px;
   font-weight: 600;
+
 }
 
 .form-actions .el-button svg {
+
   margin-right: 6px;
+
   flex-shrink: 0;
+
 }
 
-/* Reset and Cancel buttons */
+/* ==========================================
+   Reset and Cancel Buttons
+========================================== */
 
 .form-actions .el-button:not(.el-button--primary) {
+
   --el-button-bg-color: var(--tx-surface-white);
   --el-button-border-color: var(--tx-border);
   --el-button-text-color: var(--tx-text-primary);
@@ -819,11 +1189,15 @@ async function submitForm() {
   --el-button-disabled-bg-color: var(--tx-surface-raised);
   --el-button-disabled-border-color: var(--tx-border);
   --el-button-disabled-text-color: var(--tx-text-muted);
+
 }
 
-/* Save Changes button */
+/* ==========================================
+   Save Changes Button
+========================================== */
 
 .form-actions .el-button--primary {
+
   --el-button-bg-color: var(--tx-action);
   --el-button-border-color: var(--tx-action);
   --el-button-text-color: var(--tx-on-action);
@@ -839,11 +1213,19 @@ async function submitForm() {
   --el-button-disabled-bg-color: var(--tx-surface);
   --el-button-disabled-border-color: var(--tx-border);
   --el-button-disabled-text-color: var(--tx-text-muted);
+
 }
 
+/* ==========================================
+   Keyboard Accessibility
+========================================== */
+
 .form-actions .el-button:focus-visible {
+
   outline: 2px solid var(--tx-action);
+
   outline-offset: 3px;
+
 }
 
 /* ==========================================
@@ -853,47 +1235,87 @@ async function submitForm() {
 @media (max-width: 600px) {
 
   .form-grid {
+
     grid-template-columns: 1fr;
+
   }
 
   .form-card {
+
     padding: 20px;
+
     margin-bottom: 20px;
+
   }
 
   .section-heading h2 {
-    font-size: 18px;
-  }
 
-  .avatar-preview {
-    gap: 16px;
-    padding: 16px;
+    font-size: 18px;
+
   }
 
   .form-actions {
+
     justify-content: flex-start;
+
   }
 
   .form-actions .el-button {
+
     flex: 1;
+
   }
 
   .form-actions .el-button--primary {
+
     flex-basis: 100%;
+
+  }
+
+  .upload-status {
+
+    padding: 12px;
+
+    font-size: 12px;
+
   }
 
 }
 
 @media (max-width: 380px) {
 
-  .avatar-preview {
-    flex-direction: column;
-    align-items: flex-start;
+  .form-card {
+
+    padding: 16px;
+
   }
 
-  .form-card {
-    padding: 16px;
+  .section-heading {
+
+    gap: 8px;
+
+  }
+
+  .form-actions {
+
+    gap: 8px;
+
   }
 
 }
+
+/* ==========================================
+   Reduced Motion Accessibility
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .loading-icon {
+
+    animation: none;
+
+  }
+
+}
+
 </style>

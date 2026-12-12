@@ -1,3 +1,4 @@
+
 package com.tetraxchange.user.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -27,6 +28,20 @@ public class UserServiceImpl
 
     private static final Pattern PHONE_PATTERN =
             Pattern.compile("^[+0-9()\\-\\s]{5,20}$");
+
+    // ========================================
+    // Uploaded Profile Picture Path
+    // ========================================
+
+    private static final Pattern MEDIA_AVATAR_PATTERN =
+            Pattern.compile(
+                    "^/api/media/" +
+                            "[0-9a-f]{8}-" +
+                            "[0-9a-f]{4}-" +
+                            "[0-9a-f]{4}-" +
+                            "[0-9a-f]{4}-" +
+                            "[0-9a-f]{12}\\.(jpg|png)$"
+            );
 
     // ========================================
     // Create User Profile
@@ -72,6 +87,7 @@ public class UserServiceImpl
 
         user.setIdentityId(identityId);
         user.setUsername(username.trim());
+
         user.setEmail(
                 email.trim().toLowerCase(Locale.ROOT)
         );
@@ -119,7 +135,9 @@ public class UserServiceImpl
 
     @Override
     @Transactional(readOnly = true)
-    public UserResponse getUserProfile(Integer identityId) {
+    public UserResponse getUserProfile(
+            Integer identityId
+    ) {
 
         User user = findByIdentityId(identityId);
 
@@ -207,31 +225,44 @@ public class UserServiceImpl
                 .set(
                         request.getFirstName() != null,
                         User::getFirstName,
-                        normalizeOptional(request.getFirstName())
+                        normalizeOptional(
+                                request.getFirstName()
+                        )
                 )
 
                 .set(
                         request.getLastName() != null,
                         User::getLastName,
-                        normalizeOptional(request.getLastName())
+                        normalizeOptional(
+                                request.getLastName()
+                        )
                 )
 
                 .set(
                         request.getPhoneNumber() != null,
                         User::getPhoneNumber,
-                        normalizeOptional(request.getPhoneNumber())
+                        normalizeOptional(
+                                request.getPhoneNumber()
+                        )
                 )
 
                 .set(
                         request.getBio() != null,
                         User::getBio,
-                        normalizeOptional(request.getBio())
+                        normalizeOptional(
+                                request.getBio()
+                        )
                 )
+
+                // Supports uploaded images,
+                // external URLs and avatar removal.
 
                 .set(
                         request.getAvatarUrl() != null,
                         User::getAvatarUrl,
-                        normalizeOptional(request.getAvatarUrl())
+                        normalizeOptional(
+                                request.getAvatarUrl()
+                        )
                 )
 
                 .update();
@@ -294,10 +325,20 @@ public class UserServiceImpl
             );
         }
 
-        validateName(request.getFirstName(), "First name");
-        validateName(request.getLastName(), "Last name");
+        validateName(
+                request.getFirstName(),
+                "First name"
+        );
 
-        validatePhoneNumber(request.getPhoneNumber());
+        validateName(
+                request.getLastName(),
+                "Last name"
+        );
+
+        validatePhoneNumber(
+                request.getPhoneNumber()
+        );
+
         validateBio(request.getBio());
     }
 
@@ -332,8 +373,12 @@ public class UserServiceImpl
             );
         }
 
-        validatePhoneNumber(request.getPhoneNumber());
+        validatePhoneNumber(
+                request.getPhoneNumber()
+        );
+
         validateBio(request.getBio());
+
         validateAvatarUrl(request.getAvatarUrl());
     }
 
@@ -350,14 +395,18 @@ public class UserServiceImpl
                 || name.trim().length() > 50) {
 
             throw badRequest(
-                    fieldName + " must contain 1-50 characters"
+                    fieldName +
+                            " must contain 1-50 characters"
             );
         }
 
-        if (name.chars().anyMatch(Character::isISOControl)) {
+        if (name.chars().anyMatch(
+                Character::isISOControl
+        )) {
 
             throw badRequest(
-                    fieldName + " contains invalid characters"
+                    fieldName +
+                            " contains invalid characters"
             );
         }
     }
@@ -366,9 +415,12 @@ public class UserServiceImpl
     // Validate Phone Number
     // ========================================
 
-    private void validatePhoneNumber(String phoneNumber) {
+    private void validatePhoneNumber(
+            String phoneNumber
+    ) {
 
-        if (phoneNumber == null || phoneNumber.isBlank()) {
+        if (phoneNumber == null
+                || phoneNumber.isBlank()) {
 
             return;
         }
@@ -393,7 +445,8 @@ public class UserServiceImpl
 
     private void validateBio(String bio) {
 
-        if (bio != null && bio.trim().length() > 500) {
+        if (bio != null
+                && bio.trim().length() > 500) {
 
             throw badRequest(
                     "Bio must not exceed 500 characters"
@@ -406,6 +459,9 @@ public class UserServiceImpl
     // ========================================
 
     private void validateAvatarUrl(String avatarUrl) {
+
+        // Null means preserve the current avatar.
+        // Empty string means remove the avatar.
 
         if (avatarUrl == null || avatarUrl.isBlank()) {
 
@@ -420,6 +476,22 @@ public class UserServiceImpl
                     "Avatar URL must not exceed 2048 characters"
             );
         }
+
+        // ========================================
+        // Option 1: Uploaded Profile Picture
+        // ========================================
+
+        // Accept only valid internal media paths.
+        // Example: /api/media/{uuid}.png
+
+        if (MEDIA_AVATAR_PATTERN.matcher(value).matches()) {
+
+            return;
+        }
+
+        // ========================================
+        // Option 2: External Avatar URL
+        // ========================================
 
         try {
 

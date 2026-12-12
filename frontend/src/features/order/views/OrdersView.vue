@@ -7,6 +7,18 @@
         <span class="eyebrow">Your marketplace activity</span>
         <h1>My Orders</h1>
         <p>Manage your purchases and marketplace sales.</p>
+        <div class="order-sync-indicator">
+  <span
+    class="sync-dot"
+    :class="{ syncing: autoRefreshing }"
+  ></span>
+
+  {{
+    autoRefreshing
+      ? 'Checking for updates...'
+      : 'Automatic updates enabled'
+  }}
+</div>
       </div>
 
       <el-button
@@ -258,6 +270,11 @@ const reviewLoadError = ref('')
 
 let loadVersion = 0
 let disposed = false
+let refreshTimer = null
+
+const autoRefreshing = ref(false)
+
+const ORDER_REFRESH_INTERVAL = 10000
 
 const statuses = [
   'PENDING',
@@ -388,6 +405,117 @@ async function loadOrders() {
       version !== loadVersion ||
       session !== authStore.sessionVersion
     ) return
+  }
+}
+
+
+
+async function refreshOrderStatuses() {
+
+  if (
+    disposed ||
+    busy.value ||
+    autoRefreshing.value ||
+    !authStore.isAuthenticated ||
+    document.visibilityState !== 'visible'
+  ) {
+    return
+  }
+
+  const session = authStore.sessionVersion
+  const currentMode = mode.value
+
+  autoRefreshing.value = true
+
+  try {
+
+    const refreshed = await orderStore.refreshOrders(
+      currentMode
+    )
+
+    if (
+      !refreshed ||
+      disposed ||
+      session !== authStore.sessionVersion ||
+      currentMode !== mode.value
+    ) return
+
+    // Only retrieve product information for
+    // newly discovered orders.
+
+    const missingIds = [
+      ...new Set(
+        orderStore.orders
+          .map(order => order.productId)
+          .filter(id => !products[id])
+      )
+    ]
+
+    for (let i = 0; i < missingIds.length; i += 5) {
+
+      if (
+        disposed ||
+        session !== authStore.sessionVersion ||
+        currentMode !== mode.value
+      ) return
+
+      const batch = missingIds.slice(i, i + 5)
+
+      await Promise.allSettled(
+        batch.map(async id => {
+
+          try {
+
+            const product =
+              await productApi.getProductById(id)
+
+            if (
+              !disposed &&
+              session === authStore.sessionVersion &&
+              currentMode === mode.value
+            ) {
+              products[id] = product
+            }
+
+          } catch {
+            // Deleted products must not prevent
+            // order tracking from working.
+          }
+
+        })
+      )
+
+    }
+
+  } finally {
+
+    autoRefreshing.value = false
+
+  }
+}
+
+function startOrderPolling() {
+
+  stopOrderPolling()
+
+  refreshTimer = window.setInterval(
+    refreshOrderStatuses,
+    ORDER_REFRESH_INTERVAL
+  )
+}
+
+function stopOrderPolling() {
+
+  if (refreshTimer !== null) {
+    window.clearInterval(refreshTimer)
+    refreshTimer = null
+  }
+}
+
+function handleVisibilityChange() {
+
+  if (document.visibilityState === 'visible') {
+    refreshOrderStatuses()
   }
 }
 
@@ -557,14 +685,35 @@ watch(() => authStore.sessionVersion, () => {
 
 }, { flush: 'sync' })
 
-onMounted(loadOrders)
+onMounted(async () => {
+
+  document.addEventListener(
+    'visibilitychange',
+    handleVisibilityChange
+  )
+
+  await loadOrders()
+
+  if (!disposed) {
+    startOrderPolling()
+  }
+
+})
 
 onUnmounted(() => {
 
   disposed = true
   loadVersion++
 
+  stopOrderPolling()
+
+  document.removeEventListener(
+    'visibilitychange',
+    handleVisibilityChange
+  )
+
   resetReviewState()
+
 })
 </script>
 
@@ -748,6 +897,48 @@ onUnmounted(() => {
   .filters :deep(.el-input) {
     flex: 1;
     width: auto;
+  }
+}
+
+.order-sync-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 12px;
+
+  color: #38664b;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+  background: #478565;
+
+  box-shadow: 0 0 0 3px #dfe8d7;
+}
+
+.sync-dot.syncing {
+  animation: sync-pulse 1s ease-in-out infinite;
+}
+
+@keyframes sync-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-dot.syncing {
+    animation: none;
   }
 }
 </style>

@@ -196,10 +196,11 @@ public class SecurityConfig {
                                 "/identity/Me"
                         ).authenticated()
 
-                        // Protected password-change endpoint
+                        // Protected account settings endpoints
                         .requestMatchers(
                                 HttpMethod.PUT,
-                                "/identity/password"
+                                "/identity/password",
+                                "/identity/username"
                         ).authenticated()
 
                         // Deny all unspecified endpoints

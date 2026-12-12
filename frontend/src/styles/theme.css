@@ -1,174 +1,427 @@
 
-/* ==========================================
-   TetraXchange Design System
-   Warm Neutrals & Earthy
-========================================== */
+/* ==========================================================
+   TETRAXCHANGE DESIGN SYSTEM
+
+   Theme: Editorial Botanical
+   Identity: Sustainable, Natural, Premium
+
+   Forest Green · Botanical Green · Sage
+   Warm Ivory · Soft Lime · Terracotta
+========================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Official color palette */
+  /* ======================================================
+     01. OFFICIAL BRAND PALETTE
+  ====================================================== */
 
-  --tx-background: #F7F3EC;
-  --tx-surface: #E8DDCF;
-  --tx-primary: #C8795A;
-  --tx-action: #A55338;
-  --tx-accent: #78815B;
-  --tx-text-primary: #594638;
-  --tx-text-muted: #786354;
-  --tx-border: #D9C9B8;
-  --tx-on-action: #FFFFFF;
+  --tx-brand-forest: #17382e;
+  --tx-brand-green: #38634f;
+  --tx-brand-sage: #c4cdbf;
+  --tx-brand-lime: #e8f2ae;
+  --tx-brand-terracotta: #b44f35;
+  --tx-brand-ivory: #fffef8;
 
-  /* Supporting surfaces */
+  /* ======================================================
+     02. BACKGROUND AND SURFACE COLORS
+  ====================================================== */
 
-  --tx-surface-white: #FFFDFA;
-  --tx-surface-hover: #EFE5D9;
-  --tx-surface-raised: #F2E9DE;
-  --tx-input-background: #FFFDFA;
+  --tx-background: #f6f5ee;
 
-  /* Interactive states */
+  --tx-surface: #e4eadc;
+  --tx-surface-white: var(--tx-brand-ivory);
+  --tx-surface-hover: #e5ecdf;
+  --tx-surface-raised: #edf0e7;
 
-  --tx-action-hover: #91462F;
-  --tx-action-active: #803D29;
-  --tx-accent-hover: #626B48;
+  --tx-input-background: var(--tx-brand-ivory);
 
-  /* RGB values */
+  --tx-auth-background: var(--tx-brand-sage);
+  --tx-auth-surface: #edf0e7;
 
-  --tx-primary-rgb: 200, 121, 90;
-  --tx-action-rgb: 165, 83, 56;
-  --tx-accent-rgb: 120, 129, 91;
+  --tx-footer-background: #172c25;
 
-  /* Transparent colors */
+  /* ======================================================
+     03. PRIMARY ACTION COLORS
+  ====================================================== */
 
-  --tx-primary-soft: rgba(200, 121, 90, 0.12);
-  --tx-primary-border: rgba(200, 121, 90, 0.30);
+  --tx-primary: var(--tx-brand-green);
 
-  --tx-accent-soft: rgba(120, 129, 91, 0.12);
-  --tx-accent-border: rgba(120, 129, 91, 0.30);
+  --tx-action: var(--tx-brand-green);
+  --tx-action-hover: #284b3c;
+  --tx-action-active: var(--tx-brand-forest);
 
-  /* Supporting text colors */
+  --tx-on-action: #ffffff;
 
-  --tx-text-secondary: #6B5748;
-  --tx-text-subtle: #8D7969;
+  --tx-accent: var(--tx-brand-forest);
+  --tx-accent-hover: #285345;
 
-  /* Semantic colors */
+  --tx-action-disabled: #a6b9ad;
 
-  --tx-success: #4D7048;
-  --tx-danger: #B33F3F;
-  --tx-warning: #96621C;
-  --tx-info: #596F85;
+  /* ======================================================
+     04. MARKETPLACE COLORS
+  ====================================================== */
 
-  /* Typography */
+  --tx-market-primary: var(--tx-action);
+  --tx-market-hover: var(--tx-action-hover);
+  --tx-market-active: var(--tx-action-active);
+  --tx-market-on-primary: var(--tx-on-action);
+
+  --tx-market-selected: var(--tx-surface);
+  --tx-market-selected-text: var(--tx-brand-forest);
+
+  --tx-market-border: #cbd5c5;
+  --tx-market-focus: var(--tx-brand-green);
+
+  --tx-market-surface: var(--tx-surface-white);
+  --tx-market-surface-hover: var(--tx-surface-raised);
+
+  --tx-market-price: var(--tx-brand-terracotta);
+
+  --tx-market-button-radius: 10px;
+
+  /* ======================================================
+     05. EDITORIAL ACCENTS
+  ====================================================== */
+
+  --tx-editorial: var(--tx-brand-terracotta);
+  --tx-editorial-hover: #903b26;
+  --tx-editorial-active: #783321;
+
+  --tx-editorial-soft: rgba(180, 79, 53, 0.10);
+  --tx-editorial-border: rgba(180, 79, 53, 0.25);
+
+  --tx-price: var(--tx-brand-terracotta);
+
+  --tx-highlight: var(--tx-brand-lime);
+  --tx-on-highlight: var(--tx-brand-forest);
+
+  /* ======================================================
+     06. TEXT COLORS
+  ====================================================== */
+
+  --tx-text-primary: #172c25;
+  --tx-text-secondary: #405347;
+  --tx-text-muted: #59665a;
+  --tx-text-subtle: #687568;
+
+  --tx-text-inverse: #fffef8;
+  --tx-text-on-dark: #edf0e7;
+
+  --tx-text-link: var(--tx-brand-green);
+  --tx-text-link-hover: var(--tx-brand-forest);
+
+  /* ======================================================
+     07. BORDERS AND DIVIDERS
+  ====================================================== */
+
+  --tx-border: #d9ded2;
+  --tx-border-light: #e4e8de;
+  --tx-border-lighter: #eef0e7;
+
+  --tx-border-hover: #b8c7b3;
+  --tx-border-focus: var(--tx-brand-green);
+
+  --tx-divider: #d9ded2;
+
+  /* ======================================================
+     08. RGB VALUES
+
+     Used by rgba() and transparent component styles.
+  ====================================================== */
+
+  --tx-primary-rgb: 56, 99, 79;
+  --tx-action-rgb: 56, 99, 79;
+  --tx-accent-rgb: 23, 56, 46;
+
+  --tx-forest-rgb: 23, 56, 46;
+  --tx-editorial-rgb: 180, 79, 53;
+  --tx-lime-rgb: 232, 242, 174;
+
+  /* ======================================================
+     09. TRANSPARENT COLORS
+  ====================================================== */
+
+  --tx-primary-soft: rgba(var(--tx-primary-rgb), 0.10);
+  --tx-primary-border: rgba(var(--tx-primary-rgb), 0.30);
+
+  --tx-action-soft: rgba(var(--tx-action-rgb), 0.10);
+  --tx-action-border: rgba(var(--tx-action-rgb), 0.25);
+
+  --tx-accent-soft: rgba(var(--tx-accent-rgb), 0.08);
+  --tx-accent-border: rgba(var(--tx-accent-rgb), 0.25);
+
+  --tx-focus-ring: rgba(var(--tx-primary-rgb), 0.18);
+
+  /* ======================================================
+     10. SEMANTIC COLORS
+
+     Success, errors, warnings and information.
+  ====================================================== */
+
+  --tx-success: #38664b;
+  --tx-success-hover: #2b523b;
+  --tx-success-soft: #e4eddf;
+  --tx-success-border: #c5d8bf;
+
+  --tx-danger: #b33f3f;
+  --tx-danger-hover: #963333;
+  --tx-danger-soft: #f7e5e3;
+  --tx-danger-border: #e8c3bf;
+
+  --tx-warning: #96621c;
+  --tx-warning-hover: #795017;
+  --tx-warning-soft: #f6ecd6;
+  --tx-warning-border: #e8d4ab;
+
+  --tx-info: #596f85;
+  --tx-info-hover: #455b70;
+  --tx-info-soft: #e7edf2;
+  --tx-info-border: #cbd8e2;
+
+  /* ======================================================
+     11. ORDER STATUS COLORS
+  ====================================================== */
+
+  --tx-status-pending: #96621c;
+  --tx-status-pending-bg: #f6ecd6;
+
+  --tx-status-processing: #596f85;
+  --tx-status-processing-bg: #e7edf2;
+
+  --tx-status-shipped: #38634f;
+  --tx-status-shipped-bg: #e4eadc;
+
+  --tx-status-completed: #38664b;
+  --tx-status-completed-bg: #e4eddf;
+
+  --tx-status-cancelled: #b33f3f;
+  --tx-status-cancelled-bg: #f7e5e3;
+
+  /* ======================================================
+     12. TYPOGRAPHY
+
+     Preserve the existing TetraXchange typography.
+  ====================================================== */
 
   --tx-font-heading: 'Fraunces', Georgia, serif;
   --tx-font-body: 'Inter', Arial, sans-serif;
 
-  /* Border radius */
+  --tx-font-brand: var(--tx-font-heading);
+  --tx-font-editorial: 'Cormorant Garamond', Georgia, serif;
 
+  --tx-font-size-xs: 11px;
+  --tx-font-size-sm: 13px;
+  --tx-font-size-base: 14px;
+  --tx-font-size-md: 16px;
+  --tx-font-size-lg: 18px;
+  --tx-font-size-xl: 24px;
+
+  --tx-font-weight-normal: 400;
+  --tx-font-weight-medium: 500;
+  --tx-font-weight-semibold: 600;
+  --tx-font-weight-bold: 700;
+
+  /* ======================================================
+     13. BORDER RADIUS
+  ====================================================== */
+
+  --tx-radius-xs: 4px;
   --tx-radius-sm: 6px;
   --tx-radius-md: 10px;
-  --tx-radius-lg: 14px;
+  --tx-radius-lg: 17px;
   --tx-radius-xl: 24px;
   --tx-radius-full: 9999px;
 
-  /* Shadows */
+  /* ======================================================
+     14. SHADOWS
+  ====================================================== */
 
   --tx-shadow-sm:
-    0 2px 8px rgba(89, 70, 56, 0.06);
+    0 2px 8px rgba(var(--tx-forest-rgb), 0.05);
 
   --tx-shadow-md:
-    0 6px 20px rgba(89, 70, 56, 0.08);
+    0 8px 24px rgba(var(--tx-forest-rgb), 0.08);
 
   --tx-shadow-lg:
-    0 12px 32px rgba(89, 70, 56, 0.12);
+    0 16px 40px rgba(var(--tx-forest-rgb), 0.12);
 
-  /* Gradients */
+  --tx-shadow-xl:
+    0 24px 64px rgba(var(--tx-forest-rgb), 0.16);
+
+  --tx-shadow-button:
+    0 4px 12px rgba(var(--tx-forest-rgb), 0.12);
+
+  --tx-shadow-card-hover:
+    0 12px 30px rgba(var(--tx-forest-rgb), 0.10);
+
+  /* ======================================================
+     15. GRADIENTS
+  ====================================================== */
 
   --tx-gradient-primary: linear-gradient(
     135deg,
-    #C8795A,
-    #A55338
+    #38634f,
+    #284b3c
+  );
+
+  --tx-gradient-forest: linear-gradient(
+    135deg,
+    #17382e,
+    #38634f
   );
 
   --tx-gradient-cover: linear-gradient(
     120deg,
-    #E8DDCF,
-    #D9B49C,
-    #B8B99A
+    #e4eadc,
+    #e8f2ae,
+    #c4cdbf
   );
 
-  /* Layout */
+  --tx-gradient-editorial: linear-gradient(
+    135deg,
+    #b44f35,
+    #903b26
+  );
+
+  --tx-gradient-auth: linear-gradient(
+    135deg,
+    #17382e,
+    #38634f,
+    #777b4c
+  );
+
+  /* ======================================================
+     16. LAYOUT
+  ====================================================== */
 
   --tx-container-width: 1440px;
   --tx-header-height: 72px;
 
-  /* Transitions */
+  --tx-spacing-xs: 4px;
+  --tx-spacing-sm: 8px;
+  --tx-spacing-md: 16px;
+  --tx-spacing-lg: 24px;
+  --tx-spacing-xl: 32px;
+  --tx-spacing-2xl: 48px;
+  --tx-spacing-3xl: 64px;
 
-  --tx-transition: 0.2s ease;
-}
+  /* ======================================================
+     17. TRANSITIONS AND ANIMATIONS
+  ====================================================== */
 
-/* ==========================================
-   Element Plus Theme Overrides
-========================================== */
+  --tx-transition: 0.22s cubic-bezier(0.2, 0.65, 0.3, 1);
 
-:root {
+  --tx-transition-fast: 0.15s ease;
+  --tx-transition-normal: 0.25s ease;
+  --tx-transition-slow: 0.4s ease;
+
+  /* ======================================================
+     18. ELEMENT PLUS — PRIMARY COLORS
+  ====================================================== */
+
   --el-color-primary: var(--tx-action);
+  --el-color-primary-rgb: var(--tx-action-rgb);
 
-  --el-color-primary-light-3: #C08774;
-  --el-color-primary-light-5: #D2A99C;
-  --el-color-primary-light-7: #E4CCC3;
-  --el-color-primary-light-8: #EDDCD7;
-  --el-color-primary-light-9: #F6EEEB;
-  --el-color-primary-dark-2: #84422D;
+  --el-color-primary-light-3: #749283;
+  --el-color-primary-light-5: #9cb1a7;
+  --el-color-primary-light-7: #c3d0c9;
+  --el-color-primary-light-8: #d7e0dc;
+  --el-color-primary-light-9: #ebefed;
+
+  --el-color-primary-dark-2: var(--tx-action-hover);
+
+  /* Element Plus semantic colors */
 
   --el-color-success: var(--tx-success);
-  --el-color-danger: var(--tx-danger);
-  --el-color-warning: var(--tx-warning);
-  --el-color-info: var(--tx-info);
+  --el-color-success-light-9: var(--tx-success-soft);
 
-  /* Background */
+  --el-color-danger: var(--tx-danger);
+  --el-color-danger-light-9: var(--tx-danger-soft);
+
+  --el-color-error: var(--tx-danger);
+  --el-color-error-light-9: var(--tx-danger-soft);
+
+  --el-color-warning: var(--tx-warning);
+  --el-color-warning-light-9: var(--tx-warning-soft);
+
+  --el-color-info: var(--tx-info);
+  --el-color-info-light-9: var(--tx-info-soft);
+
+  /* Element Plus backgrounds */
 
   --el-bg-color: var(--tx-surface-white);
   --el-bg-color-page: var(--tx-background);
   --el-bg-color-overlay: var(--tx-surface-white);
 
-  /* Text */
+  /* Element Plus text */
 
   --el-text-color-primary: var(--tx-text-primary);
   --el-text-color-regular: var(--tx-text-secondary);
   --el-text-color-secondary: var(--tx-text-muted);
   --el-text-color-placeholder: var(--tx-text-subtle);
+  --el-text-color-disabled: #9ca99b;
 
-  /* Borders */
+  /* Element Plus borders */
 
   --el-border-color: var(--tx-border);
-  --el-border-color-light: var(--tx-border);
-  --el-border-color-lighter: #E5D9CB;
-  --el-border-color-extra-light: #EEE5DA;
+  --el-border-color-light: var(--tx-border-light);
+  --el-border-color-lighter: var(--tx-border-lighter);
+  --el-border-color-extra-light: #f1f3ed;
 
-  /* Fill colors */
+  --el-border-color-dark: var(--tx-border-hover);
+  --el-border-color-darker: #9caf9e;
+
+  --el-border-color-hover: var(--tx-border-hover);
+
+  /* Element Plus fill colors */
 
   --el-fill-color: var(--tx-surface);
   --el-fill-color-light: var(--tx-surface-hover);
   --el-fill-color-lighter: var(--tx-surface-raised);
+  --el-fill-color-extra-light: #f4f5ef;
+
+  --el-fill-color-dark: #d9e2d4;
+  --el-fill-color-darker: #cbd5c5;
+
   --el-fill-color-blank: var(--tx-surface-white);
 
-  /* Typography */
+  /* Element Plus disabled states */
+
+  --el-disabled-bg-color: var(--tx-surface-raised);
+  --el-disabled-text-color: #9ca99b;
+  --el-disabled-border-color: var(--tx-border);
+
+  /* Element Plus typography */
 
   --el-font-family: var(--tx-font-body);
 
-  /* Border radius */
+  /* Element Plus border radius */
 
   --el-border-radius-base: var(--tx-radius-md);
   --el-border-radius-small: var(--tx-radius-sm);
+  --el-border-radius-round: var(--tx-radius-full);
 
-  /* Shadows */
+  /* Element Plus shadows */
 
-  --el-box-shadow-light: var(--tx-shadow-md);
   --el-box-shadow: var(--tx-shadow-lg);
+  --el-box-shadow-light: var(--tx-shadow-md);
+  --el-box-shadow-lighter: var(--tx-shadow-sm);
+  --el-box-shadow-dark: var(--tx-shadow-xl);
+
+  /* Element Plus overlays */
+
+  --el-overlay-color: rgba(23, 44, 37, 0.75);
+  --el-overlay-color-light: rgba(23, 44, 37, 0.50);
+  --el-overlay-color-lighter: rgba(23, 44, 37, 0.35);
+
+  --el-mask-color: rgba(255, 254, 248, 0.85);
 }
 
-/* Primary buttons */
+
+/* ==========================================================
+   19. PRIMARY BUTTONS
+========================================================== */
 
 .el-button--primary {
   --el-button-bg-color: var(--tx-action);
@@ -182,9 +435,320 @@
   --el-button-active-bg-color: var(--tx-action-active);
   --el-button-active-border-color: var(--tx-action-active);
   --el-button-active-text-color: var(--tx-on-action);
+
+  --el-button-disabled-bg-color: var(--tx-action-disabled);
+  --el-button-disabled-border-color: var(--tx-action-disabled);
+  --el-button-disabled-text-color: #ffffff;
+
+  --el-button-outline-color: var(--tx-focus-ring);
 }
 
-/* Information alerts */
+.el-button--primary.is-plain {
+  --el-button-bg-color: var(--tx-primary-soft);
+  --el-button-border-color: var(--tx-primary-border);
+  --el-button-text-color: var(--tx-action);
+
+  --el-button-hover-bg-color: var(--tx-action);
+  --el-button-hover-border-color: var(--tx-action);
+  --el-button-hover-text-color: var(--tx-on-action);
+}
+
+
+/* ==========================================================
+   20. DEFAULT AND SECONDARY BUTTONS
+========================================================== */
+
+.el-button--default {
+  --el-button-bg-color: var(--tx-surface-white);
+  --el-button-border-color: var(--tx-border);
+  --el-button-text-color: var(--tx-text-primary);
+
+  --el-button-hover-bg-color: var(--tx-surface-hover);
+  --el-button-hover-border-color: var(--tx-border-hover);
+  --el-button-hover-text-color: var(--tx-action);
+
+  --el-button-active-bg-color: var(--tx-surface);
+  --el-button-active-border-color: var(--tx-action);
+  --el-button-active-text-color: var(--tx-action-active);
+}
+
+
+/* ==========================================================
+   21. INPUTS AND SEARCH FIELDS
+========================================================== */
+
+.el-input,
+.el-textarea {
+  --el-input-bg-color: var(--tx-input-background);
+  --el-input-text-color: var(--tx-text-primary);
+
+  --el-input-border-color: var(--tx-border);
+  --el-input-hover-border-color: var(--tx-border-hover);
+  --el-input-focus-border-color: var(--tx-border-focus);
+
+  --el-input-placeholder-color: var(--tx-text-subtle);
+}
+
+.el-input-number {
+  --el-input-number-controls-bg-color: var(--tx-surface-raised);
+}
+
+
+/* ==========================================================
+   22. SELECT COMPONENTS
+========================================================== */
+
+.el-select {
+  --el-select-border-color-hover: var(--tx-border-hover);
+  --el-select-input-focus-border-color: var(--tx-border-focus);
+  --el-select-input-color: var(--tx-text-primary);
+}
+
+.el-select-dropdown__item {
+  color: var(--tx-text-primary);
+}
+
+.el-select-dropdown__item:not(.is-disabled):hover,
+.el-select-dropdown__item:not(.is-disabled).is-hovering,
+.el-select-dropdown__item:not(.is-disabled).hover {
+  background: var(--tx-surface-hover);
+  color: var(--tx-action);
+}
+
+.el-select-dropdown__item.is-selected:not(.is-disabled),
+.el-select-dropdown__item.selected:not(.is-disabled) {
+  background: var(--tx-market-selected);
+  color: var(--tx-market-selected-text);
+  font-weight: 600;
+}
+
+.el-select__popper.el-popper {
+  background: var(--tx-surface-white);
+  border-color: var(--tx-border);
+  border-radius: var(--tx-radius-md);
+}
+
+
+/* ==========================================================
+   23. PAGINATION
+========================================================== */
+
+.el-pagination {
+  --el-pagination-bg-color: var(--tx-surface-white);
+  --el-pagination-button-bg-color: var(--tx-surface-white);
+
+  --el-pagination-text-color: var(--tx-text-primary);
+  --el-pagination-button-color: var(--tx-text-primary);
+
+  --el-pagination-hover-color: var(--tx-action);
+
+  --el-pagination-button-disabled-bg-color:
+    var(--tx-surface-raised);
+
+  --el-pagination-button-disabled-color:
+    var(--el-text-color-disabled);
+
+  --el-pagination-border-radius: var(--tx-radius-sm);
+}
+
+.el-pagination.is-background .el-pager li,
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .btn-next {
+  border: 1px solid var(--tx-market-border);
+  border-radius: 8px;
+
+  background: var(--tx-surface-white);
+  color: var(--tx-text-primary);
+
+  transition:
+    background var(--tx-transition),
+    color var(--tx-transition),
+    border-color var(--tx-transition);
+}
+
+.el-pagination.is-background .el-pager li:not(.is-active):not(.is-disabled):hover,
+.el-pagination.is-background .btn-prev:not(:disabled):hover,
+.el-pagination.is-background .btn-next:not(:disabled):hover {
+  background: var(--tx-surface);
+  border-color: var(--tx-border-hover);
+  color: var(--tx-action);
+}
+
+.el-pagination.is-background .el-pager li.is-active {
+  background: var(--tx-action);
+  border-color: var(--tx-action);
+  color: var(--tx-on-action);
+}
+
+.el-pagination:not(.is-background) .el-pager li.is-active {
+  color: var(--tx-action);
+}
+
+.el-pagination.is-background .btn-prev:disabled,
+.el-pagination.is-background .btn-next:disabled {
+  background: var(--tx-surface-raised);
+  color: var(--el-text-color-disabled);
+  cursor: not-allowed;
+}
+
+
+/* ==========================================================
+   24. CHECKBOXES
+========================================================== */
+
+.el-checkbox {
+  --el-checkbox-checked-bg-color: var(--tx-action);
+
+  --el-checkbox-checked-input-border-color:
+    var(--tx-action);
+
+  --el-checkbox-checked-text-color:
+    var(--tx-action);
+
+  --el-checkbox-input-border-color-hover:
+    var(--tx-action);
+}
+
+.el-checkbox.is-bordered.is-checked {
+  background: var(--tx-market-selected);
+  border-color: var(--tx-action);
+}
+
+
+/* ==========================================================
+   25. RADIO BUTTONS
+========================================================== */
+
+.el-radio {
+  --el-radio-input-border-color-hover: var(--tx-action);
+}
+
+.el-radio.is-bordered.is-checked {
+  background: var(--tx-market-selected);
+  border-color: var(--tx-action);
+}
+
+.el-radio__input.is-checked .el-radio__inner {
+  background: var(--tx-action);
+  border-color: var(--tx-action);
+}
+
+.el-radio__input.is-checked + .el-radio__label {
+  color: var(--tx-text-primary);
+}
+
+.el-radio-button {
+  --el-radio-button-checked-bg-color: var(--tx-action);
+
+  --el-radio-button-checked-text-color:
+    var(--tx-on-action);
+
+  --el-radio-button-checked-border-color:
+    var(--tx-action);
+}
+
+
+/* ==========================================================
+   26. DROPDOWN MENUS
+========================================================== */
+
+.el-dropdown-menu {
+  background: var(--tx-surface-white);
+  border-radius: var(--tx-radius-md);
+}
+
+.el-dropdown-menu__item {
+  color: var(--tx-text-primary);
+}
+
+.el-dropdown-menu__item:not(.is-disabled):hover,
+.el-dropdown-menu__item:not(.is-disabled):focus {
+  background: var(--tx-market-selected);
+  color: var(--tx-action);
+}
+
+
+/* ==========================================================
+   27. TABS
+========================================================== */
+
+.el-tabs__item {
+  color: var(--tx-text-muted);
+}
+
+.el-tabs__item.is-active,
+.el-tabs__item:hover {
+  color: var(--tx-action);
+}
+
+.el-tabs__active-bar {
+  background: var(--tx-action);
+}
+
+.el-tabs__nav-wrap::after {
+  background: var(--tx-border);
+}
+
+
+/* ==========================================================
+   28. SWITCHES AND SLIDERS
+========================================================== */
+
+.el-switch {
+  --el-switch-on-color: var(--tx-action);
+  --el-switch-off-color: var(--tx-brand-sage);
+}
+
+.el-slider {
+  --el-slider-main-bg-color: var(--tx-action);
+  --el-slider-runway-bg-color: var(--tx-surface);
+}
+
+
+/* ==========================================================
+   29. TABLES
+========================================================== */
+
+.el-table {
+  --el-table-bg-color: var(--tx-surface-white);
+  --el-table-tr-bg-color: var(--tx-surface-white);
+
+  --el-table-header-bg-color: var(--tx-surface-raised);
+  --el-table-header-text-color: var(--tx-text-primary);
+
+  --el-table-text-color: var(--tx-text-secondary);
+  --el-table-border-color: var(--tx-border);
+
+  --el-table-row-hover-bg-color: var(--tx-surface-hover);
+  --el-table-current-row-bg-color: var(--tx-market-selected);
+}
+
+
+/* ==========================================================
+   30. DIALOGS AND DRAWERS
+
+   Preserve existing positioning and scrolling behavior.
+========================================================== */
+
+.el-dialog {
+  --el-dialog-bg-color: var(--tx-surface-white);
+  --el-dialog-border-radius: var(--tx-radius-lg);
+  --el-dialog-box-shadow: var(--tx-shadow-xl);
+}
+
+.el-dialog__title {
+  color: var(--tx-text-primary);
+  font-family: var(--tx-font-heading);
+}
+
+.el-drawer {
+  --el-drawer-bg-color: var(--tx-surface-white);
+}
+
+
+/* ==========================================================
+   31. INFORMATION ALERTS
+========================================================== */
 
 .el-alert--info.is-light {
   background: var(--tx-accent-soft);
@@ -192,20 +756,154 @@
   color: var(--tx-text-primary);
 }
 
-.el-alert--info .el-alert__description {
+.el-alert--info.is-light .el-alert__description {
   color: var(--tx-text-muted);
 }
 
-/* Editorial marketplace palette */
-:root {
- --tx-background:#f6f5ee; --tx-surface:#e5ecdf; --tx-surface-white:#fffef8;
- --tx-primary:#b44f35; --tx-action:#b44f35; --tx-action-hover:#903b26; --tx-action-active:#783321;
- --tx-accent:#183c31; --tx-accent-hover:#285345; --tx-text-primary:#172c25; --tx-text-secondary:#405347; --tx-text-muted:#59665a; --tx-text-subtle:#687568;
- --tx-border:#d9ded2; --tx-surface-hover:#e5ecdf; --tx-surface-raised:#eef0e7; --tx-input-background:#fffef8;
- --tx-primary-rgb:180,79,53; --tx-action-rgb:180,79,53; --tx-accent-rgb:24,60,49;
- --tx-primary-soft:rgba(180,79,53,.10); --tx-primary-border:rgba(180,79,53,.30); --tx-accent-soft:rgba(24,60,49,.09); --tx-accent-border:rgba(24,60,49,.25);
- --tx-gradient-primary:linear-gradient(135deg,#b44f35,#903b26); --tx-gradient-cover:linear-gradient(120deg,#e5ecdf,#e8f2ae,#cbdac5);
- --tx-shadow-sm:0 2px 8px #183c310a; --tx-shadow-md:0 8px 24px #183c3112; --tx-shadow-lg:0 16px 40px #183c311c;
- --tx-radius-lg:17px; --tx-transition:.22s cubic-bezier(.2,.65,.3,1);
- --el-border-color-lighter:#e4e8de; --el-border-color-extra-light:#eef0e7;
+.el-alert--success.is-light {
+  background: var(--tx-success-soft);
+  color: var(--tx-success);
 }
+
+.el-alert--warning.is-light {
+  background: var(--tx-warning-soft);
+  color: var(--tx-warning);
+}
+
+.el-alert--error.is-light {
+  background: var(--tx-danger-soft);
+  color: var(--tx-danger);
+}
+
+
+/* ==========================================================
+   32. PROGRESS BARS
+========================================================== */
+
+.el-progress-bar__outer {
+  background: var(--tx-surface);
+}
+
+.el-progress-bar__inner {
+  background: var(--tx-action);
+}
+
+.el-progress.is-success .el-progress-bar__inner {
+  background: var(--tx-success);
+}
+
+.el-progress.is-warning .el-progress-bar__inner {
+  background: var(--tx-warning);
+}
+
+.el-progress.is-exception .el-progress-bar__inner {
+  background: var(--tx-danger);
+}
+
+
+/* ==========================================================
+   33. LOADING INDICATORS
+========================================================== */
+
+.el-loading-spinner .path {
+  stroke: var(--tx-action);
+}
+
+.el-loading-spinner .el-loading-text {
+  color: var(--tx-action);
+}
+
+
+/* ==========================================================
+   34. RATING STARS
+
+   Terracotta remains an editorial accent.
+========================================================== */
+
+.el-rate {
+  --el-rate-fill-color: var(--tx-editorial);
+  --el-rate-void-color: var(--tx-border);
+  --el-rate-disabled-void-color: var(--tx-border-light);
+}
+
+
+/* ==========================================================
+   35. DATE PICKERS
+========================================================== */
+
+.el-date-table td.available:hover {
+  color: var(--tx-action);
+}
+
+.el-date-table td.today .el-date-table-cell__text {
+  color: var(--tx-action);
+}
+
+.el-date-table td.current:not(.disabled)
+.el-date-table-cell__text {
+  background: var(--tx-action);
+  color: var(--tx-on-action);
+}
+
+.el-date-table td.in-range .el-date-table-cell {
+  background: var(--tx-surface);
+}
+
+
+/* ==========================================================
+   36. BREADCRUMBS AND LINKS
+========================================================== */
+
+.el-breadcrumb__inner.is-link {
+  color: var(--tx-text-secondary);
+}
+
+.el-breadcrumb__inner.is-link:hover {
+  color: var(--tx-action);
+}
+
+.el-link--primary {
+  --el-link-text-color: var(--tx-action);
+  --el-link-hover-text-color: var(--tx-action-hover);
+}
+
+
+/* ==========================================================
+   37. TEXT SELECTION
+========================================================== */
+
+::selection {
+  background: var(--tx-brand-lime);
+  color: var(--tx-brand-forest);
+}
+
+
+/* ==========================================================
+   38. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.el-button:focus-visible,
+.el-pagination button:focus-visible,
+.el-pager li:focus-visible,
+.el-dropdown-menu__item:focus-visible {
+  outline: 2px solid var(--tx-border-focus);
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   39. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --tx-transition: 0s;
+    --tx-transition-fast: 0s;
+    --tx-transition-normal: 0s;
+    --tx-transition-slow: 0s;
+  }
+}
+
+/* ==========================================================
+   END OF TETRAXCHANGE DESIGN SYSTEM
+========================================================== */

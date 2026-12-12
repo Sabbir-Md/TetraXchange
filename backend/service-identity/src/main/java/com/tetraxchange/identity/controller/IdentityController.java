@@ -1,8 +1,12 @@
+
 package com.tetraxchange.identity.controller;
 
 import com.tetraxchange.common.Result;
+
 import com.tetraxchange.identity.dto.request.LoginRequest;
 import com.tetraxchange.identity.dto.request.RegisterRequest;
+import com.tetraxchange.identity.dto.request.ChangeUsernameRequest;
+
 import com.tetraxchange.identity.dto.response.IdentityResponse;
 import com.tetraxchange.identity.service.IIdentityService;
 
@@ -22,16 +26,8 @@ public class IdentityController {
     private IIdentityService identityService;
 
     // ========================================
-    // Register
+    // REGISTER
     // ========================================
-
-    public record PasswordChange(String currentPassword, String newPassword) {}
-
-    @PutMapping("/password")
-    public Result<Boolean> changePassword(@AuthenticationPrincipal Jwt jwt, @RequestBody PasswordChange request) {
-        identityService.changePassword(Integer.valueOf(jwt.getSubject()), request.currentPassword(), request.newPassword());
-        return Result.success(true);
-    }
 
     @PostMapping("/Register")
     public Result<IdentityResponse> register(
@@ -44,7 +40,7 @@ public class IdentityController {
     }
 
     // ========================================
-    // Login
+    // LOGIN
     // ========================================
 
     @PostMapping("/Login")
@@ -58,7 +54,52 @@ public class IdentityController {
     }
 
     // ========================================
-    // Find Own Identity
+    // CHANGE PASSWORD
+    // ========================================
+
+    public record PasswordChange(
+            String currentPassword,
+            String newPassword
+    ) {}
+
+    @PutMapping("/password")
+    public Result<Boolean> changePassword(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody PasswordChange request
+    ) {
+
+        identityService.changePassword(
+                Integer.valueOf(jwt.getSubject()),
+                request.currentPassword(),
+                request.newPassword()
+        );
+
+        return Result.success(true);
+    }
+
+    // ========================================
+    // CHANGE USERNAME
+    // ========================================
+
+    @PutMapping("/username")
+    public Result<IdentityResponse> changeUsername(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody ChangeUsernameRequest request
+    ) {
+
+        Integer identityId =
+                Integer.valueOf(jwt.getSubject());
+
+        return Result.success(
+                identityService.changeUsername(
+                        identityId,
+                        request
+                )
+        );
+    }
+
+    // ========================================
+    // FIND OWN IDENTITY
     // ========================================
 
     @GetMapping("/Find/{id}")
@@ -84,7 +125,7 @@ public class IdentityController {
     }
 
     // ========================================
-    // Get Current Identity
+    // GET CURRENT IDENTITY
     // ========================================
 
     @GetMapping("/Me")
