@@ -49,13 +49,13 @@
             v-for="item in suggestions"
             :key="item.title"
             class="suggestion"
-            @click="message = item.prompt"
+            @click="message = $t(item.prompt)"
           >
             <component :is="item.icon" :size="22" />
 
-            <strong>{{ item.title }}</strong>
+            <strong>{{ $t(item.title) }}</strong>
 
-            <span>{{ item.description }}</span>
+            <span>{{ $t(item.description) }}</span>
           </button>
         </div>
       </div>
@@ -80,7 +80,7 @@
           <span class="message-author">
             {{ item.role === 'assistant'
               ? 'TetraXchange AI'
-              : 'You' }}
+              : $t('aiInterface.k20') }}
           </span>
 
          <div class="message-bubble">
@@ -182,27 +182,27 @@ const messageArea = ref(null)
 
 const suggestions = [
   {
-    title: 'Find a product',
-    description: 'Get help choosing your next purchase',
-    prompt: 'Help me choose a second-hand laptop.',
+    title: 'aiInterface.k8',
+    description: 'aiInterface.k9',
+    prompt: 'aiInterface.k10',
     icon: Search
   },
   {
-    title: 'Sell smarter',
-    description: 'Improve your marketplace listings',
-    prompt: 'How can I create an attractive product listing?',
+    title: 'aiInterface.k11',
+    description: 'aiInterface.k12',
+    prompt: 'aiInterface.k13',
     icon: Tag
   },
   {
-    title: 'Explore trading',
-    description: 'Discover better exchange opportunities',
-    prompt: 'How can I evaluate a fair product exchange?',
+    title: 'aiInterface.k14',
+    description: 'aiInterface.k15',
+    prompt: 'aiInterface.k16',
     icon: ArrowLeftRight
   },
   {
-    title: 'Shop safely',
-    description: 'Learn how to avoid marketplace scams',
-    prompt: 'What are common marketplace scam warning signs?',
+    title: 'aiInterface.k17',
+    description: 'aiInterface.k18',
+    prompt: 'aiInterface.k19',
     icon: ShieldCheck
   }
 ]
