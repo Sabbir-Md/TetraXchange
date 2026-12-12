@@ -2,12 +2,12 @@
   <form class="product-filters" @submit.prevent="applyFilters">
 
     <div class="filter-field search-field">
-      <label for="product-search">Search products</label>
+      <label for="product-search">{{ $t('batchAuthMarket.s50') }}</label>
 
       <el-input
         id="product-search"
         v-model="keyword"
-        placeholder="What are you looking for?"
+        :placeholder="$t('batchAuthMarket.s51')"
         clearable
         maxlength="150"
         size="large"
@@ -19,26 +19,26 @@
     </div>
 
     <div class="filter-field category-field">
-      <label for="product-category">Category</label>
+      <label for="product-category">{{ $t('batchAuthMarket.s52') }}</label>
 
       <el-select
         id="product-category"
         v-model="category"
-        placeholder="All categories"
+        :placeholder="$t('batchAuthMarket.s53')"
         size="large"
         filterable
         allow-create
         clearable
       >
         <el-option
-          label="All categories"
+          :label="$t('batchAuthMarket.s53')"
           value=""
         />
 
         <el-option
           v-for="item in categories"
           :key="item"
-          :label="item"
+          :label="$te('categoryLabels.' + item) ? $t('categoryLabels.' + item) : item"
           :value="item"
         />
       </el-select>
@@ -52,7 +52,7 @@
         native-type="submit"
       >
         <Search :size="17" />
-        Search
+        {{ $t('batchAuthMarket.s54') }}
       </el-button>
 
       <el-button
@@ -60,7 +60,7 @@
         @click="resetFilters"
       >
         <RotateCcw :size="17" />
-        Reset
+        {{ $t('batchAuthMarket.s55') }}
       </el-button>
 
     </div>
