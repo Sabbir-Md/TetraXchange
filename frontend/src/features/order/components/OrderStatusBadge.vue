@@ -2,7 +2,7 @@
 <template>
   <span class="status-badge" :class="status.toLowerCase()">
     <span class="status-dot"></span>
-    {{ labels[status] || status }}
+    {{ labels[status] ? $t('order.status.' + status.toLowerCase()) : status }}
   </span>
 </template>
 
