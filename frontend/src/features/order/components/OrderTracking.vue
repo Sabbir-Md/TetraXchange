@@ -5,15 +5,15 @@
     <header class="tracking-header">
       <div class="tracking-heading">
         <PackageCheck :size="20" />
-        <h4>Order tracking</h4>
+        <h4>{{ $t('batchOrder.s64') }}</h4>
       </div>
 
       <button
         type="button"
         class="tracking-refresh"
         :disabled="loading"
-        aria-label="Refresh tracking"
-        title="Refresh tracking"
+        :aria-label="$t('batchOrder.s71')"
+        :title="$t('batchOrder.s71')"
         @click="loadTracking"
       >
         <RefreshCw
@@ -32,8 +32,8 @@
       <CircleX :size="24" />
 
       <div>
-        <strong>Order cancelled</strong>
-        <p>This order is no longer active.</p>
+        <strong>{{ $t('batchOrder.s67') }}</strong>
+        <p>{{ $t('batchOrder.s68') }}</p>
 
         <small v-if="eventTime('CANCELLED')">
           {{ eventTime('CANCELLED') }}
@@ -113,7 +113,7 @@
       v-if="trackingEvents.length"
       class="tracking-history"
     >
-      <summary>View tracking history</summary>
+      <summary>{{ $t('batchOrder.s69') }}</summary>
 
       <div class="history-list">
 
@@ -142,8 +142,7 @@
       v-if="!loading && !trackingError && !trackingEvents.length"
       class="tracking-note"
     >
-      Historical timestamps are unavailable for this
-      order. Progress reflects its current status.
+      {{ $t('batchOrder.s70') }}
     </p>
 
     <div
@@ -158,7 +157,7 @@
         :disabled="loading"
         @click="loadTracking"
       >
-        Retry
+        {{ $t('batchOrder.s41') }}
       </button>
     </div>
 
