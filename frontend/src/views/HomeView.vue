@@ -6,52 +6,125 @@
          CINEMATIC HERO SECTION
          ===================================== -->
 
-    <section class="marketplace-hero">
-      <div class="hero-background" aria-hidden="true"></div>
-      <div class="hero-overlay" aria-hidden="true"></div>
 
-      <div class="hero-content">
-        <span class="hero-eyebrow">
-          {{ $t('ui.s0') }}
-        </span>
+<!-- =====================================
+     CINEMATIC SLIDESHOW HERO
+     ===================================== -->
 
-        <h1>
-          {{ $t('ui.s1') }}
-          <br />
-          <span>{{ $t('ui.s2') }}</span>
-        </h1>
+<section
+  class="marketplace-hero"
+  :class="{ 'slideshow-paused': isPaused }"
+>
 
-        <p>
-          {{ $t('ui.s3') }}
-        </p>
+  <!-- Background slideshow -->
 
-        <div class="hero-actions">
-          <router-link
-            :to="{ name: 'product-catalog' }"
-            class="primary-link"
-          >
-            {{ $t('ui.s4') }}
-            <ArrowUpRight :size="20" />
-          </router-link>
+  <div class="hero-background" aria-hidden="true">
 
-          <router-link
-            v-if="!authStore.isAuthenticated"
-            :to="{ name: 'register' }"
-            class="secondary-link join-link"
-          >
-            {{ $t('ui.s5') }}
-          </router-link>
+    <div
+      v-for="(slide, index) in heroSlides"
+      :key="slide"
+      class="hero-slide"
+      :class="{
+        active: activeSlide === index,
+        outgoing: previousSlide === index
+      }"
+    >
+      <img
+        :src="slide"
+        alt=""
+        :fetchpriority="index === 0 ? 'high' : 'auto'"
+        decoding="async"
+      />
+    </div>
 
-          <router-link
-            v-else
-            :to="{ name: 'my-profile' }"
-            class="secondary-link"
-          >
-            {{ $t('ui.s6') }}
-          </router-link>
-        </div>
-      </div>
-    </section>
+  </div>
+
+  <!-- Forest-green gradient overlay -->
+
+  <div class="hero-overlay" aria-hidden="true"></div>
+
+  <!-- Existing homepage content -->
+
+  <div class="hero-content">
+
+    <span class="hero-eyebrow">
+      {{ $t('ui.s0') }}
+    </span>
+
+    <h1>
+      {{ $t('ui.s1') }}
+      <br />
+      <span>{{ $t('ui.s2') }}</span>
+    </h1>
+
+    <p>
+      {{ $t('ui.s3') }}
+    </p>
+
+    <div class="hero-actions">
+
+      <router-link
+        :to="{ name: 'product-catalog' }"
+        class="primary-link"
+      >
+        {{ $t('ui.s4') }}
+        <ArrowUpRight :size="20" />
+      </router-link>
+
+      <router-link
+        v-if="!authStore.isAuthenticated"
+        :to="{ name: 'register' }"
+        class="secondary-link join-link"
+      >
+        {{ $t('ui.s5') }}
+      </router-link>
+
+      <router-link
+        v-else
+        :to="{ name: 'my-profile' }"
+        class="secondary-link"
+      >
+        {{ $t('ui.s6') }}
+      </router-link>
+
+    </div>
+
+  </div>
+
+  <!-- Slideshow navigation -->
+
+  <div class="hero-slide-controls">
+
+    <button
+      v-for="(slide, index) in heroSlides"
+      :key="index"
+      type="button"
+      class="hero-slide-dot"
+      :class="{ active: activeSlide === index }"
+      :aria-label="slideLabel(index)"
+      :aria-pressed="activeSlide === index"
+      @click="goToSlide(index)"
+    >
+      <span></span>
+    </button>
+
+    <span class="slide-control-divider"></span>
+
+    <button
+      type="button"
+      class="hero-play-button"
+      :aria-label="pauseLabel"
+      :title="pauseLabel"
+      @click="toggleSlideshow"
+    >
+      <Play v-if="isPaused" :size="16" />
+      <Pause v-else :size="16" />
+    </button>
+
+  </div>
+
+</section>
+
 
     <!-- =====================================
          MARKETPLACE SEARCH
@@ -231,9 +304,17 @@
   </div>
 </template>
 
+
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import {
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount
+} from 'vue'
+
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 
 import {
   ArrowRight,
@@ -248,19 +329,200 @@ import {
   Package,
   Leaf,
   Truck,
-  Repeat
+  Repeat,
+  Play,
+  Pause
 } from 'lucide-vue-next'
 
 import { useAuthStore } from '@/features/auth/stores/authStore'
 import { productApi } from '@/features/product/api/productApi'
 import ProductGrid from '@/features/product/components/ProductGrid.vue'
 
-// Router and authentication
+// ========================================
+// SLIDESHOW IMAGE IMPORTS
+// ========================================
+
+import slideshow1 from '@/assets/images/slideshow1.png'
+import slideshow2 from '@/assets/images/slideshow2.png'
+import slideshow3 from '@/assets/images/slideshow3.png'
+import slideshow4 from '@/assets/images/slideshow4.png'
+import slideshow5 from '@/assets/images/slideshow5.png'
+import slideshow6 from '@/assets/images/slideshow6.png'
+import slideshow7 from '@/assets/images/slideshow7.png'
+
+// ========================================
+// ROUTER, AUTHENTICATION AND LANGUAGE
+// ========================================
 
 const router = useRouter()
 const authStore = useAuthStore()
+const { locale } = useI18n()
 
-// Reactive state
+// ========================================
+// SLIDESHOW CONFIGURATION
+// ========================================
+
+const heroSlides = [
+  slideshow1,
+  slideshow2,
+  slideshow3,
+  slideshow4,
+  slideshow5,
+  slideshow6,
+  slideshow7
+]
+
+const SLIDE_DURATION = 8000
+const TRANSITION_DURATION = 1800
+
+const activeSlide = ref(0)
+const previousSlide = ref(-1)
+const isPaused = ref(false)
+const isTransitioning = ref(false)
+
+let slideshowTimer = null
+let transitionTimer = null
+let motionPreference = null
+
+// ========================================
+// SLIDESHOW LOCALIZATION
+// ========================================
+
+function slideLabel(index) {
+  return locale.value === 'zh-CN'
+    ? `显示第 ${index + 1} 张幻灯片`
+    : `Show slide ${index + 1}`
+}
+
+const pauseLabel = computed(() => {
+  if (locale.value === 'zh-CN') {
+    return isPaused.value
+      ? '播放幻灯片'
+      : '暂停幻灯片'
+  }
+
+  return isPaused.value
+    ? 'Play slideshow'
+    : 'Pause slideshow'
+})
+
+// ========================================
+// SLIDESHOW NAVIGATION
+// ========================================
+
+function changeSlide(index) {
+  if (
+    index === activeSlide.value ||
+    index < 0 ||
+    index >= heroSlides.length ||
+    isTransitioning.value
+  ) {
+    return
+  }
+
+  clearTimeout(transitionTimer)
+
+  previousSlide.value = activeSlide.value
+  activeSlide.value = index
+
+  if (motionPreference?.matches) {
+    previousSlide.value = -1
+    return
+  }
+
+  isTransitioning.value = true
+
+  transitionTimer = setTimeout(() => {
+    previousSlide.value = -1
+    isTransitioning.value = false
+  }, TRANSITION_DURATION)
+}
+
+function nextSlide() {
+  const next =
+    (activeSlide.value + 1) % heroSlides.length
+
+  changeSlide(next)
+}
+
+function goToSlide(index) {
+  changeSlide(index)
+
+  if (!isPaused.value) {
+    startSlideshow()
+  }
+}
+
+// ========================================
+// SLIDESHOW TIMER
+// ========================================
+
+function stopSlideshow() {
+  clearInterval(slideshowTimer)
+  slideshowTimer = null
+}
+
+function startSlideshow() {
+  stopSlideshow()
+
+  if (
+    isPaused.value ||
+    document.hidden ||
+    motionPreference?.matches
+  ) {
+    return
+  }
+
+  slideshowTimer = setInterval(() => {
+    nextSlide()
+  }, SLIDE_DURATION)
+}
+
+// ========================================
+// PLAY AND PAUSE
+// ========================================
+
+function toggleSlideshow() {
+  isPaused.value = !isPaused.value
+
+  if (isPaused.value) {
+    stopSlideshow()
+  } else {
+    startSlideshow()
+  }
+}
+
+// ========================================
+// BROWSER VISIBILITY
+// ========================================
+
+function handleVisibilityChange() {
+  if (document.hidden) {
+    stopSlideshow()
+  } else {
+    startSlideshow()
+  }
+}
+
+// ========================================
+// REDUCED MOTION ACCESSIBILITY
+// ========================================
+
+function handleMotionPreference(event) {
+  if (event.matches) {
+    isPaused.value = true
+
+    stopSlideshow()
+    clearTimeout(transitionTimer)
+
+    previousSlide.value = -1
+    isTransitioning.value = false
+  }
+}
+
+// ========================================
+// MARKETPLACE REACTIVE STATE
+// ========================================
 
 const searchKeyword = ref('')
 const products = ref([])
@@ -269,7 +531,9 @@ const error = ref(null)
 
 let requestVersion = 0
 
-// Marketplace categories
+// ========================================
+// MARKETPLACE CATEGORIES
+// ========================================
 
 const categories = [
   { name: 'Electronics', icon: Laptop },
@@ -281,7 +545,9 @@ const categories = [
   { name: 'Other', icon: Package }
 ]
 
-// Marketplace benefits
+// ========================================
+// MARKETPLACE BENEFITS
+// ========================================
 
 const benefits = [
   {
@@ -301,7 +567,9 @@ const benefits = [
   }
 ]
 
-// Load marketplace products
+// ========================================
+// LOAD MARKETPLACE PRODUCTS
+// ========================================
 
 async function loadProducts() {
   const version = ++requestVersion
@@ -322,11 +590,14 @@ async function loadProducts() {
     }
 
     products.value = result.items
+
   } catch (err) {
     if (version !== requestVersion) return
 
     products.value = []
-    error.value = err?.message || 'Unable to load products'
+    error.value =
+      err?.message || 'Unable to load products'
+
   } finally {
     if (version === requestVersion) {
       loading.value = false
@@ -334,7 +605,9 @@ async function loadProducts() {
   }
 }
 
-// Marketplace search
+// ========================================
+// MARKETPLACE SEARCH
+// ========================================
 
 function searchMarketplace() {
   const keyword = searchKeyword.value.trim()
@@ -345,14 +618,50 @@ function searchMarketplace() {
   })
 }
 
-// Lifecycle hooks
+// ========================================
+// COMPONENT LIFECYCLE
+// ========================================
 
-onMounted(loadProducts)
+onMounted(() => {
+  loadProducts()
+
+  motionPreference = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  )
+
+  isPaused.value = motionPreference.matches
+
+  motionPreference.addEventListener(
+    'change',
+    handleMotionPreference
+  )
+
+  document.addEventListener(
+    'visibilitychange',
+    handleVisibilityChange
+  )
+
+  startSlideshow()
+})
 
 onBeforeUnmount(() => {
   requestVersion++
+
+  stopSlideshow()
+  clearTimeout(transitionTimer)
+
+  document.removeEventListener(
+    'visibilitychange',
+    handleVisibilityChange
+  )
+
+  motionPreference?.removeEventListener(
+    'change',
+    handleMotionPreference
+  )
 })
 </script>
+
 
 <style scoped>
 
@@ -376,54 +685,120 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   box-sizing: border-box;
+
   min-height: 570px;
   padding: 70px;
+
   overflow: hidden;
   border-radius: 24px;
-  background: #142d23;
+
+  background: #10271e;
   color: #fffef8;
 }
 
-/* Photographic background */
+/* ========================================
+   CINEMATIC BACKGROUND SLIDESHOW
+   ======================================== */
 
 .hero-background {
   position: absolute;
   inset: 0;
   z-index: -2;
+
+  overflow: hidden;
   pointer-events: none;
 
-  background-image: url('@/assets/images/marketplace-hero.png');
-  background-size: cover;
-  background-position: center right;
-  background-repeat: no-repeat;
-
-  animation: hero-background-motion
-    24s ease-in-out infinite alternate;
+  background: #10271e;
 }
 
-/* Cinematic forest-green overlay */
+/* Individual slideshow layer */
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+
+  opacity: 0;
+  z-index: 0;
+
+  overflow: hidden;
+  pointer-events: none;
+
+  transition: opacity 1.8s ease-in-out;
+}
+
+/* Previous slide remains visible
+   underneath the incoming slide */
+
+.hero-slide.outgoing {
+  opacity: 1;
+  z-index: 1;
+}
+
+/* Currently active slide */
+
+.hero-slide.active {
+  opacity: 1;
+  z-index: 2;
+}
+
+/* Background photograph */
+
+.hero-slide img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center right;
+
+  transform: scale(1);
+  transform-origin: 75% center;
+}
+
+/* Cinematic zoom animation */
+
+.hero-slide.active img,
+.hero-slide.outgoing img {
+  animation: slideshow-zoom 12s linear both;
+}
+
+/* Pause background movement */
+
+.slideshow-paused .hero-slide img {
+  animation-play-state: paused;
+}
+
+/* ========================================
+   CINEMATIC FOREST-GREEN OVERLAY
+   ======================================== */
 
 .hero-overlay {
   position: absolute;
   inset: 0;
+
   z-index: -1;
   pointer-events: none;
 
   background: linear-gradient(
     90deg,
-    rgba(15, 39, 29, 0.98) 0%,
-    rgba(15, 39, 29, 0.90) 20%,
-    rgba(15, 39, 29, 0.65) 42%,
-    rgba(15, 39, 29, 0.22) 70%,
-    rgba(15, 39, 29, 0.05) 100%
+    rgba(16, 39, 30, 0.98) 0%,
+    rgba(16, 39, 30, 0.94) 15%,
+    rgba(16, 39, 30, 0.78) 35%,
+    rgba(16, 39, 30, 0.48) 55%,
+    rgba(16, 39, 30, 0.15) 75%,
+    rgba(16, 39, 30, 0.00) 100%
   );
 }
 
-/* Hero content */
+/* ========================================
+   HERO CONTENT
+   ======================================== */
 
 .hero-content {
   position: relative;
   z-index: 1;
+
   max-width: 650px;
 }
 
@@ -431,7 +806,9 @@ onBeforeUnmount(() => {
 
 .hero-eyebrow {
   display: inline-block;
+
   color: #e8f2ae;
+
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -444,6 +821,7 @@ onBeforeUnmount(() => {
 
 .hero-content h1 {
   margin: 24px 0;
+
   color: #fffef8;
 
   font-family: 'Cormorant Garamond', Georgia, serif;
@@ -459,6 +837,7 @@ onBeforeUnmount(() => {
 
 .hero-content h1 span {
   color: #e8f2ae;
+
   font-style: italic;
   font-weight: 500;
 }
@@ -468,7 +847,9 @@ onBeforeUnmount(() => {
 .hero-content p {
   max-width: 480px;
   margin: 28px 0 0;
+
   color: rgba(255, 254, 248, 0.94);
+
   font-size: 18px;
   line-height: 1.7;
 
@@ -481,10 +862,154 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+
   gap: 14px;
   margin-top: 30px;
 
   animation: hero-reveal 1s 0.45s ease both;
+}
+
+/* ========================================
+   SLIDESHOW NAVIGATION CONTROLS
+   ======================================== */
+
+.hero-slide-controls {
+  position: absolute;
+
+  right: 32px;
+  bottom: 48px;
+
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+  padding: 9px 14px;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+
+  background: rgba(16, 39, 30, 0.78);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+
+  animation: hero-reveal 1s 0.6s ease both;
+}
+
+/* Slide indicator buttons */
+
+.hero-slide-dot {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 25px;
+  height: 30px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 999px;
+
+  background: transparent;
+
+  cursor: pointer;
+}
+
+/* Inactive slide indicator */
+
+.hero-slide-dot span {
+  display: block;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.55);
+
+  transition:
+    width 0.35s ease,
+    background 0.35s ease,
+    transform 0.35s ease;
+}
+
+/* Active slide indicator */
+
+.hero-slide-dot.active span {
+  width: 22px;
+
+  background: #e8f2ae;
+
+  box-shadow: 0 0 10px rgba(232, 242, 174, 0.15);
+}
+
+/* Slide indicator hover */
+
+.hero-slide-dot:hover span {
+  background: #e8f2ae;
+  transform: scale(1.1);
+}
+
+/* Control divider */
+
+.slide-control-divider {
+  flex-shrink: 0;
+
+  width: 1px;
+  height: 18px;
+
+  margin: 0 5px;
+
+  background: rgba(255, 255, 255, 0.20);
+}
+
+/* Play and pause button */
+
+.hero-play-button {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 30px;
+  height: 30px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #e8f2ae;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.hero-play-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hero-play-button:active {
+  transform: scale(0.92);
+}
+
+/* Slideshow keyboard accessibility */
+
+.hero-slide-dot:focus-visible,
+.hero-play-button:focus-visible {
+  outline: 2px solid #e8f2ae;
+  outline-offset: 3px;
 }
 
 /* ========================================
@@ -496,10 +1021,13 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   gap: 10px;
   padding: 14px 22px;
+
   border: 1px solid transparent;
   border-radius: var(--tx-radius-md, 12px);
+
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -523,6 +1051,7 @@ onBeforeUnmount(() => {
 
 .secondary-link {
   border-color: var(--tx-border);
+
   background: var(--tx-surface-white);
   color: var(--tx-text-primary);
 }
@@ -538,7 +1067,9 @@ onBeforeUnmount(() => {
 .hero-actions .primary-link,
 .hero-actions .secondary-link {
   padding: 17px 24px;
+
   border-radius: 999px;
+
   font-size: 16px;
   font-weight: 700;
 }
@@ -553,6 +1084,7 @@ onBeforeUnmount(() => {
 .hero-actions .primary-link:hover {
   background: #f3f9d2;
   color: #183c31;
+
   transform: translateY(-3px);
 
   box-shadow: 0 8px 24px
@@ -563,16 +1095,19 @@ onBeforeUnmount(() => {
 
 .hero-actions .secondary-link {
   background: transparent;
+
   border-color: rgba(255, 254, 248, 0.45);
+
   color: #fffef8;
 }
 
 .hero-actions .secondary-link:hover {
   background: rgba(255, 254, 248, 0.12);
+
   transform: translateY(-3px);
 }
 
-/* Join TetraXchange — Soft Lime */
+/* Join TetraXchange button */
 
 .hero-actions .join-link {
   color: #e8f2ae;
@@ -609,12 +1144,17 @@ onBeforeUnmount(() => {
 .home-search {
   position: relative;
   z-index: 3;
+
   max-width: 900px;
+
   margin: -28px auto 0;
   padding: 18px;
+
   border: 1px solid var(--tx-border);
   border-radius: var(--tx-radius-lg);
+
   background: var(--tx-surface-white);
+
   box-shadow: 0 10px 30px rgba(89, 70, 56, 0.08);
 }
 
@@ -644,6 +1184,7 @@ onBeforeUnmount(() => {
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
+
   gap: 18px;
   margin-bottom: 28px;
 }
@@ -651,8 +1192,11 @@ onBeforeUnmount(() => {
 .section-eyebrow {
   display: inline-flex;
   align-items: center;
+
   gap: 8px;
+
   color: var(--tx-accent);
+
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.5px;
@@ -662,7 +1206,9 @@ onBeforeUnmount(() => {
 .section-heading h2,
 .community-banner h2 {
   margin: 10px 0;
+
   color: var(--tx-text-primary);
+
   font-family: var(--tx-font-heading);
   font-size: clamp(26px, 3vw, 36px);
   font-weight: 600;
@@ -671,7 +1217,9 @@ onBeforeUnmount(() => {
 .section-heading p,
 .community-banner p {
   margin: 0;
+
   color: var(--tx-text-muted);
+
   font-size: 14px;
   line-height: 1.7;
 }
@@ -679,11 +1227,15 @@ onBeforeUnmount(() => {
 .section-link {
   display: inline-flex;
   align-items: center;
+
   gap: 8px;
+
   color: var(--tx-action);
+
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+
   transition: gap 0.2s ease;
 }
 
@@ -697,7 +1249,9 @@ onBeforeUnmount(() => {
 
 .category-grid {
   display: grid;
+
   grid-template-columns: repeat(7, minmax(0, 1fr));
+
   gap: 16px;
 }
 
@@ -706,13 +1260,18 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   gap: 15px;
+
   min-height: 150px;
   padding: 20px 12px;
+
   border: 1px solid var(--tx-border);
   border-radius: 17px;
+
   background: var(--tx-surface-white);
   color: var(--tx-text-primary);
+
   font-size: 13px;
   font-weight: 600;
   text-align: center;
@@ -726,16 +1285,21 @@ onBeforeUnmount(() => {
 
 .category-card:hover {
   transform: translateY(-5px);
+
   border-color: var(--tx-accent);
+
   box-shadow: 0 10px 25px rgba(24, 60, 49, 0.08);
 }
 
 .category-icon {
   display: grid;
   place-items: center;
+
   width: 62px;
   height: 62px;
+
   border-radius: 50%;
+
   background: var(--tx-surface);
   color: var(--tx-accent);
 
@@ -748,6 +1312,7 @@ onBeforeUnmount(() => {
 .category-card:hover .category-icon {
   background: #e8f2ae;
   color: #183c31;
+
   transform: scale(1.08);
 }
 
@@ -757,41 +1322,55 @@ onBeforeUnmount(() => {
 
 .benefits-section {
   display: grid;
+
   grid-template-columns: repeat(3, 1fr);
+
   gap: 24px;
+
   margin-top: 64px;
   padding: 32px;
+
   border: 1px solid var(--tx-border);
   border-radius: var(--tx-radius-lg);
+
   background: var(--tx-surface-white);
 }
 
 .benefit-card {
   display: flex;
   align-items: center;
+
   gap: 16px;
 }
 
 .benefit-icon {
   display: grid;
   place-items: center;
+
   flex-shrink: 0;
+
   width: 56px;
   height: 56px;
+
   border-radius: var(--tx-radius-md);
+
   background: var(--tx-surface);
   color: var(--tx-accent);
 }
 
 .benefit-card h3 {
   margin: 0 0 7px;
+
   color: var(--tx-text-primary);
+
   font-size: 15px;
 }
 
 .benefit-card p {
   margin: 0;
+
   color: var(--tx-text-muted);
+
   font-size: 12px;
   line-height: 1.6;
 }
@@ -804,10 +1383,14 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+
   gap: 24px;
+
   margin-top: 48px;
   padding: 40px;
+
   border-radius: var(--tx-radius-xl);
+
   background: var(--tx-surface);
 }
 
@@ -821,13 +1404,13 @@ onBeforeUnmount(() => {
 
 /* Slow photographic zoom */
 
-@keyframes hero-background-motion {
+@keyframes slideshow-zoom {
   from {
     transform: scale(1);
   }
 
   to {
-    transform: scale(1.12) translateX(-1.5%);
+    transform: scale(1.09);
   }
 }
 
@@ -852,14 +1435,21 @@ onBeforeUnmount(() => {
    ======================================== */
 
 @media (max-width: 1100px) {
+
   .marketplace-hero {
     min-height: 540px;
-    padding: 50px;
+    padding: 50px 50px 90px;
   }
 
   .category-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .hero-slide-controls {
+    right: 26px;
+    bottom: 42px;
+  }
+
 }
 
 /* ========================================
@@ -867,21 +1457,33 @@ onBeforeUnmount(() => {
    ======================================== */
 
 @media (max-width: 850px) {
+
   .marketplace-hero {
     min-height: 520px;
-    padding: 40px;
+    padding: 40px 40px 100px;
   }
 
   .hero-content {
     max-width: 550px;
   }
 
+  .hero-slide img {
+    object-position: 70% center;
+  }
+
   .hero-overlay {
     background: linear-gradient(
       90deg,
-      rgba(15, 39, 29, 0.95),
-      rgba(15, 39, 29, 0.45)
+      rgba(16, 39, 30, 0.96) 0%,
+      rgba(16, 39, 30, 0.85) 25%,
+      rgba(16, 39, 30, 0.60) 55%,
+      rgba(16, 39, 30, 0.25) 100%
     );
+  }
+
+  .hero-slide-controls {
+    right: 22px;
+    bottom: 42px;
   }
 
   .benefits-section {
@@ -892,6 +1494,7 @@ onBeforeUnmount(() => {
     flex-direction: column;
     align-items: flex-start;
   }
+
 }
 
 /* ========================================
@@ -899,26 +1502,36 @@ onBeforeUnmount(() => {
    ======================================== */
 
 @media (max-width: 600px) {
+
   .marketplace-home {
     padding: 16px 16px 40px;
   }
 
   .marketplace-hero {
     min-height: 500px;
-    padding: 32px 24px 50px;
+
+    padding: 32px 24px 110px;
+
     border-radius: 18px;
   }
 
-  .hero-background {
-    background-position: 65% center;
+  .hero-slide img {
+    object-position: 65% center;
+    transform-origin: center;
   }
 
   .hero-overlay {
     background: linear-gradient(
       90deg,
-      rgba(15, 39, 29, 0.94),
-      rgba(15, 39, 29, 0.60)
+      rgba(16, 39, 30, 0.94) 0%,
+      rgba(16, 39, 30, 0.82) 35%,
+      rgba(16, 39, 30, 0.55) 100%
     );
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
   }
 
   .hero-eyebrow {
@@ -932,6 +1545,7 @@ onBeforeUnmount(() => {
 
   .hero-content p {
     margin-top: 20px;
+
     font-size: 15px;
   }
 
@@ -943,8 +1557,49 @@ onBeforeUnmount(() => {
   .hero-actions .primary-link,
   .hero-actions .secondary-link {
     padding: 15px 20px;
+
     font-size: 14px;
   }
+
+  /* Center slideshow controls on mobile */
+
+  .hero-slide-controls {
+    right: auto;
+    left: 50%;
+    bottom: 40px;
+
+    transform: translateX(-50%);
+
+    gap: 2px;
+    padding: 6px 10px;
+
+    animation: none;
+  }
+
+  .hero-slide-dot {
+    width: 23px;
+    height: 28px;
+  }
+
+  .hero-slide-dot span {
+    width: 6px;
+    height: 6px;
+  }
+
+  .hero-slide-dot.active span {
+    width: 18px;
+  }
+
+  .hero-play-button {
+    width: 26px;
+    height: 26px;
+  }
+
+  .slide-control-divider {
+    margin: 0 3px;
+  }
+
+  /* Marketplace search */
 
   .home-search {
     margin: -20px 10px 0;
@@ -955,6 +1610,8 @@ onBeforeUnmount(() => {
     flex-direction: column;
   }
 
+  /* Product categories */
+
   .category-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -963,14 +1620,55 @@ onBeforeUnmount(() => {
     margin-top: 40px;
   }
 
+  /* Marketplace benefits */
+
   .benefits-section {
     margin-top: 40px;
     padding: 24px;
   }
 
+  /* Community banner */
+
   .community-banner {
     padding: 24px;
   }
+
+}
+
+/* ========================================
+   SMALL MOBILE RESPONSIVENESS
+   ======================================== */
+
+@media (max-width: 380px) {
+
+  .marketplace-home {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .marketplace-hero {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(38px, 11vw, 46px);
+  }
+
+  .hero-slide-controls {
+    gap: 1px;
+    padding: 6px 8px;
+  }
+
+  .hero-slide-dot {
+    width: 20px;
+    height: 26px;
+  }
+
+  .hero-slide-dot.active span {
+    width: 16px;
+  }
+
 }
 
 /* ========================================
@@ -978,14 +1676,28 @@ onBeforeUnmount(() => {
    ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero-background,
+  .hero-slide img,
+  .hero-slide.active img,
+  .hero-slide.outgoing img,
   .hero-eyebrow,
   .hero-content h1,
   .hero-content p,
-  .hero-actions {
+  .hero-actions,
+  .hero-slide-controls {
     animation: none;
   }
 
+  .hero-slide img,
+  .hero-slide.active img,
+  .hero-slide.outgoing img {
+    transform: none;
+  }
+
+  .hero-slide,
+  .hero-slide-dot span,
+  .hero-play-button,
   .primary-link,
   .secondary-link,
   .section-link,
@@ -996,9 +1708,13 @@ onBeforeUnmount(() => {
 
   .hero-actions a:hover,
   .category-card:hover,
-  .category-card:hover .category-icon {
+  .category-card:hover .category-icon,
+  .hero-slide-dot:hover span,
+  .hero-play-button:active {
     transform: none;
   }
+
 }
 
 </style>
+

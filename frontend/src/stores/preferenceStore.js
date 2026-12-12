@@ -34,14 +34,22 @@ let systemMediaQuery = null
 let systemThemeListener = null
 
 export const usePreferenceStore = defineStore('preferences', {
+
   state: () => ({
     ...readPreferences(),
+
     systemDark: window.matchMedia(
       '(prefers-color-scheme: dark)'
-    ).matches
+    ).matches,
+
+    // Temporary route-based theme override.
+    // Never saved to localStorage.
+    forceLightTheme: false
   }),
 
   getters: {
+
+    // User's actual preferred theme
     resolvedTheme: state => {
       if (state.theme === 'system') {
         return state.systemDark ? 'dark' : 'light'
@@ -50,14 +58,22 @@ export const usePreferenceStore = defineStore('preferences', {
       return state.theme
     },
 
+    // Theme currently displayed by the application
+    effectiveTheme() {
+      return this.forceLightTheme
+        ? 'light'
+        : this.resolvedTheme
+    },
+
     isDark() {
-      return this.resolvedTheme === 'dark'
+      return this.effectiveTheme === 'dark'
     },
 
     isChinese: state => state.language === 'zh-CN'
   },
 
   actions: {
+
     initialize() {
       this.dispose()
 
@@ -81,6 +97,20 @@ export const usePreferenceStore = defineStore('preferences', {
       this.applyLanguage()
     },
 
+    // ========================================
+    // ROUTE-BASED THEME OVERRIDE
+    // ========================================
+
+    setForceLightTheme(enabled) {
+      this.forceLightTheme = Boolean(enabled)
+
+      this.applyTheme()
+    },
+
+    // ========================================
+    // USER THEME PREFERENCES
+    // ========================================
+
     setTheme(theme) {
       if (!VALID_THEMES.includes(theme)) return
 
@@ -99,19 +129,32 @@ export const usePreferenceStore = defineStore('preferences', {
       this.persist()
     },
 
+    // ========================================
+    // APPLY EFFECTIVE THEME
+    // ========================================
+
     applyTheme() {
       const root = document.documentElement
+      const theme = this.effectiveTheme
 
-      root.classList.toggle('dark', this.isDark)
-      root.dataset.theme = this.resolvedTheme
-      root.style.colorScheme = this.resolvedTheme
+      root.classList.toggle(
+        'dark',
+        theme === 'dark'
+      )
+
+      root.dataset.theme = theme
+      root.style.colorScheme = theme
     },
 
-      applyLanguage() {
-        i18n.global.locale.value = this.language
+    applyLanguage() {
+      i18n.global.locale.value = this.language
 
-        document.documentElement.lang = this.language
-      },
+      document.documentElement.lang = this.language
+    },
+
+    // ========================================
+    // SAVE USER PREFERENCES
+    // ========================================
 
     persist() {
       try {

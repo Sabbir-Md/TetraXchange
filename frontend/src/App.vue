@@ -79,10 +79,39 @@ const orderStore = useOrderStore()
 const tradeStore = useTradeStore()
 const reviewStore = useReviewStore()
 
+
 const preferenceStore = usePreferenceStore()
 
+// ========================================
+// AUTHENTICATION PAGE APPEARANCE
+// ========================================
+
+const isAuthPage = computed(() =>
+  ['login', 'register'].includes(route.name)
+)
+
+// Always display authentication pages
+// using the original light theme.
+
+watch(
+  isAuthPage,
+
+  enabled => {
+    preferenceStore.setForceLightTheme(enabled)
+  },
+
+  {
+    immediate: true,
+    flush: 'sync'
+  }
+)
+
+// ========================================
+// AUTHENTICATION PAGE LANGUAGE
+// ========================================
+
 const elementLocale = computed(() => {
-  if (['login', 'register'].includes(route.name)) {
+  if (isAuthPage.value) {
     return en
   }
 
