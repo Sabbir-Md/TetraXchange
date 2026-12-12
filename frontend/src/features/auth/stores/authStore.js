@@ -1,3 +1,4 @@
+
 import { defineStore } from 'pinia'
 import { authApi } from '../api/authApi'
 
@@ -6,11 +7,13 @@ const SESSION_KEY = 'tetraxchange.auth.session'
 let expirationTimer = null
 
 // ========================================
-// Restore existing session
+// Restore Existing Session
 // ========================================
 
 function restoreSession() {
+
   try {
+
     const stored = sessionStorage.getItem(SESSION_KEY)
 
     if (!stored) return null
@@ -23,16 +26,21 @@ function restoreSession() {
       !Number.isFinite(session.expiresAt) ||
       session.expiresAt <= Date.now()
     ) {
+
       sessionStorage.removeItem(SESSION_KEY)
 
       return null
+
     }
 
     return session
 
   } catch {
+
     return null
+
   }
+
 }
 
 // ========================================
@@ -46,10 +54,15 @@ export const useAuthStore = defineStore('auth', {
   // ========================================
 
   state: () => ({
+
     session: restoreSession(),
+
     loading: false,
+
     error: null,
+
     sessionVersion: 0
+
   }),
 
   // ========================================
@@ -74,23 +87,31 @@ export const useAuthStore = defineStore('auth', {
       state.session?.identity?.role || null,
 
     isAuthenticated: state => Boolean(
+
       state.session?.accessToken &&
       state.session.expiresAt > Date.now()
+
     ),
 
     isAdmin() {
+
       return this.isAuthenticated &&
         this.role === 'ADMIN'
+
     },
 
     isBuyer() {
+
       return this.isAuthenticated &&
         this.role === 'BUYER'
+
     },
 
     isSeller() {
+
       return this.isAuthenticated &&
         this.role === 'SELLER'
+
     }
 
   },
@@ -101,7 +122,10 @@ export const useAuthStore = defineStore('auth', {
 
   actions: {
 
-    // Register a new identity
+    // ========================================
+    // Register a New Identity
+    // ========================================
+
     async register(request) {
 
       if (this.loading) return false
@@ -120,8 +144,10 @@ export const useAuthStore = defineStore('auth', {
       } catch (error) {
 
         if (version === this.sessionVersion) {
+
           this.error =
             error.message || 'Registration failed'
+
         }
 
         return false
@@ -129,14 +155,19 @@ export const useAuthStore = defineStore('auth', {
       } finally {
 
         if (version === this.sessionVersion) {
+
           this.loading = false
+
         }
 
       }
 
     },
 
-    // Authenticate identity
+    // ========================================
+    // Authenticate Identity
+    // ========================================
+
     async login(request) {
 
       if (this.loading) return false
@@ -153,7 +184,9 @@ export const useAuthStore = defineStore('auth', {
         const result = await authApi.login(request)
 
         if (version !== this.sessionVersion) {
+
           return false
+
         }
 
         if (
@@ -162,9 +195,11 @@ export const useAuthStore = defineStore('auth', {
           !Number.isFinite(result.expiresIn) ||
           result.expiresIn <= 0
         ) {
+
           throw new Error(
             'Invalid authentication response'
           )
+
         }
 
         const session = {
@@ -175,10 +210,15 @@ export const useAuthStore = defineStore('auth', {
             Date.now() + result.expiresIn * 1000,
 
           identity: {
+
             id: result.id,
+
             username: result.username,
+
             email: result.email,
+
             role: result.role
+
           }
 
         }
@@ -210,56 +250,323 @@ export const useAuthStore = defineStore('auth', {
       } finally {
 
         if (version === this.sessionVersion) {
+
           this.loading = false
+
         }
 
       }
 
     },
 
-    // Validate the current session
+    // ========================================
+    // Change Authenticated User's Username
+    // ========================================
+
+    async changeUsername(request) {
+
+      if (this.loading) return false
+
+      if (!this.checkExpiration()) {
+
+        this.error = 'Please sign in first'
+
+        return false
+
+      }
+
+      // Validate request before calling the API.
+
+      const newUsername =
+        typeof request?.newUsername === 'string'
+          ? request.newUsername.trim()
+          : ''
+
+      const currentPassword =
+        request?.currentPassword
+
+      if (
+        !/^[a-zA-Z0-9_]{3,50}$/.test(newUsername)
+      ) {
+
+        this.error =
+          'Username must contain 3–50 letters, numbers or underscores'
+
+        return false
+
+      }
+
+      if (newUsername === this.username) {
+
+        this.error =
+          'Choose a different username'
+
+        return false
+
+      }
+
+      if (
+        typeof currentPassword !== 'string' ||
+        !currentPassword.trim()
+      ) {
+
+        this.error =
+          'Current password is required'
+
+        return false
+
+      }
+
+      if (
+        new TextEncoder()
+          .encode(currentPassword).length > 72
+      ) {
+
+        this.error =
+          'Current password exceeds the allowed length'
+
+        return false
+
+      }
+
+      const version = this.sessionVersion
+
+      const identityId = this.identityId
+
+      this.loading = true
+
+      this.error = null
+
+      try {
+
+        // Request username change from Identity Service.
+
+        const result =
+          await authApi.changeUsername({
+
+            newUsername,
+
+            currentPassword
+
+          })
+
+        // Ignore responses belonging to an old session.
+
+        if (version !== this.sessionVersion) {
+
+          return false
+
+        }
+
+        if (!this.checkExpiration()) {
+
+          this.error =
+            'Your session expired. Please sign in again.'
+
+          return false
+
+        }
+
+        // Validate the replacement authentication response.
+
+        if (
+          typeof result?.accessToken !== 'string' ||
+          !result.accessToken ||
+          result.id !== identityId ||
+          result.username !== newUsername ||
+          !Number.isFinite(result.expiresIn) ||
+          result.expiresIn <= 0
+        ) {
+
+          this.logout()
+
+          this.error =
+            'Invalid authentication response. Please sign in again.'
+
+          return false
+
+        }
+
+        // Construct the updated authentication session.
+
+        const updatedSession = {
+
+          accessToken: result.accessToken,
+
+          expiresAt:
+            Date.now() + result.expiresIn * 1000,
+
+          identity: {
+
+            ...this.session.identity,
+
+            id: result.id,
+
+            username: result.username,
+
+            email:
+              result.email ??
+              this.session.identity.email,
+
+            role:
+              result.role ??
+              this.session.identity.role
+
+          }
+
+        }
+
+        // Persist the replacement JWT.
+        // The Axios interceptor reads from sessionStorage.
+
+        try {
+
+          sessionStorage.setItem(
+
+            SESSION_KEY,
+
+            JSON.stringify(updatedSession)
+
+          )
+
+        } catch {
+
+          this.logout()
+
+          this.error =
+            'Username changed, but the new session could not be saved. Please sign in again.'
+
+          return false
+
+        }
+
+        // Update the reactive authentication state.
+
+        this.session = updatedSession
+
+        // Invalidate asynchronous requests associated
+        // with the previous authentication session.
+
+        this.sessionVersion++
+
+        this.loading = false
+
+        this.error = null
+
+        // Schedule expiration using the new JWT lifetime.
+
+        this.scheduleExpiration()
+
+        return true
+
+      } catch (error) {
+
+        if (version !== this.sessionVersion) {
+
+          return false
+
+        }
+
+        if (error.status === 401) {
+
+          this.logout()
+
+          this.error =
+            'Authentication expired. Please sign in again.'
+
+          return false
+
+        }
+
+        this.error =
+          error.message ||
+          'Unable to change username'
+
+        return false
+
+      } finally {
+
+        if (version === this.sessionVersion) {
+
+          this.loading = false
+
+        }
+
+      }
+
+    },
+
+    // ========================================
+    // Validate Current Session
+    // ========================================
+
     async validateSession() {
 
       if (
         !this.session?.accessToken ||
         this.session.expiresAt <= Date.now()
       ) {
+
         this.logout()
 
         return false
+
       }
 
       const version = this.sessionVersion
+
+      const token = this.accessToken
 
       try {
 
         const identity =
           await authApi.getCurrentIdentity()
 
-        if (version !== this.sessionVersion) {
+        // Prevent outdated requests from replacing
+        // a newly authenticated session.
+
+        if (
+          version !== this.sessionVersion ||
+          token !== this.accessToken
+        ) {
+
           return false
+
         }
 
         if (identity?.id !== this.identityId) {
+
           this.logout()
 
           return false
+
         }
 
-        if (this.session.expiresAt <= Date.now()) {
+        if (
+          !this.session ||
+          this.session.expiresAt <= Date.now()
+        ) {
+
           this.logout()
 
           return false
+
         }
 
         const updatedSession = {
+
           ...this.session,
+
           identity
+
         }
 
         sessionStorage.setItem(
+
           SESSION_KEY,
+
           JSON.stringify(updatedSession)
+
         )
 
         this.session = updatedSession
@@ -270,19 +577,27 @@ export const useAuthStore = defineStore('auth', {
 
       } catch (error) {
 
-        if (version !== this.sessionVersion) {
+        if (
+          version !== this.sessionVersion ||
+          token !== this.accessToken
+        ) {
+
           return false
+
         }
 
         if (
           error.status === 401 ||
           error.status === 403
         ) {
+
           this.logout()
+
         }
 
         this.error =
-          error.message || 'Session validation failed'
+          error.message ||
+          'Session validation failed'
 
         return false
 
@@ -290,12 +605,18 @@ export const useAuthStore = defineStore('auth', {
 
     },
 
-    // End authentication session
+    // ========================================
+    // End Authentication Session
+    // ========================================
+
     logout() {
 
       if (expirationTimer !== null) {
+
         clearTimeout(expirationTimer)
+
         expirationTimer = null
+
       }
 
       try {
@@ -304,31 +625,45 @@ export const useAuthStore = defineStore('auth', {
 
       } catch {
 
-        // Clear in-memory session even if storage fails
+        // Clear in-memory session even
+        // if browser storage is unavailable.
 
       }
 
       this.session = null
+
       this.loading = false
+
       this.error = null
+
+      // Invalidate all previous session requests.
 
       this.sessionVersion++
 
     },
 
-    // Clear authentication errors
+    // ========================================
+    // Clear Authentication Errors
+    // ========================================
+
     clearError() {
 
       this.error = null
 
     },
 
-    // Schedule automatic session expiration
+    // ========================================
+    // Schedule Automatic Session Expiration
+    // ========================================
+
     scheduleExpiration() {
 
       if (expirationTimer !== null) {
+
         clearTimeout(expirationTimer)
+
         expirationTimer = null
+
       }
 
       if (!this.session) return
@@ -337,9 +672,11 @@ export const useAuthStore = defineStore('auth', {
         this.session.expiresAt - Date.now()
 
       if (remaining <= 0) {
+
         this.logout()
 
         return
+
       }
 
       expirationTimer = setTimeout(() => {
@@ -350,15 +687,20 @@ export const useAuthStore = defineStore('auth', {
 
     },
 
-    // Check current session expiration
+    // ========================================
+    // Check Current Session Expiration
+    // ========================================
+
     checkExpiration() {
 
       if (!this.session) return false
 
       if (this.session.expiresAt <= Date.now()) {
+
         this.logout()
 
         return false
+
       }
 
       this.scheduleExpiration()

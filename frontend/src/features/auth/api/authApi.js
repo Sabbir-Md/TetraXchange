@@ -1,3 +1,4 @@
+
 import apiClient from '@/services/api/client'
 
 export const authApi = {
@@ -20,6 +21,16 @@ export const authApi = {
   // Retrieve own identity by ID
   getIdentityById(id) {
     return apiClient.get(`/identity/Find/${id}`)
+  },
+
+  // Change authenticated user's username
+  changeUsername(request) {
+    return apiClient.put('/identity/username', request)
+  },
+
+  // Change authenticated user's password
+  changePassword(request) {
+    return apiClient.put('/identity/password', request)
   }
 
 }

@@ -1,5 +1,4 @@
 package com.tetraxchange.identity.service.impl;
-
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.tetraxchange.common.Identity;
 import com.tetraxchange.identity.dto.request.LoginRequest;
@@ -7,9 +6,8 @@ import com.tetraxchange.identity.dto.request.RegisterRequest;
 import com.tetraxchange.identity.dto.response.IdentityResponse;
 import com.tetraxchange.identity.mapper.IdentityMapper;
 import com.tetraxchange.identity.service.IIdentityService;
-
+import com.tetraxchange.identity.dto.request.ChangeUsernameRequest;
 import jakarta.annotation.Resource;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -19,7 +17,6 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -238,6 +235,229 @@ public class IdentityServiceImpl
                 .set(Identity::getPassword, passwordEncoder.encode(newPassword)).update();
         if (!updated) throw new ResponseStatusException(HttpStatus.CONFLICT, "Password changed concurrently; try again");
     }
+
+
+// ========================================
+// CHANGE USERNAME
+// ========================================
+
+    @Override
+    @Transactional
+    public IdentityResponse changeUsername(
+            Integer id,
+            ChangeUsernameRequest request
+    ) {
+
+        // ========================================
+        // VALIDATE AUTHENTICATED IDENTITY
+        // ========================================
+
+        if (id == null || id <= 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid authenticated identity"
+            );
+        }
+
+        // ========================================
+        // VALIDATE REQUEST
+        // ========================================
+
+        if (request == null) {
+
+            throw badRequest(
+                    "Username change request is required"
+            );
+        }
+
+        if (
+                request.getNewUsername() == null ||
+                        !USERNAME_PATTERN.matcher(
+                                request.getNewUsername().trim()
+                        ).matches()
+        ) {
+
+            throw badRequest(
+                    "Username must contain 3-50 letters, " +
+                            "numbers or underscores"
+            );
+        }
+
+        String newUsername =
+                request.getNewUsername().trim();
+
+        String currentPassword =
+                request.getCurrentPassword();
+
+        if (
+                currentPassword == null ||
+                        currentPassword.isBlank() ||
+                        currentPassword.getBytes(
+                                StandardCharsets.UTF_8
+                        ).length > 72
+        ) {
+
+            throw badRequest(
+                    "A valid current password is required"
+            );
+        }
+
+        // ========================================
+        // LOCK CURRENT IDENTITY
+        // ========================================
+
+        Identity identity =
+                baseMapper.lockIdentity(id);
+
+        if (
+                identity == null ||
+                        !Boolean.TRUE.equals(identity.getIsActive())
+        ) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Account unavailable"
+            );
+        }
+
+        // ========================================
+        // VERIFY CURRENT PASSWORD
+        // ========================================
+
+        if (
+                !passwordEncoder.matches(
+                        currentPassword,
+                        identity.getPassword()
+                )
+        ) {
+
+            throw badRequest(
+                    "Current password is incorrect"
+            );
+        }
+
+        // ========================================
+        // REJECT UNCHANGED USERNAME
+        // ========================================
+
+        if (
+                newUsername.equals(
+                        identity.getUsername()
+                )
+        ) {
+
+            throw badRequest(
+                    "New username must be different " +
+                            "from your current username"
+            );
+        }
+
+        // ========================================
+        // VERIFY USER PROFILE EXISTS
+        // ========================================
+
+        if (baseMapper.countUserProfile(id) != 1) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Complete your user profile before " +
+                            "changing your username"
+            );
+        }
+
+        // ========================================
+        // CHECK USERNAME AVAILABILITY
+        // ========================================
+
+        Long existingCount = lambdaQuery()
+
+                .eq(
+                        Identity::getUsername,
+                        newUsername
+                )
+
+                .ne(
+                        Identity::getId,
+                        id
+                )
+
+                .count();
+
+        if (existingCount > 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Username is already taken"
+            );
+        }
+
+        // ========================================
+        // UPDATE BOTH DATABASE TABLES
+        // ========================================
+
+        try {
+
+            int identityUpdated =
+                    baseMapper.updateIdentityUsername(
+                            id,
+                            newUsername
+                    );
+
+            if (identityUpdated != 1) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Unable to update identity username"
+                );
+            }
+
+            int profileUpdated =
+                    baseMapper.updateProfileUsername(
+                            id,
+                            newUsername
+                    );
+
+            if (profileUpdated != 1) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Unable to synchronize profile username"
+                );
+            }
+
+        } catch (DuplicateKeyException exception) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Username is already taken"
+            );
+        }
+
+        // ========================================
+        // UPDATE IN-MEMORY IDENTITY
+        // ========================================
+
+        identity.setUsername(newUsername);
+
+        // ========================================
+        // GENERATE UPDATED AUTHENTICATION TOKEN
+        // ========================================
+
+        IdentityResponse response =
+                toIdentityResponse(identity);
+
+        response.setAccessToken(
+                generateToken(identity)
+        );
+
+        response.setTokenType("Bearer");
+
+        response.setExpiresIn(expiration);
+
+        return response;
+    }
+
 
     private String generateToken(Identity identity) {
 
