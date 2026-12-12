@@ -5,13 +5,13 @@
 
       <div>
         <span class="eyebrow">
-          Your marketplace activity
+          {{ $t('batchAccount.s78') }}
         </span>
 
-        <h1>My Reviews</h1>
+        <h1>{{ $t('batchAccount.s79') }}</h1>
 
         <p>
-          Manage your feedback and share your shopping experiences.
+          {{ $t('batchAccount.s80') }}
         </p>
       </div>
 
@@ -20,7 +20,7 @@
         class="orders-link"
       >
         <ShoppingBag :size="18" />
-        My purchases
+        {{ $t('batchAccount.s81') }}
       </router-link>
 
     </header>
@@ -30,19 +30,19 @@
       <div class="stat-card">
         <MessageSquare :size="24" />
         <strong>{{ reviewStore.totalReviews }}</strong>
-        <span>Total loaded reviews</span>
+        <span>{{ $t('batchAccount.s82') }}</span>
       </div>
 
       <div class="stat-card">
         <Star :size="24" />
         <strong>{{ reviewStore.averageRating.toFixed(1) }}</strong>
-        <span>Average rating</span>
+        <span>{{ $t('batchAccount.s83') }}</span>
       </div>
 
       <div class="stat-card">
         <ShieldCheck :size="24" />
         <strong>{{ verifiedCount }}</strong>
-        <span>Verified purchases</span>
+        <span>{{ $t('batchAccount.s84') }}</span>
       </div>
 
     </div>
@@ -55,13 +55,13 @@
         <input
           v-model="keyword"
           type="search"
-          placeholder="Search your reviews..."
-          aria-label="Search your reviews"
+          :placeholder="$t('batchAccount.s89')"
+          :aria-label="$t('batchAccount.s90')"
         />
       </div>
 
-      <select v-model="ratingFilter" aria-label="Filter by rating">
-        <option :value="0">All ratings</option>
+      <select v-model="ratingFilter" :aria-label="$t('batchAccount.s91')">
+        <option :value="0">{{ $t('batchAccount.s85') }}</option>
 
         <option
           v-for="star in [5, 4, 3, 2, 1]"
@@ -79,7 +79,7 @@
         @click="loadReviews"
       >
         <RefreshCw :size="18" />
-        Refresh
+        {{ $t('batchAccount.s3') }}
       </button>
 
     </div>
@@ -91,7 +91,7 @@
     <div v-else-if="loadError" class="state-panel empty-state">
       <AlertCircle :size="36" />
 
-      <h3>Unable to load reviews</h3>
+      <h3>{{ $t('batchAccount.s86') }}</h3>
 
       <p>{{ loadError }}</p>
 
@@ -100,7 +100,7 @@
         class="primary-button"
         @click="loadReviews"
       >
-        Try again
+        {{ $t('batchAccount.s87') }}
       </button>
     </div>
 
@@ -141,7 +141,7 @@
         :to="{ name: 'my-orders', query: { tab: 'purchases' } }"
         class="primary-button"
       >
-        View my purchases
+        {{ $t('batchAccount.s88') }}
       </router-link>
 
     </div>
