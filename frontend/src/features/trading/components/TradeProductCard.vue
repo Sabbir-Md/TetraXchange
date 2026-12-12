@@ -101,7 +101,7 @@ const formattedPrice = computed(() => {
                     v-if="!product"
                     class="product-category"
                 >
-                    Product details unavailable
+                    {{ $t('batchAiAdmin.s99') }}
                 </span>
             </div>
         </div>
