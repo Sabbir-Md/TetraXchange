@@ -612,12 +612,18 @@ router.beforeEach(async to => {
 // ========================================
 
 function updateBrowserTitle(route) {
-  const title = route.meta.titleKey
-    ? i18n.global.t(route.meta.titleKey)
-    : route.meta.title
-  document.title = title ? `${title} | TetraXchange` : 'TetraXchange'
-}
+  const englishOnly = ['login', 'register']
+    .includes(route.name)
 
+  const title = englishOnly
+    ? route.meta.title
+    : route.meta.titleKey
+      ? i18n.global.t(route.meta.titleKey)
+      : route.meta.title
+
+  document.title = title
+    ? `${title} | TetraXchange` : 'TetraXchange'
+}
 router.afterEach((to, from, failure) => {
   if (!failure) updateBrowserTitle(to)
 })

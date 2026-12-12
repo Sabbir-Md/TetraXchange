@@ -7,7 +7,7 @@
     :to="{ name: 'register' }"
     class="tx-auth-toplink"
   >
-    {{ $t('batchAuthMarket.s0') }}
+    {{ t('batchAuthMarket.s0') }}
   </router-link>
 </header>
 
@@ -18,11 +18,11 @@
         <span v-for="(petal, index) in petals" :key="index" class="tx-sakura-petal" :style="petal" />
       </div>
       <div class="tx-auth-story">
-        <span class="tx-auth-eyebrow">{{ $t('batchAuthMarket.s1') }}</span>
-        <h1>{{ $t('batchAuthMarket.s2') }}<br /><em>{{ $t('batchAuthMarket.s3') }}</em></h1>
-        <p>{{ $t('batchAuthMarket.s4') }}</p>
+        <span class="tx-auth-eyebrow">{{ t('batchAuthMarket.s1') }}</span>
+        <h1>{{ t('batchAuthMarket.s2') }}<br /><em>{{ t('batchAuthMarket.s3') }}</em></h1>
+        <p>{{ t('batchAuthMarket.s4') }}</p>
       </div>
-      <div class="tx-auth-swap"><RefreshCw :size="30" /><div><strong>{{ $t('batchAuthMarket.s5') }}</strong><small>{{ $t('batchAuthMarket.s6') }}</small></div></div>
+      <div class="tx-auth-swap"><RefreshCw :size="30" /><div><strong>{{ t('batchAuthMarket.s5') }}</strong><small>{{ t('batchAuthMarket.s6') }}</small></div></div>
     </aside>
 
     <main class="tx-auth-content">
@@ -32,13 +32,13 @@
 
 
         <span class="tx-auth-eyebrow">
-          {{ $t('batchAuthMarket.s7') }}
+          {{ t('batchAuthMarket.s7') }}
         </span>
 
-        <h2>{{ $t('batchAuthMarket.s8') }}</h2>
+        <h2>{{ t('batchAuthMarket.s8') }}</h2>
 
         <p class="tx-auth-subtitle">
-          {{ $t('batchAuthMarket.s9') }}
+          {{ t('batchAuthMarket.s9') }}
         </p>
 
         <el-alert
@@ -61,25 +61,25 @@
         >
 
           <el-form-item
-            :label="$t('batchAuthMarket.s10')"
+            :label="t('batchAuthMarket.s10')"
             prop="usernameOrEmail"
           >
             <el-input
               v-model="form.usernameOrEmail"
-              :placeholder="$t('batchAuthMarket.s11')"
+              :placeholder="t('batchAuthMarket.s11')"
               autocomplete="username"
               maxlength="254"
             />
           </el-form-item>
 
           <el-form-item
-            :label="$t('batchAuthMarket.s12')"
+            :label="t('batchAuthMarket.s12')"
             prop="password"
           >
             <el-input
               v-model="form.password"
               type="password"
-              :placeholder="$t('batchAuthMarket.s13')"
+              :placeholder="t('batchAuthMarket.s13')"
               autocomplete="current-password"
               show-password
             />
@@ -91,20 +91,20 @@
             :loading="submitting"
             class="tx-auth-submit"
           >
-            {{ $t('batchAuthMarket.s14') }}
+            {{ t('batchAuthMarket.s14') }}
           </el-button>
 
         </el-form>
 
         <p class="tx-auth-footer">
 
-          {{ $t('batchAuthMarket.s15') }}
+          {{ t('batchAuthMarket.s15') }}
 
           <router-link
             :to="{ name: 'register' }"
             class="tx-auth-link"
           >
-            {{ $t('batchAuthMarket.s16') }}
+            {{ t('batchAuthMarket.s16') }}
           </router-link>
 
         </p>
@@ -120,6 +120,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import englishMessages from '@/i18n/locales/en.json'
 
 import {
   Leaf,
@@ -140,6 +141,12 @@ const petals = Array.from({ length: 20 }, (_, i) => ({
   '--petal-drift': (45 + (i * 19) % 100) + 'px'
 }))
 
+function t(key) {
+  return key
+    .split('.')
+    .reduce((value, part) => value?.[part], englishMessages)
+    ?.replaceAll("{'@'}", '@') ?? key
+}
 const router = useRouter()
 
 const authStore = useAuthStore()

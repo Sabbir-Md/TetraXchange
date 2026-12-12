@@ -10,7 +10,7 @@
     :to="{ name: 'login' }"
     class="tx-auth-toplink"
   >
-    {{ $t('batchAuthMarket.s14') }}
+    {{ t('batchAuthMarket.s14') }}
   </router-link>
 </header>
 
@@ -42,17 +42,17 @@
       <!-- Showcase typography -->
       <div class="tx-auth-story">
         <span class="tx-auth-eyebrow">
-          {{ $t('batchAuthMarket.s1') }}
+          {{ t('batchAuthMarket.s1') }}
         </span>
 
         <h1>
-          {{ $t('batchAuthMarket.s17') }}
+          {{ t('batchAuthMarket.s17') }}
           <br />
-          <em>{{ $t('batchAuthMarket.s18') }}</em>
+          <em>{{ t('batchAuthMarket.s18') }}</em>
         </h1>
 
         <p>
-          {{ $t('batchAuthMarket.s4') }}
+          {{ t('batchAuthMarket.s4') }}
         </p>
       </div>
 
@@ -61,8 +61,8 @@
         <RefreshCw :size="30" />
 
         <div>
-          <strong>{{ $t('batchAuthMarket.s5') }}</strong>
-          <small>{{ $t('batchAuthMarket.s6') }}</small>
+          <strong>{{ t('batchAuthMarket.s5') }}</strong>
+          <small>{{ t('batchAuthMarket.s6') }}</small>
         </div>
       </div>
 
@@ -73,13 +73,13 @@
       <section class="tx-auth-card">
 
         <span class="tx-auth-eyebrow">
-          {{ $t('batchAuthMarket.s7') }}
+          {{ t('batchAuthMarket.s7') }}
         </span>
 
-        <h2>{{ $t('batchAuthMarket.s19') }}</h2>
+        <h2>{{ t('batchAuthMarket.s19') }}</h2>
 
         <p class="tx-auth-subtitle">
-          {{ $t('batchAuthMarket.s20') }}
+          {{ t('batchAuthMarket.s20') }}
         </p>
 
         <!-- Error notification -->
@@ -105,12 +105,12 @@
 
           <!-- Username -->
           <el-form-item
-            :label="$t('batchAuthMarket.s21')"
+            :label="t('batchAuthMarket.s21')"
             prop="username"
           >
             <el-input
               v-model="form.username"
-              :placeholder="$t('batchAuthMarket.s22')"
+              :placeholder="t('batchAuthMarket.s22')"
               autocomplete="username"
               maxlength="50"
             />
@@ -118,12 +118,12 @@
 
           <!-- Email address -->
           <el-form-item
-            :label="$t('batchAuthMarket.s23')"
+            :label="t('batchAuthMarket.s23')"
             prop="email"
           >
             <el-input
               v-model="form.email"
-              :placeholder="$t('batchAuthMarket.s24')"
+              :placeholder="t('batchAuthMarket.s24')"
               autocomplete="email"
               maxlength="254"
             />
@@ -131,13 +131,13 @@
 
           <!-- Password -->
           <el-form-item
-            :label="$t('batchAuthMarket.s12')"
+            :label="t('batchAuthMarket.s12')"
             prop="password"
           >
             <el-input
               v-model="form.password"
               type="password"
-              :placeholder="$t('batchAuthMarket.s25')"
+              :placeholder="t('batchAuthMarket.s25')"
               autocomplete="new-password"
               show-password
             />
@@ -145,13 +145,13 @@
 
           <!-- Confirm password -->
           <el-form-item
-            :label="$t('batchAuthMarket.s26')"
+            :label="t('batchAuthMarket.s26')"
             prop="confirmPassword"
           >
             <el-input
               v-model="form.confirmPassword"
               type="password"
-              :placeholder="$t('batchAuthMarket.s27')"
+              :placeholder="t('batchAuthMarket.s27')"
               autocomplete="new-password"
               show-password
             />
@@ -159,7 +159,7 @@
 
           <!-- Account type -->
           <el-form-item
-            :label="$t('batchAuthMarket.s28')"
+            :label="t('batchAuthMarket.s28')"
             prop="role"
           >
             <el-radio-group
@@ -171,7 +171,7 @@
                 value="BUYER"
                 border
               >
-                {{ $t('batchAuthMarket.s29') }}
+                {{ t('batchAuthMarket.s29') }}
               </el-radio>
 
               <el-radio
@@ -179,7 +179,7 @@
                 value="SELLER"
                 border
               >
-                {{ $t('batchAuthMarket.s30') }}
+                {{ t('batchAuthMarket.s30') }}
               </el-radio>
             </el-radio-group>
           </el-form-item>
@@ -191,20 +191,20 @@
             :loading="submitting"
             class="tx-auth-submit"
           >
-            {{ $t('batchAuthMarket.s0') }}
+            {{ t('batchAuthMarket.s0') }}
           </el-button>
 
         </el-form>
 
         <!-- Existing account -->
         <p class="tx-auth-footer">
-          {{ $t('batchAuthMarket.s31') }}
+          {{ t('batchAuthMarket.s31') }}
 
           <router-link
             :to="{ name: 'login' }"
             class="tx-auth-link"
           >
-            {{ $t('batchAuthMarket.s32') }}
+            {{ t('batchAuthMarket.s32') }}
           </router-link>
         </p>
 
@@ -218,6 +218,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import englishMessages from '@/i18n/locales/en.json'
 
 import {
   Leaf,
@@ -229,6 +230,13 @@ import { useAccountStore } from '@/features/user/stores/accountStore'
 
 import '@/styles/auth.css'
 import BrandLogo from '@/components/BrandLogo.vue'
+
+function t(key) {
+  return key
+    .split('.')
+    .reduce((value, part) => value?.[part], englishMessages)
+    ?.replaceAll("{'@'}", '@') ?? key
+}
 
 // ========================================
 // ROUTER AND STORES

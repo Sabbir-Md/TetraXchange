@@ -81,9 +81,13 @@ const reviewStore = useReviewStore()
 
 const preferenceStore = usePreferenceStore()
 
-const elementLocale = computed(() =>
-  preferenceStore.isChinese ? zhCn : en
-)
+const elementLocale = computed(() => {
+  if (['login', 'register'].includes(route.name)) {
+    return en
+  }
+
+  return preferenceStore.isChinese ? zhCn : en
+})
 
 // ========================================
 // Authentication session synchronization
