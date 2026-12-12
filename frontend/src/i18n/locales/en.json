@@ -1,4 +1,3 @@
-
 {
   "common": {
     "search": "Search",
@@ -213,5 +212,63 @@
     "copy": "Copy",
     "history": "History",
     "newChat": "New Chat"
+  },
+  "ui": {
+    "s0": "THE SECONDHAND MARKETPLACE",
+    "s1": "Good things",
+    "s2": "go around.",
+    "s3": "Find something worth keeping. Sell or swap what you're ready to pass on.",
+    "s4": "Browse the market",
+    "s5": "Join TetraXchange",
+    "s6": "My Account",
+    "s7": "Find your next great discovery...",
+    "s8": "Search Marketplace",
+    "s9": "Find what you need",
+    "s10": "Explore by category",
+    "s11": "Discover something for every part of your life.",
+    "s12": "Find your next favorite",
+    "s13": "Discover our marketplace",
+    "s14": "Explore products from the TetraXchange community.",
+    "s15": "View all products",
+    "s16": "Great finds are on their way",
+    "s17": "New product listings will appear here when sellers publish them.",
+    "s18": "Browse Marketplace",
+    "s19": "Make more possible",
+    "s20": "Good products deserve a second life.",
+    "s21": "Turn unused items into new opportunities with TetraXchange.",
+    "s22": "Get Started",
+    "s23": "Cash on Delivery",
+    "s24": "Pay when your order arrives.",
+    "s25": "Shop Sustainably",
+    "s26": "Give useful products a second life.",
+    "s27": "Buy, Sell & Exchange",
+    "s28": "More possibilities in one marketplace.",
+    "s29": "Electronics",
+    "s30": "Fashion",
+    "s31": "Home & Living",
+    "s32": "Books & Education",
+    "s33": "Sports & Outdoors",
+    "s34": "Accessories",
+    "s35": "Other",
+    "s36": "Better finds. Less waste. More possibilities.",
+    "s37": "Sustainable Shopping",
+    "s38": "© {year} TetraXchange. All rights reserved."
+  },
+  "categoryLabels": {
+    "Electronics": "Electronics",
+    "Fashion": "Fashion",
+    "Home & Living": "Home & Living",
+    "Books & Education": "Books & Education",
+    "Sports & Outdoors": "Sports & Outdoors",
+    "Accessories": "Accessories",
+    "Other": "Other"
+  },
+  "benefitLabels": {
+    "Cash on Delivery": "Cash on Delivery",
+    "Pay when your order arrives.": "Pay when your order arrives.",
+    "Shop Sustainably": "Shop Sustainably",
+    "Give useful products a second life.": "Give useful products a second life.",
+    "Buy, Sell & Exchange": "Buy, Sell & Exchange",
+    "More possibilities in one marketplace.": "More possibilities in one marketplace."
   }
 }

@@ -9,19 +9,19 @@
         </router-link>
 
         <p>
-          Better finds. Less waste. More possibilities.
+          {{ $t('ui.s36') }}
         </p>
       </div>
 
       <div class="footer-features">
         <div class="footer-feature">
           <Leaf :size="18" />
-          <span>Sustainable Shopping</span>
+          <span>{{ $t('ui.s37') }}</span>
         </div>
 
         <div class="footer-feature">
           <Truck :size="18" />
-          <span>Cash on Delivery</span>
+          <span>{{ $t('ui.s23') }}</span>
         </div>
       </div>
 
@@ -29,8 +29,7 @@
 
     <div class="footer-bottom">
       <p>
-        © {{ currentYear }} TetraXchange.
-        All rights reserved.
+        {{ $t('ui.s38', { year: currentYear }) }}
       </p>
     </div>
   </footer>

@@ -12,18 +12,17 @@
 
       <div class="hero-content">
         <span class="hero-eyebrow">
-          THE SECONDHAND MARKETPLACE
+          {{ $t('ui.s0') }}
         </span>
 
         <h1>
-          Good things
+          {{ $t('ui.s1') }}
           <br />
-          <span>go around.</span>
+          <span>{{ $t('ui.s2') }}</span>
         </h1>
 
         <p>
-          Find something worth keeping. Sell or swap what
-          you're ready to pass on.
+          {{ $t('ui.s3') }}
         </p>
 
         <div class="hero-actions">
@@ -31,7 +30,7 @@
             :to="{ name: 'product-catalog' }"
             class="primary-link"
           >
-            Browse the market
+            {{ $t('ui.s4') }}
             <ArrowUpRight :size="20" />
           </router-link>
 
@@ -40,7 +39,7 @@
             :to="{ name: 'register' }"
             class="secondary-link join-link"
           >
-            Join TetraXchange
+            {{ $t('ui.s5') }}
           </router-link>
 
           <router-link
@@ -48,7 +47,7 @@
             :to="{ name: 'my-profile' }"
             class="secondary-link"
           >
-            My Account
+            {{ $t('ui.s6') }}
           </router-link>
         </div>
       </div>
@@ -62,7 +61,7 @@
       <form @submit.prevent="searchMarketplace">
         <el-input
           v-model="searchKeyword"
-          placeholder="Find your next great discovery..."
+          :placeholder="$t('ui.s7')"
           size="large"
           clearable
           maxlength="150"
@@ -77,7 +76,7 @@
           size="large"
           native-type="submit"
         >
-          Search Marketplace
+          {{ $t('ui.s8') }}
         </el-button>
       </form>
     </section>
@@ -90,13 +89,13 @@
       <div class="section-heading">
         <div>
           <span class="section-eyebrow">
-            Find what you need
+            {{ $t('ui.s9') }}
           </span>
 
-          <h2>Explore by category</h2>
+          <h2>{{ $t('ui.s10') }}</h2>
 
           <p>
-            Discover something for every part of your life.
+            {{ $t('ui.s11') }}
           </p>
         </div>
       </div>
@@ -119,7 +118,7 @@
             />
           </div>
 
-          <span>{{ category.name }}</span>
+          <span>{{ $t('categoryLabels.' + category.name) }}</span>
         </router-link>
       </div>
     </section>
@@ -132,13 +131,13 @@
       <div class="section-heading">
         <div>
           <span class="section-eyebrow">
-            Find your next favorite
+            {{ $t('ui.s12') }}
           </span>
 
-          <h2>Discover our marketplace</h2>
+          <h2>{{ $t('ui.s13') }}</h2>
 
           <p>
-            Explore products from the TetraXchange community.
+            {{ $t('ui.s14') }}
           </p>
         </div>
 
@@ -146,7 +145,7 @@
           :to="{ name: 'product-catalog' }"
           class="section-link"
         >
-          View all products
+          {{ $t('ui.s15') }}
           <ArrowRight :size="17" />
         </router-link>
       </div>
@@ -156,8 +155,8 @@
         :loading="loading"
         :error="error"
         :skeleton-count="4"
-        empty-title="Great finds are on their way"
-        empty-description="New product listings will appear here when sellers publish them."
+        :empty-title="$t('ui.s16')"
+        :empty-description="$t('ui.s17')"
         @retry="loadProducts"
       >
         <template #empty-action>
@@ -165,7 +164,7 @@
             :to="{ name: 'product-catalog' }"
             class="secondary-link"
           >
-            Browse Marketplace
+            {{ $t('ui.s18') }}
           </router-link>
         </template>
       </ProductGrid>
@@ -190,8 +189,8 @@
         </div>
 
         <div>
-          <h3>{{ benefit.title }}</h3>
-          <p>{{ benefit.description }}</p>
+          <h3>{{ $t('benefitLabels.' + benefit.title) }}</h3>
+          <p>{{ $t('benefitLabels.' + benefit.description) }}</p>
         </div>
       </div>
     </section>
@@ -203,16 +202,15 @@
     <section class="community-banner">
       <div>
         <span class="section-eyebrow">
-          Make more possible
+          {{ $t('ui.s19') }}
         </span>
 
         <h2>
-          Good products deserve a second life.
+          {{ $t('ui.s20') }}
         </h2>
 
         <p>
-          Turn unused items into new opportunities
-          with TetraXchange.
+          {{ $t('ui.s21') }}
         </p>
       </div>
 
@@ -224,7 +222,7 @@
         }"
         class="primary-link"
       >
-        {{ authStore.isAuthenticated ? 'My Account' : 'Get Started' }}
+        {{ authStore.isAuthenticated ? $t('ui.s6') : $t('ui.s22') }}
 
         <ArrowRight :size="18" />
       </router-link>
