@@ -4,9 +4,9 @@
 
     <header class="page-heading">
       <div>
-        <span class="eyebrow">Your marketplace activity</span>
-        <h1>My Orders</h1>
-        <p>Manage your purchases and marketplace sales.</p>
+        <span class="eyebrow">{{ $t('batchOrder.s32') }}</span>
+        <h1>{{ $t('batchOrder.s33') }}</h1>
+        <p>{{ $t('batchOrder.s34') }}</p>
         <div class="order-sync-indicator">
   <span
     class="sync-dot"
@@ -27,7 +27,7 @@
         @click="loadOrders"
       >
         <RefreshCw :size="16" />
-        &nbsp; Refresh
+        &nbsp; {{ $t('batchOrder.s76') }}
       </el-button>
     </header>
 
@@ -35,19 +35,19 @@
 
       <div class="stat-card">
         <ShoppingBag :size="24" />
-        <span>Total orders</span>
+        <span>{{ $t('batchOrder.s35') }}</span>
         <strong>{{ orderStore.totalOrders }}</strong>
       </div>
 
       <div class="stat-card">
         <Truck :size="24" />
-        <span>In progress</span>
+        <span>{{ $t('batchOrder.s36') }}</span>
         <strong>{{ orderStore.activeOrders }}</strong>
       </div>
 
       <div class="stat-card">
         <CircleCheck :size="24" />
-        <span>Completed</span>
+        <span>{{ $t('batchOrder.s37') }}</span>
         <strong>{{ orderStore.completedOrders }}</strong>
       </div>
 
@@ -62,7 +62,7 @@
           @click="changeMode('purchases')"
         >
           <ShoppingBag :size="17" />
-          My Purchases
+          {{ $t('batchOrder.s38') }}
         </button>
 
         <button
@@ -72,7 +72,7 @@
           @click="changeMode('sales')"
         >
           <Store :size="17" />
-          My Sales
+          {{ $t('batchOrder.s39') }}
         </button>
       </div>
 
@@ -80,16 +80,16 @@
 
         <el-input
           v-model="keyword"
-          placeholder="Search orders..."
+          :placeholder="$t('batchOrder.s46')"
           clearable
         />
 
         <el-select
           v-model="statusFilter"
-          placeholder="All statuses"
+          :placeholder="$t('batchOrder.s47')"
           style="width: 160px"
         >
-          <el-option label="All statuses" value="" />
+          <el-option :label="$t('batchOrder.s47')" value="" />
 
           <el-option
             v-for="status in statuses"
@@ -118,7 +118,7 @@
           show-icon
         >
           <template #title>
-            Review information is temporarily unavailable.
+            {{ $t('batchOrder.s40') }}
           </template>
 
           <p>{{ reviewLoadError }}</p>
@@ -128,7 +128,7 @@
             :loading="reviewStore.loading"
             @click="loadOrderReviews"
           >
-            Retry
+            {{ $t('batchOrder.s41') }}
           </el-button>
         </el-alert>
 
@@ -147,7 +147,7 @@
     >
       <PackageOpen :size="52" />
 
-      <h2>No orders found</h2>
+      <h2>{{ $t('batchOrder.s42') }}</h2>
 
       <p>
         {{
@@ -161,7 +161,7 @@
         v-if="keyword || statusFilter"
         @click="clearFilters"
       >
-        Clear filters
+        {{ $t('batchOrder.s43') }}
       </el-button>
 
       <el-button
@@ -169,7 +169,7 @@
         type="primary"
         @click="router.push({ name: 'product-catalog' })"
       >
-        Browse marketplace
+        {{ $t('batchOrder.s44') }}
       </el-button>
     </div>
 
@@ -197,8 +197,7 @@
     </div>
 
     <p class="footer-note">
-      Showing up to 100 recent orders.
-      All purchases use Cash on Delivery.
+      {{ $t('batchOrder.s45') }}
     </p>
 
     <!-- Verified purchase review dialog -->
