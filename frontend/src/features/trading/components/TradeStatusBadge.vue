@@ -45,7 +45,7 @@ const current = computed(() =>
         :class="current.className"
     >
         <span class="status-dot"></span>
-        {{ current.label }}
+        {{ $t('tradeLabels.' + current.label) }}
     </span>
 </template>
 
