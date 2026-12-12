@@ -6,13 +6,13 @@
       class="back-link"
     >
       <ArrowLeft :size="18" />
-      Back to My Listings
+      {{ $t('batchProduct.s22') }}
     </router-link>
 
     <header class="page-heading">
-      <span>MANAGE YOUR MARKETPLACE</span>
-      <h1>Edit listing</h1>
-      <p>Update your product information and availability.</p>
+      <span>{{ $t('batchProduct.s26') }}</span>
+      <h1>{{ $t('batchProduct.s27') }}</h1>
+      <p>{{ $t('batchProduct.s28') }}</p>
     </header>
 
     <el-skeleton
@@ -28,12 +28,12 @@
 
       <AlertCircle :size="42" />
 
-      <h2>Unable to load listing</h2>
+      <h2>{{ $t('batchProduct.s29') }}</h2>
 
       <p>{{ loadError }}</p>
 
       <el-button type="primary" @click="loadProduct">
-        Try Again
+        {{ $t('batchProduct.s4') }}
       </el-button>
 
     </section>
