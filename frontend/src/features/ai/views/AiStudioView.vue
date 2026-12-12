@@ -4,14 +4,13 @@
     <section class="studio-heading">
       <div class="studio-label">
         <Sparkles :size="15" />
-        INTELLIGENT MARKETPLACE
+        {{ $t('batchAiAdmin.s0') }}
       </div>
 
-      <h1>Tetra Intelligence</h1>
+      <h1>{{ $t('batchAiAdmin.s1') }}</h1>
 
       <p>
-        Smarter buying, selling and exchanging,
-        powered by artificial intelligence.
+        {{ $t('batchAiAdmin.s2') }}
       </p>
     </section>
 
@@ -20,7 +19,7 @@
       <aside class="studio-sidebar">
 
         <div class="sidebar-label">
-          AI WORKSPACE
+          {{ $t('batchAiAdmin.s3') }}
         </div>
 
         <button
@@ -39,11 +38,10 @@
         <div class="sidebar-note">
           <Sparkles :size="22" />
 
-          <strong>Make smarter decisions</strong>
+          <strong>{{ $t('batchAiAdmin.s4') }}</strong>
 
           <p>
-            AI assistance designed for your
-            everyday marketplace experience.
+            {{ $t('batchAiAdmin.s5') }}
           </p>
         </div>
 
