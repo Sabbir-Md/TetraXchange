@@ -16,7 +16,7 @@ public interface AuctionMapper {
     @Select("SELECT UTC_TIMESTAMP(6)")
     LocalDateTime utcNow();
 
-    @Select("SELECT * FROM auctions WHERE auction_date = #{day}")
+    @Select("SELECT * FROM auctions WHERE auction_date = #{day} ORDER BY CASE WHEN status IN ('JOINING','BIDDING') THEN 0 WHEN status = 'SCHEDULED' THEN 1 ELSE 2 END, starts_at, id LIMIT 1")
     Auction findByDay(LocalDate day);
 
     @Select("SELECT * FROM auctions WHERE id = #{id}")
