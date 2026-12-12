@@ -13,7 +13,7 @@
     <el-result
       v-else-if="accountStore.error"
       icon="error"
-      title="Unable to load profile"
+      :title="$t('batchAccount.s52')"
       :sub-title="accountStore.error"
     >
       <template #extra>
@@ -21,7 +21,7 @@
           type="primary"
           @click="accountStore.fetchProfile()"
         >
-          Try Again
+          {{ $t('batchAccount.s46') }}
         </el-button>
       </template>
     </el-result>
@@ -33,7 +33,7 @@
       <section class="profile-card">
 
         <div class="profile-cover">
-          <span>TETRAXCHANGE COMMUNITY</span>
+          <span>{{ $t('batchAccount.s47') }}</span>
         </div>
 
         <div class="profile-heading">
@@ -54,7 +54,7 @@
             class="edit-button"
           >
             <Pencil :size="16" />
-            <span>Edit Profile</span>
+            <span>{{ $t('batchAccount.s48') }}</span>
           </router-link>
 
         </div>
@@ -66,7 +66,7 @@
 
         <div class="section-heading">
           <UserRound :size="21" />
-          <h2>Personal Information</h2>
+          <h2>{{ $t('batchAccount.s49') }}</h2>
         </div>
 
         <div class="information-grid">
@@ -98,7 +98,7 @@
 
           <div class="field-label">
             <FileText :size="15" />
-            <span>Biography</span>
+            <span>{{ $t('batchAccount.s50') }}</span>
           </div>
 
           <p class="biography">
@@ -120,7 +120,7 @@
         type="primary"
         @click="accountStore.fetchProfile()"
       >
-        Load Profile
+        {{ $t('batchAccount.s51') }}
       </el-button>
     </el-empty>
 

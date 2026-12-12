@@ -1,10 +1,10 @@
 <template>
   <section class="notifications">
-    <header><h1>Notifications</h1><p>Stay updated with your marketplace activity.</p></header>
+    <header><h1>{{ $t('batchAiAdmin.s65') }}</h1><p>{{ $t('batchAiAdmin.s66') }}</p></header>
     <div class="actions">
-      <el-checkbox v-model="unreadOnly" @change="reset">Unread only</el-checkbox>
-      <el-button :disabled="busy" @click="load">Refresh</el-button>
-      <el-button type="primary" :disabled="busy" @click="markAll">Mark all as read</el-button>
+      <el-checkbox v-model="unreadOnly" @change="reset">{{ $t('batchAiAdmin.s67') }}</el-checkbox>
+      <el-button :disabled="busy" @click="load">{{ $t('batchAiAdmin.s18') }}</el-button>
+      <el-button type="primary" :disabled="busy" @click="markAll">{{ $t('batchAiAdmin.s68') }}</el-button>
     </div>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
     <div v-loading="busy">
@@ -13,8 +13,8 @@
         <div><small>{{ item.type.replace(/_/g, ' ') }} · {{ item.createdAt }}</small>
         <h3>{{ item.title }}</h3><p>{{ item.message }}</p></div>
         <div class="actions">
-          <el-button v-if="!item.read" :disabled="busy" @click="mark(item.id)">Mark read</el-button>
-          <el-button type="danger" plain :disabled="busy" @click="remove(item.id)">Delete</el-button>
+          <el-button v-if="!item.read" :disabled="busy" @click="mark(item.id)">{{ $t('batchAiAdmin.s69') }}</el-button>
+          <el-button type="danger" plain :disabled="busy" @click="remove(item.id)">{{ $t('batchAiAdmin.s70') }}</el-button>
         </div>
       </article>
     </div>

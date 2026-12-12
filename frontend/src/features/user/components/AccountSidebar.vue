@@ -2,20 +2,20 @@
   <aside class="account-sidebar">
 
     <div class="sidebar-heading">
-      <h3>My Account</h3>
-      <p>Manage your account</p>
+      <h3>{{ $t('batchAccount.s31') }}</h3>
+      <p>{{ $t('batchAccount.s32') }}</p>
     </div>
 
     <div class="sidebar-divider"></div>
 
     <!-- Account Settings -->
     <p class="sidebar-title">
-      Account Settings
+      {{ $t('batchAccount.s33') }}
     </p>
 
     <nav
       class="sidebar-navigation"
-      aria-label="Account settings"
+      :aria-label="$t('batchAccount.s43')"
     >
 
       <router-link
@@ -25,7 +25,7 @@
       >
         <UserRound :size="19" />
 
-        <span>My Profile</span>
+        <span>{{ $t('batchAccount.s34') }}</span>
 
         <ChevronRight
           :size="15"
@@ -35,7 +35,7 @@
 
       <router-link :to="{ name: 'delivery-addresses' }" class="nav-item">
         <MapPin :size="19" />
-        <span>Addresses</span>
+        <span>{{ $t('batchAccount.s35') }}</span>
         <ChevronRight :size="15" class="nav-arrow" />
       </router-link>
 
@@ -55,12 +55,12 @@
       <div class="sidebar-divider"></div>
 
       <p class="sidebar-title">
-        Seller Workspace
+        {{ $t('batchAccount.s36') }}
       </p>
 
       <nav
         class="sidebar-navigation"
-        aria-label="Seller workspace"
+        :aria-label="$t('batchAccount.s44')"
       >
 
         <router-link
@@ -70,7 +70,7 @@
 
           <Package :size="19" />
 
-          <span>My Listings</span>
+          <span>{{ $t('batchAccount.s37') }}</span>
 
           <ChevronRight
             :size="15"
@@ -86,7 +86,7 @@
 
           <CirclePlus :size="19" />
 
-          <span>Create Listing</span>
+          <span>{{ $t('batchAccount.s38') }}</span>
 
           <ChevronRight
             :size="15"
@@ -103,12 +103,12 @@
     <div class="sidebar-divider"></div>
 
     <p class="sidebar-title">
-      Marketplace
+      {{ $t('batchAccount.s39') }}
     </p>
 
     <nav
       class="sidebar-navigation"
-      aria-label="Marketplace navigation"
+      :aria-label="$t('batchAccount.s45')"
     >
 
       <router-link
@@ -118,7 +118,7 @@
 
         <House :size="19" />
 
-        <span>Home</span>
+        <span>{{ $t('batchAccount.s40') }}</span>
 
         <ChevronRight
           :size="15"
@@ -134,7 +134,7 @@
 
         <ShoppingBag :size="19" />
 
-        <span>Explore Products</span>
+        <span>{{ $t('batchAccount.s41') }}</span>
 
         <ChevronRight
           :size="15"
@@ -149,7 +149,7 @@
 
     <div class="sidebar-footer">
       <ShieldCheck :size="16" />
-      <span>Account management</span>
+      <span>{{ $t('batchAccount.s42') }}</span>
     </div>
 
   </aside>

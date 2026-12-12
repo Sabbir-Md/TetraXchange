@@ -13,14 +13,14 @@
 
       <div class="avatar-information">
 
-        <h3>Your profile picture</h3>
+        <h3>{{ $t('batchProfile.s60') }}</h3>
 
         <p>
-          Personalize your marketplace identity.
+          {{ $t('batchProfile.s61') }}
         </p>
 
         <span>
-          JPG or PNG · Maximum 5 MB
+          {{ $t('batchProfile.s62') }}
         </span>
 
       </div>
@@ -57,7 +57,7 @@
 
       <template v-if="uploading">
 
-        <h4>Uploading your photo...</h4>
+        <h4>{{ $t('batchProfile.s63') }}</h4>
 
         <el-progress
           :percentage="100"
@@ -67,18 +67,18 @@
           class="upload-progress"
         />
 
-        <p>Please wait a moment.</p>
+        <p>{{ $t('batchProfile.s64') }}</p>
 
       </template>
 
       <template v-else>
 
         <h4>
-          Drag and drop your photo here
+          {{ $t('batchProfile.s65') }}
         </h4>
 
         <p>
-          or select an image from your device
+          {{ $t('batchProfile.s66') }}
         </p>
 
         <el-button
@@ -113,13 +113,13 @@
     <!-- External URL separator -->
     <div class="upload-divider">
 
-      <span>OR</span>
+      <span>{{ $t('batchProfile.s67') }}</span>
 
     </div>
 
     <!-- External image URL -->
     <el-form-item
-      label="Image URL"
+      :label="$t('batchProfile.s70')"
       prop="avatarUrl"
     >
 
@@ -158,7 +158,7 @@
 
         <Trash2 :size="16" />
 
-        Remove profile picture
+        {{ $t('batchProfile.s68') }}
 
       </el-button>
 
@@ -170,8 +170,7 @@
       <Info :size="16" />
 
       <span>
-        Your profile picture will be updated
-        when you save your changes.
+        {{ $t('batchProfile.s69') }}
       </span>
 
     </div>

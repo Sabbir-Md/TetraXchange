@@ -5,7 +5,7 @@
     <!-- Header -->
     <header class="topbar">
       <h2>Tetra<span>X</span>change</h2>
-      <span class="header-label">Management Console</span>
+      <span class="header-label">{{ $t('batchAiAdmin.s71') }}</span>
     </header>
 
     <main class="main-content">
@@ -13,10 +13,10 @@
       <!-- Page heading -->
       <section class="page-heading">
         <div>
-          <p class="breadcrumb">Management / Users</p>
-          <h1>User Management</h1>
+          <p class="breadcrumb">{{ $t('batchAiAdmin.s72') }}</p>
+          <h1>{{ $t('batchAiAdmin.s73') }}</h1>
           <p class="muted">
-            Explore TetraXchange marketplace users.
+            {{ $t('batchAiAdmin.s74') }}
           </p>
         </div>
 
@@ -25,20 +25,20 @@
           :loading="userStore.loading"
           @click="loadUsers"
         >
-          Refresh
+          {{ $t('batchAiAdmin.s18') }}
         </el-button>
       </section>
 
       <!-- Statistics -->
       <section class="stats-grid">
         <div class="stat-card">
-          <p>Total Users</p>
+          <p>{{ $t('batchAiAdmin.s75') }}</p>
           <h2>{{ userStore.totalUsers }}</h2>
-          <span class="muted">Marketplace members</span>
+          <span class="muted">{{ $t('batchAiAdmin.s76') }}</span>
         </div>
 
         <div class="stat-card">
-          <p>User Service</p>
+          <p>{{ $t('batchAiAdmin.s77') }}</p>
 
           <h2 :class="connected ? 'online' : 'muted'">
             {{ connected ? 'Connected' : 'Unavailable' }}
@@ -64,11 +64,11 @@
       <section class="table-card">
 
         <div class="table-header">
-          <h2>All Users</h2>
+          <h2>{{ $t('batchAiAdmin.s78') }}</h2>
 
           <el-input
             v-model="search"
-            placeholder="Search users..."
+            :placeholder="$t('batchAiAdmin.s84')"
             clearable
             class="search-input"
           />
@@ -88,7 +88,7 @@
           />
 
           <el-table-column
-            label="User"
+            :label="$t('batchAiAdmin.s85')"
             min-width="230"
           >
             <template #default="{ row }">
@@ -113,13 +113,13 @@
 
           <el-table-column
             prop="bio"
-            label="Biography"
+            :label="$t('batchAiAdmin.s82')"
             min-width="280"
             show-overflow-tooltip
           />
 
           <el-table-column
-            label="Actions"
+            :label="$t('batchAiAdmin.s86')"
             width="240"
           >
             <template #default="{ row }">
@@ -131,7 +131,7 @@
                   @click="viewUser(row.id)"
                 >
                   <Eye :size="15" />
-                  <span>View</span>
+                  <span>{{ $t('batchAiAdmin.s79') }}</span>
                 </el-button>
 
                 <router-link
@@ -142,7 +142,7 @@
                   }"
                 >
                   <UserRound :size="15" />
-                  <span>Profile</span>
+                  <span>{{ $t('batchAiAdmin.s80') }}</span>
                 </router-link>
 
               </div>
@@ -174,7 +174,7 @@
     <!-- User details dialog -->
     <el-dialog
       v-model="dialogVisible"
-      title="User Profile"
+      :title="$t('batchAiAdmin.s87')"
       width="min(480px, 92vw)"
     >
       <div
@@ -209,10 +209,10 @@
           <el-divider />
 
           <div class="profile-info">
-            <label>User ID</label>
+            <label>{{ $t('batchAiAdmin.s81') }}</label>
             <p>{{ selectedUser.id }}</p>
 
-            <label>Biography</label>
+            <label>{{ $t('batchAiAdmin.s82') }}</label>
             <p>
               {{ selectedUser.bio || 'No biography provided.' }}
             </p>
@@ -224,7 +224,7 @@
 
       <template #footer>
         <el-button @click="dialogVisible = false">
-          Close
+          {{ $t('batchAiAdmin.s83') }}
         </el-button>
       </template>
     </el-dialog>

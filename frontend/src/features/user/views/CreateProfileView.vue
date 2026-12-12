@@ -11,38 +11,37 @@
       <div>
 
         <span class="tx-auth-eyebrow">
-          One last step
+          {{ $t('batchProfile.s0') }}
         </span>
 
-        <h1>Make yourself at home.</h1>
+        <h1>{{ $t('batchProfile.s1') }}</h1>
 
         <p>
-          Complete your profile and become part
-          of the TetraXchange community.
+          {{ $t('batchProfile.s2') }}
         </p>
 
         <div class="tx-auth-benefits">
 
           <div class="tx-auth-benefit">
             <UserRound :size="22" />
-            Personalize your account
+            {{ $t('batchProfile.s3') }}
           </div>
 
           <div class="tx-auth-benefit">
             <Users :size="22" />
-            Connect with the community
+            {{ $t('batchProfile.s4') }}
           </div>
 
           <div class="tx-auth-benefit">
             <ShoppingBag :size="22" />
-            Start your marketplace journey
+            {{ $t('batchProfile.s5') }}
           </div>
 
         </div>
 
       </div>
 
-      <small>Your next great find is waiting.</small>
+      <small>{{ $t('batchProfile.s6') }}</small>
 
     </aside>
 
@@ -56,13 +55,13 @@
         </div>
 
         <span class="tx-auth-eyebrow">
-          Profile setup
+          {{ $t('batchProfile.s7') }}
         </span>
 
-        <h2>Complete your profile.</h2>
+        <h2>{{ $t('batchProfile.s8') }}</h2>
 
         <p class="tx-auth-subtitle">
-          Tell us a little about yourself.
+          {{ $t('batchProfile.s9') }}
         </p>
 
         <div class="tx-auth-identity">
@@ -99,24 +98,24 @@
           <div class="tx-auth-name-row">
 
             <el-form-item
-              label="First name"
+              :label="$t('batchProfile.s12')"
               prop="firstName"
             >
               <el-input
                 v-model="form.firstName"
-                placeholder="First name"
+                :placeholder="$t('batchProfile.s12')"
                 autocomplete="given-name"
                 maxlength="50"
               />
             </el-form-item>
 
             <el-form-item
-              label="Last name"
+              :label="$t('batchProfile.s13')"
               prop="lastName"
             >
               <el-input
                 v-model="form.lastName"
-                placeholder="Last name"
+                :placeholder="$t('batchProfile.s13')"
                 autocomplete="family-name"
                 maxlength="50"
               />
@@ -125,19 +124,19 @@
           </div>
 
           <el-form-item
-            label="Phone number (optional)"
+            :label="$t('batchProfile.s14')"
             prop="phoneNumber"
           >
             <el-input
               v-model="form.phoneNumber"
-              placeholder="Enter your phone number"
+              :placeholder="$t('batchProfile.s15')"
               autocomplete="tel"
               maxlength="20"
             />
           </el-form-item>
 
           <el-form-item
-            label="Biography (optional)"
+            :label="$t('batchProfile.s16')"
             prop="bio"
           >
             <el-input
@@ -146,7 +145,7 @@
               :rows="4"
               maxlength="500"
               show-word-limit
-              placeholder="Tell us about yourself..."
+              :placeholder="$t('batchProfile.s17')"
             />
           </el-form-item>
 
@@ -156,7 +155,7 @@
             :loading="submitting"
             class="tx-auth-submit"
           >
-            Complete profile
+            {{ $t('batchProfile.s10') }}
           </el-button>
 
         </el-form>
@@ -169,7 +168,7 @@
             :disabled="submitting"
             @click="handleLogout"
           >
-            Sign out
+            {{ $t('batchProfile.s11') }}
           </el-button>
 
         </div>

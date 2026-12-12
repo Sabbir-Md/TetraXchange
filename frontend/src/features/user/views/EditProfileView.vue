@@ -14,7 +14,7 @@
 
       <ArrowLeft :size="16" />
 
-      <span>Back to My Profile</span>
+      <span>{{ $t('batchProfile.s18') }}</span>
 
     </router-link>
 
@@ -24,11 +24,10 @@
 
     <div class="page-heading">
 
-      <h2>Edit Profile</h2>
+      <h2>{{ $t('batchProfile.s19') }}</h2>
 
       <p>
-        Update your personal information and
-        marketplace identity.
+        {{ $t('batchProfile.s20') }}
       </p>
 
     </div>
@@ -78,7 +77,7 @@
     <el-result
       v-else
       icon="warning"
-      title="Profile unavailable"
+      :title="$t('batchProfile.s24')"
       sub-title="Please load your profile before editing."
     >
 
@@ -90,7 +89,7 @@
           @click="accountStore.fetchProfile()"
         >
 
-          Try Again
+          {{ $t('batchProfile.s21') }}
 
         </el-button>
 
@@ -130,9 +129,7 @@
       />
 
       <span>
-        Your profile picture is uploading.
-        Please wait until the upload is complete
-        before changing your username.
+        {{ $t('batchProfile.s22') }}
       </span>
 
     </div>
@@ -150,8 +147,7 @@
       <Info :size="16" />
 
       <span>
-        Save or reset your profile changes before
-        changing your username.
+        {{ $t('batchProfile.s23') }}
       </span>
 
     </div>

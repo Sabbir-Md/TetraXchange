@@ -2,7 +2,7 @@
 <template>
   <el-dialog
     :model-value="modelValue"
-    title="Complete your purchase"
+    :title="$t('batchOrder.s61')"
     width="min(520px, 94vw)"
     :close-on-click-modal="!orderStore.creating"
     :close-on-press-escape="!orderStore.creating"
@@ -13,7 +13,7 @@
     <div v-if="product" class="checkout">
 
       <p class="intro">
-        Review your order before confirming.
+        {{ $t('batchOrder.s48') }}
       </p>
 
       <div class="product-summary">
@@ -29,42 +29,42 @@
 
         <div>
           <h3>{{ product.name }}</h3>
-          <p>Quantity: 1</p>
+          <p>{{ $t('batchOrder.s49') }}</p>
           <strong>{{ formatPrice(product.price) }}</strong>
         </div>
       </div>
 
       <section v-loading="addressLoading">
-        <h3>Delivery address</h3>
-        <el-select v-model="selectedAddressId" placeholder="Select delivery address" style="width: 100%" :disabled="orderStore.creating || addressLoading">
+        <h3>{{ $t('batchOrder.s50') }}</h3>
+        <el-select v-model="selectedAddressId" :placeholder="$t('batchOrder.s62')" style="width: 100%" :disabled="orderStore.creating || addressLoading">
           <el-option v-for="address in addresses" :key="address.id" :value="address.id"
             :label="address.recipientName + ' — ' + address.streetAddress + (address.isDefault ? ' (Default)' : '')" />
         </el-select>
         <p v-if="selectedAddress">{{ [selectedAddress.recipientName, selectedAddress.phoneNumber, selectedAddress.streetAddress, selectedAddress.district, selectedAddress.city, selectedAddress.province, selectedAddress.postalCode, selectedAddress.country].filter(Boolean).join(', ') }}</p>
         <el-alert v-if="addressError" :title="addressError" type="error" :closable="false" />
-        <p v-if="!addressLoading && !addressError && !addresses.length">Add a delivery address before placing your order.</p>
-        <el-button :disabled="orderStore.creating || addressLoading" @click="loadAddresses">Refresh addresses</el-button>
-        <router-link v-if="!orderStore.creating" :to="{ name: 'delivery-addresses' }" target="_blank" rel="noopener">Manage addresses (new tab)</router-link>
+        <p v-if="!addressLoading && !addressError && !addresses.length">{{ $t('batchOrder.s51') }}</p>
+        <el-button :disabled="orderStore.creating || addressLoading" @click="loadAddresses">{{ $t('batchOrder.s52') }}</el-button>
+        <router-link v-if="!orderStore.creating" :to="{ name: 'delivery-addresses' }" target="_blank" rel="noopener">{{ $t('batchOrder.s53') }}</router-link>
       </section>
 
       <div class="payment-option">
         <Banknote :size="26" />
 
         <div>
-          <strong>Cash on Delivery</strong>
-          <p>Pay when you receive your product.</p>
+          <strong>{{ $t('batchOrder.s54') }}</strong>
+          <p>{{ $t('batchOrder.s55') }}</p>
         </div>
 
         <CircleCheck :size="21" />
       </div>
 
       <div class="price-row">
-        <span>Product subtotal</span>
+        <span>{{ $t('batchOrder.s56') }}</span>
         <strong>{{ formatPrice(product.price) }}</strong>
       </div>
 
       <div class="price-row total">
-        <span>Order total</span>
+        <span>{{ $t('batchOrder.s57') }}</span>
         <strong>{{ formatPrice(product.price) }}</strong>
       </div>
 
@@ -72,9 +72,7 @@
         <ShieldCheck :size="22" />
 
         <p>
-          No online payment is required. The seller
-          must confirm your order before shipping.
-          The final product price is verified by the server.
+          {{ $t('batchOrder.s58') }}
         </p>
       </div>
 
@@ -93,7 +91,7 @@
         :disabled="orderStore.creating"
         @click="handleVisibility(false)"
       >
-        Cancel
+        {{ $t('batchOrder.s59') }}
       </el-button>
 
       <el-button
@@ -102,7 +100,7 @@
         :disabled="!canPurchase"
         @click="placeOrder"
       >
-        Place COD order
+        {{ $t('batchOrder.s60') }}
       </el-button>
     </template>
 

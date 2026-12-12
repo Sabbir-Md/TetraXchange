@@ -21,14 +21,14 @@
 
       <div v-else class="product-card__placeholder">
         <ImageOff :size="40" :stroke-width="1.3" />
-        <span>No image available</span>
+        <span>{{ $t('batchAuthMarket.s56') }}</span>
       </div>
 
       <span
         class="product-card__stock"
         :class="{ unavailable: product.stock <= 0 }"
       >
-        {{ product.stock > 0 ? 'In stock' : 'Out of stock' }}
+        {{ product.stock > 0 ? $t('batchAuthMarket.s57') : $t('batchAuthMarket.s58') }}
       </span>
     </router-link>
 
@@ -37,7 +37,7 @@
     <div class="product-card__body">
 
       <span class="product-card__category">
-        {{ product.category }}
+        {{ $te('categoryLabels.' + product.category) ? $t('categoryLabels.' + product.category) : product.category }}
       </span>
 
       <router-link
@@ -51,7 +51,7 @@
       </router-link>
 
       <p class="product-card__description">
-        {{ product.description || 'No description provided.' }}
+        {{ product.description || $t('batchAuthMarket.s59') }}
       </p>
 
       <!-- Price and availability -->
@@ -63,7 +63,7 @@
         </span>
 
         <span class="product-card__quantity">
-          {{ product.stock }} available
+          {{ $t('batchAuthMarket.s61', { count: product.stock }) }}
         </span>
 
       </div>
@@ -77,7 +77,7 @@
         }"
         class="product-card__button"
       >
-        <span>View Details</span>
+        <span>{{ $t('batchAuthMarket.s60') }}</span>
         <ArrowRight :size="16" :stroke-width="1.8" />
       </router-link>
 

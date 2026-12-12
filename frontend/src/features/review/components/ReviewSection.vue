@@ -3,11 +3,11 @@
 
     <div class="section-heading">
       <div>
-        <span class="eyebrow">Marketplace feedback</span>
+        <span class="eyebrow">{{ $t('batchProfile.s76') }}</span>
 
         <h2>{{ title }}</h2>
 
-        <p>Feedback from verified marketplace purchases.</p>
+        <p>{{ $t('batchProfile.s77') }}</p>
       </div>
 
       <button
@@ -17,7 +17,7 @@
         @click="loadReviews"
       >
         <RefreshCw :size="17" />
-        Refresh
+        {{ $t('batchProfile.s78') }}
       </button>
     </div>
 
@@ -31,7 +31,7 @@
       <p>{{ error }}</p>
 
       <button type="button" @click="loadReviews">
-        Try again
+        {{ $t('batchProfile.s79') }}
       </button>
     </div>
 
@@ -50,7 +50,7 @@
         </span>
 
         <select v-model="ratingFilter">
-          <option :value="0">All ratings</option>
+          <option :value="0">{{ $t('batchProfile.s80') }}</option>
 
           <option
             v-for="star in [5, 4, 3, 2, 1]"

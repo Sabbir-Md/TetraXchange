@@ -10,7 +10,7 @@
     :to="{ name: 'login' }"
     class="tx-auth-toplink"
   >
-    Sign in →
+    {{ $t('batchAuthMarket.s14') }}
   </router-link>
 </header>
 
@@ -42,18 +42,17 @@
       <!-- Showcase typography -->
       <div class="tx-auth-story">
         <span class="tx-auth-eyebrow">
-          The secondhand marketplace
+          {{ $t('batchAuthMarket.s1') }}
         </span>
 
         <h1>
-          Great finds.
+          {{ $t('batchAuthMarket.s17') }}
           <br />
-          <em>New beginnings.</em>
+          <em>{{ $t('batchAuthMarket.s18') }}</em>
         </h1>
 
         <p>
-          Find something worth keeping. Sell or swap
-          what you’re ready to pass on.
+          {{ $t('batchAuthMarket.s4') }}
         </p>
       </div>
 
@@ -62,8 +61,8 @@
         <RefreshCw :size="30" />
 
         <div>
-          <strong>Swap Studio</strong>
-          <small>Give a good find a second life.</small>
+          <strong>{{ $t('batchAuthMarket.s5') }}</strong>
+          <small>{{ $t('batchAuthMarket.s6') }}</small>
         </div>
       </div>
 
@@ -74,13 +73,13 @@
       <section class="tx-auth-card">
 
         <span class="tx-auth-eyebrow">
-          Your TetraXchange account
+          {{ $t('batchAuthMarket.s7') }}
         </span>
 
-        <h2>Create your account.</h2>
+        <h2>{{ $t('batchAuthMarket.s19') }}</h2>
 
         <p class="tx-auth-subtitle">
-          Start your TetraXchange journey today.
+          {{ $t('batchAuthMarket.s20') }}
         </p>
 
         <!-- Error notification -->
@@ -106,12 +105,12 @@
 
           <!-- Username -->
           <el-form-item
-            label="Username"
+            :label="$t('batchAuthMarket.s21')"
             prop="username"
           >
             <el-input
               v-model="form.username"
-              placeholder="Choose a username"
+              :placeholder="$t('batchAuthMarket.s22')"
               autocomplete="username"
               maxlength="50"
             />
@@ -119,12 +118,12 @@
 
           <!-- Email address -->
           <el-form-item
-            label="Email address"
+            :label="$t('batchAuthMarket.s23')"
             prop="email"
           >
             <el-input
               v-model="form.email"
-              placeholder="Enter your email"
+              :placeholder="$t('batchAuthMarket.s24')"
               autocomplete="email"
               maxlength="254"
             />
@@ -132,13 +131,13 @@
 
           <!-- Password -->
           <el-form-item
-            label="Password"
+            :label="$t('batchAuthMarket.s12')"
             prop="password"
           >
             <el-input
               v-model="form.password"
               type="password"
-              placeholder="At least 8 characters"
+              :placeholder="$t('batchAuthMarket.s25')"
               autocomplete="new-password"
               show-password
             />
@@ -146,13 +145,13 @@
 
           <!-- Confirm password -->
           <el-form-item
-            label="Confirm password"
+            :label="$t('batchAuthMarket.s26')"
             prop="confirmPassword"
           >
             <el-input
               v-model="form.confirmPassword"
               type="password"
-              placeholder="Repeat your password"
+              :placeholder="$t('batchAuthMarket.s27')"
               autocomplete="new-password"
               show-password
             />
@@ -160,7 +159,7 @@
 
           <!-- Account type -->
           <el-form-item
-            label="Account type"
+            :label="$t('batchAuthMarket.s28')"
             prop="role"
           >
             <el-radio-group
@@ -172,7 +171,7 @@
                 value="BUYER"
                 border
               >
-                Buyer
+                {{ $t('batchAuthMarket.s29') }}
               </el-radio>
 
               <el-radio
@@ -180,7 +179,7 @@
                 value="SELLER"
                 border
               >
-                Seller
+                {{ $t('batchAuthMarket.s30') }}
               </el-radio>
             </el-radio-group>
           </el-form-item>
@@ -192,20 +191,20 @@
             :loading="submitting"
             class="tx-auth-submit"
           >
-            Create account →
+            {{ $t('batchAuthMarket.s0') }}
           </el-button>
 
         </el-form>
 
         <!-- Existing account -->
         <p class="tx-auth-footer">
-          Already have an account?
+          {{ $t('batchAuthMarket.s31') }}
 
           <router-link
             :to="{ name: 'login' }"
             class="tx-auth-link"
           >
-            Sign in
+            {{ $t('batchAuthMarket.s32') }}
           </router-link>
         </p>
 

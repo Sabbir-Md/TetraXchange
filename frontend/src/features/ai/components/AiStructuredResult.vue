@@ -7,11 +7,11 @@
 
       <div class="assessment-heading">
         <ShieldAlert :size="23" />
-        <h3>Scam Risk Assessment</h3>
+        <h3>{{ $t('batchAiAdmin.s49') }}</h3>
       </div>
 
       <div class="status-row">
-        <span>Detected risk level</span>
+        <span>{{ $t('batchAiAdmin.s50') }}</span>
 
         <span
           class="status-badge"
@@ -25,7 +25,7 @@
 
         <h4>
           <AlertTriangle :size="17" />
-          Warning Indicators
+          {{ $t('batchAiAdmin.s51') }}
         </h4>
 
         <div
@@ -47,7 +47,7 @@
         </div>
 
         <p v-else class="muted">
-          No specific warning indicators identified.
+          {{ $t('batchAiAdmin.s52') }}
         </p>
 
       </section>
@@ -56,7 +56,7 @@
 
         <h4>
           <Lightbulb :size="17" />
-          Recommended Action
+          {{ $t('batchAiAdmin.s53') }}
         </h4>
 
         <p class="recommendation">
@@ -69,9 +69,7 @@
         <Info :size="16" />
 
         <span>
-          This is an AI-generated risk assessment,
-          not a definitive fraud determination.
-          Always follow TetraXchange's Cash-on-Delivery policy.
+          {{ $t('batchAiAdmin.s54') }}
         </span>
       </div>
 
@@ -82,12 +80,12 @@
 
       <div class="assessment-heading">
         <ShieldCheck :size="23" />
-        <h3>Content Moderation Report</h3>
+        <h3>{{ $t('batchAiAdmin.s55') }}</h3>
       </div>
 
       <div class="status-row">
 
-        <span>Moderation status</span>
+        <span>{{ $t('batchAiAdmin.s56') }}</span>
 
         <span
           class="status-badge"
@@ -109,7 +107,7 @@
 
         <h4>
           <ClipboardList :size="17" />
-          Detected Issues
+          {{ $t('batchAiAdmin.s57') }}
         </h4>
 
         <div
@@ -131,7 +129,7 @@
         </div>
 
         <p v-else class="muted">
-          No policy violations identified by the AI model.
+          {{ $t('batchAiAdmin.s58') }}
         </p>
 
       </section>
@@ -140,7 +138,7 @@
 
         <h4>
           <Lightbulb :size="17" />
-          Recommendation
+          {{ $t('batchAiAdmin.s59') }}
         </h4>
 
         <p class="recommendation">
@@ -153,8 +151,7 @@
         <Info :size="16" />
 
         <span>
-          AI moderation may produce incorrect assessments.
-          Human review may still be necessary.
+          {{ $t('batchAiAdmin.s60') }}
         </span>
       </div>
 
@@ -165,7 +162,7 @@
 
       <div class="assessment-heading">
         <Search :size="23" />
-        <h3>Extracted Search Filters</h3>
+        <h3>{{ $t('batchAiAdmin.s61') }}</h3>
       </div>
 
       <div class="filter-grid">
@@ -190,16 +187,14 @@
         @click="$emit('search')"
       >
         <Search :size="17" />
-        Search Marketplace
+        {{ $t('batchAiAdmin.s62') }}
       </button>
 
       <div class="assessment-note">
         <Info :size="16" />
 
         <span>
-          Keyword and category filters are currently applied
-          to marketplace searches. Price, condition and
-          sorting filters are displayed for reference only.
+          {{ $t('batchAiAdmin.s63') }}
         </span>
       </div>
 
@@ -210,7 +205,7 @@
 
       <div class="assessment-heading">
         <ClipboardList :size="23" />
-        <h3>Analysis Result</h3>
+        <h3>{{ $t('batchAiAdmin.s64') }}</h3>
       </div>
 
       <div

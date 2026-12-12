@@ -26,7 +26,7 @@
       </div>
 
       <div class="product-info">
-        <span class="eyebrow">Marketplace order</span>
+        <span class="eyebrow">{{ $t('batchOrder.s63') }}</span>
 
         <h3>
           {{ product?.name || `Product #${order.productId}` }}
@@ -38,14 +38,14 @@
 
         <span class="payment-label">
           <Banknote :size="15" />
-          Cash on Delivery
+          {{ $t('batchOrder.s54') }}
         </span>
       </div>
 
       <div class="order-price">
-        <span>Order total</span>
+        <span>{{ $t('batchOrder.s57') }}</span>
         <strong>{{ formatPrice(order.totalPrice) }}</strong>
-        <small>Quantity: 1</small>
+        <small>{{ $t('batchOrder.s49') }}</small>
       </div>
 
     </div>
@@ -56,7 +56,7 @@
     </div>
 
     <section style="padding: 12px 22px; overflow-wrap: anywhere">
-      <strong>Delivery address</strong>
+      <strong>{{ $t('batchOrder.s50') }}</strong>
       <p>{{ order.deliveryAddress || 'No delivery address recorded for this order' }}</p>
     </section>
 
@@ -71,8 +71,8 @@
       <PackageCheck :size="22" />
 
       <div class="tracking-dropdown-text">
-        <strong>Order tracking</strong>
-        <small>View delivery progress</small>
+        <strong>{{ $t('batchOrder.s64') }}</strong>
+        <small>{{ $t('batchOrder.s65') }}</small>
       </div>
 
     </div>
@@ -119,7 +119,7 @@
           plain
           @click="$emit('view-product', order.productId)"
         >
-          View product
+          {{ $t('batchOrder.s66') }}
         </el-button>
 
         <el-button

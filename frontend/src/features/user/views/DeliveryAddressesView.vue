@@ -1,22 +1,22 @@
 <template>
   <section class="addresses" v-loading="loading">
     <header class="heading">
-      <div><h2>Delivery addresses</h2><p>Manage your saved delivery details.</p></div>
-      <el-button type="primary" :disabled="busy || loading" @click="openForm()">Add address</el-button>
+      <div><h2>{{ $t('batchAccount.s68') }}</h2><p>{{ $t('batchAccount.s69') }}</p></div>
+      <el-button type="primary" :disabled="busy || loading" @click="openForm()">{{ $t('batchAccount.s70') }}</el-button>
     </header>
     <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
-    <el-button v-if="error" :disabled="busy || loading" @click="load">Refresh addresses</el-button>
+    <el-button v-if="error" :disabled="busy || loading" @click="load">{{ $t('batchAccount.s71') }}</el-button>
     <el-empty v-if="!loading && !error && !addresses.length" description="No saved addresses yet" />
     <div class="address-grid">
       <article v-for="address in addresses" :key="address.id" class="address-card">
-        <div class="heading"><strong>{{ address.recipientName }}</strong><el-tag v-if="address.isDefault" type="success">Default</el-tag></div>
+        <div class="heading"><strong>{{ address.recipientName }}</strong><el-tag v-if="address.isDefault" type="success">{{ $t('batchAccount.s72') }}</el-tag></div>
         <p>{{ address.phoneNumber }}</p>
         <p>{{ address.streetAddress }}</p>
         <p>{{ [address.district, address.city, address.province, address.postalCode, address.country].filter(Boolean).join(', ') }}</p>
         <div class="actions">
-          <el-button :disabled="busy || loading" @click="openForm(address)">Edit</el-button>
-          <el-button v-if="!address.isDefault" :disabled="busy || loading" @click="makeDefault(address)">Set default</el-button>
-          <el-button type="danger" plain :disabled="busy || loading" @click="remove(address)">Delete</el-button>
+          <el-button :disabled="busy || loading" @click="openForm(address)">{{ $t('batchAccount.s73') }}</el-button>
+          <el-button v-if="!address.isDefault" :disabled="busy || loading" @click="makeDefault(address)">{{ $t('batchAccount.s74') }}</el-button>
+          <el-button type="danger" plain :disabled="busy || loading" @click="remove(address)">{{ $t('batchAccount.s75') }}</el-button>
         </div>
       </article>
     </div>
@@ -27,8 +27,8 @@
         </el-form-item>
         <el-alert v-if="formError" :title="formError" type="error" :closable="false" />
         <div class="actions">
-          <el-button :disabled="busy" @click="visible = false">Cancel</el-button>
-          <el-button type="primary" native-type="submit" :loading="busy">Save address</el-button>
+          <el-button :disabled="busy" @click="visible = false">{{ $t('batchAccount.s76') }}</el-button>
+          <el-button type="primary" native-type="submit" :loading="busy">{{ $t('batchAccount.s77') }}</el-button>
         </div>
       </el-form>
     </el-dialog>

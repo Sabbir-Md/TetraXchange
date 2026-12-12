@@ -4,16 +4,15 @@
     <div class="account-heading">
 
       <div class="breadcrumb">
-        <span>Account</span>
+        <span>{{ $t('batchAiAdmin.s88') }}</span>
         <ChevronRight :size="14" />
-        <span>Settings</span>
+        <span>{{ $t('batchAiAdmin.s89') }}</span>
       </div>
 
-      <h1>My Account</h1>
+      <h1>{{ $t('batchAiAdmin.s90') }}</h1>
 
       <p>
-        Manage your marketplace identity
-        and preferences.
+        {{ $t('batchAiAdmin.s91') }}
       </p>
 
     </div>

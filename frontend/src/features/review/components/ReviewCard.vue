@@ -16,7 +16,7 @@
           class="verified-badge"
         >
           <ShieldCheck :size="14" />
-          Verified purchase
+          {{ $t('batchProfile.s71') }}
         </span>
 
       </div>
@@ -29,7 +29,7 @@
 
     <div v-if="product" class="review-product">
 
-      <span>Reviewed product</span>
+      <span>{{ $t('batchProfile.s72') }}</span>
 
       <router-link
         :to="{
@@ -52,7 +52,7 @@
     </p>
 
     <p v-else class="rating-only">
-      Rating submitted without written feedback.
+      {{ $t('batchProfile.s73') }}
     </p>
 
     <div v-if="editable" class="review-footer">
@@ -70,7 +70,7 @@
           @click="$emit('edit', review)"
         >
           <Pencil :size="15" />
-          Edit
+          {{ $t('batchProfile.s74') }}
         </button>
 
         <button
@@ -80,7 +80,7 @@
           @click="$emit('delete', review)"
         >
           <Trash2 :size="15" />
-          Delete
+          {{ $t('batchProfile.s75') }}
         </button>
 
       </div>

@@ -4,6 +4,9 @@ import {
   createWebHashHistory
 } from 'vue-router'
 
+import { watch } from 'vue'
+import i18n from '@/i18n'
+
 import MainLayout from '@/layouts/MainLayout.vue'
 import AccountLayout from '@/layouts/AccountLayout.vue'
 
@@ -25,7 +28,7 @@ const routes = [
       import('@/features/auth/views/LoginView.vue'),
 
     meta: {
-      title: 'Sign In',
+      title: 'Sign In', titleKey: 'pageTitles.p0',
       guestOnly: true
     }
   },
@@ -38,7 +41,7 @@ const routes = [
       import('@/features/auth/views/RegisterView.vue'),
 
     meta: {
-      title: 'Create Account',
+      title: 'Create Account', titleKey: 'pageTitles.p1',
       guestOnly: true
     }
   },
@@ -52,7 +55,7 @@ const routes = [
       import('@/features/user/views/CreateProfileView.vue'),
 
     meta: {
-      title: 'Complete Profile',
+      title: 'Complete Profile', titleKey: 'pageTitles.p2',
       requiresAuth: true
     }
   },
@@ -66,7 +69,7 @@ const routes = [
       import('@/features/user/views/UserManagementView.vue'),
 
     meta: {
-      title: 'User Management',
+      title: 'User Management', titleKey: 'pageTitles.p3',
       requiresAuth: true,
       requiresProfile: true,
       requiresAdmin: true
@@ -87,7 +90,7 @@ const routes = [
         path: 'notifications',
         name: 'notifications',
         component: () => import('@/features/notification/views/NotificationsView.vue'),
-        meta: { title: 'Notifications', requiresAuth: true, requiresProfile: true, requiresMarketplaceUser: true }
+        meta: { title: 'Notifications', titleKey: 'pageTitles.p4', requiresAuth: true, requiresProfile: true, requiresMarketplaceUser: true }
       },
 
       // Marketplace homepage
@@ -99,7 +102,7 @@ const routes = [
           import('@/views/HomeView.vue'),
 
         meta: {
-          title: 'Marketplace'
+          title: 'Marketplace', titleKey: 'pageTitles.p5'
         }
       },
 
@@ -112,7 +115,7 @@ const routes = [
           import('@/features/product/views/ProductCatalogView.vue'),
 
         meta: {
-          title: 'Explore Marketplace'
+          title: 'Explore Marketplace', titleKey: 'pageTitles.p6'
         }
       },
 
@@ -125,7 +128,7 @@ const routes = [
           import('@/features/product/views/ProductDetailsView.vue'),
 
         meta: {
-          title: 'Product Details'
+          title: 'Product Details', titleKey: 'pageTitles.p7'
         }
       },
 
@@ -138,7 +141,7 @@ const routes = [
           import('@/features/user/views/UserProfileView.vue'),
 
         meta: {
-          title: 'User Profile'
+          title: 'User Profile', titleKey: 'pageTitles.p8'
         }
       },
       // Daily Auction
@@ -150,7 +153,7 @@ const routes = [
               import('@/features/auction/views/AuctionView.vue'),
 
             meta: {
-              title: 'Live Auction'
+              title: 'Live Auction', titleKey: 'pageTitles.p9'
             }
           },
 
@@ -158,7 +161,7 @@ const routes = [
         path: 'messages',
         name: 'my-messages',
         component: () => import('@/features/chat/views/ChatView.vue'),
-        meta: { title: 'Messages', requiresAuth: true, requiresProfile: true, requiresMarketplaceUser: true }
+        meta: { title: 'Messages', titleKey: 'pageTitles.p10', requiresAuth: true, requiresProfile: true, requiresMarketplaceUser: true }
       },
 
       // Tetra Intelligence
@@ -170,7 +173,7 @@ const routes = [
           import('@/features/ai/views/AiStudioView.vue'),
 
         meta: {
-          title: 'Tetra Intelligence',
+          title: 'Tetra Intelligence', titleKey: 'pageTitles.p11',
           requiresAuth: true,
           requiresProfile: true
         }
@@ -189,7 +192,7 @@ const routes = [
           import('@/features/trading/views/TradesView.vue'),
 
         meta: {
-          title: 'My Trades',
+          title: 'My Trades', titleKey: 'pageTitles.p12',
           requiresAuth: true,
           requiresProfile: true,
           requiresSeller: true
@@ -209,7 +212,7 @@ const routes = [
           import('@/features/order/views/OrdersView.vue'),
 
         meta: {
-          title: 'My Orders',
+          title: 'My Orders', titleKey: 'pageTitles.p13',
           requiresAuth: true,
           requiresProfile: true,
           requiresMarketplaceUser: true
@@ -239,7 +242,7 @@ const routes = [
             import('@/features/review/views/MyReviewsView.vue'),
 
           meta: {
-            title: 'My Reviews',
+            title: 'My Reviews', titleKey: 'pageTitles.p14',
             requiresAuth: true,
             requiresProfile: true,
             requiresMarketplaceUser: true
@@ -259,7 +262,7 @@ const routes = [
           import('@/features/product/views/MyListingsView.vue'),
 
         meta: {
-          title: 'My Listings',
+          title: 'My Listings', titleKey: 'pageTitles.p15',
           requiresAuth: true,
           requiresProfile: true,
           requiresSeller: true
@@ -275,7 +278,7 @@ const routes = [
           import('@/features/product/views/CreateProductView.vue'),
 
         meta: {
-          title: 'Create Listing',
+          title: 'Create Listing', titleKey: 'pageTitles.p16',
           requiresAuth: true,
           requiresProfile: true,
           requiresSeller: true
@@ -291,7 +294,7 @@ const routes = [
           import('@/features/product/views/EditProductView.vue'),
 
         meta: {
-          title: 'Edit Listing',
+          title: 'Edit Listing', titleKey: 'pageTitles.p17',
           requiresAuth: true,
           requiresProfile: true,
           requiresSeller: true
@@ -321,12 +324,12 @@ const routes = [
             path: 'addresses',
             name: 'delivery-addresses',
             component: () => import('@/features/user/views/DeliveryAddressesView.vue'),
-            meta: { title: 'Delivery Addresses' }
+            meta: { title: 'Delivery Addresses', titleKey: 'pageTitles.p18' }
           },
 
-          { path: 'preferences', name: 'account-preferences', component: () => import('@/features/user/views/PreferencesView.vue'), meta: { title: 'Preferences' } },
-          { path: 'security', name: 'account-security', component: () => import('@/features/user/views/SecurityView.vue'), meta: { title: 'Security' } },
-          { path: 'notifications', name: 'account-notifications', component: () => import('@/features/notification/views/NotificationsView.vue'), meta: { title: 'Notifications', requiresMarketplaceUser: true } },
+          { path: 'preferences', name: 'account-preferences', component: () => import('@/features/user/views/PreferencesView.vue'), meta: { title: 'Preferences', titleKey: 'pageTitles.p19' } },
+          { path: 'security', name: 'account-security', component: () => import('@/features/user/views/SecurityView.vue'), meta: { title: 'Security', titleKey: 'pageTitles.p20' } },
+          { path: 'notifications', name: 'account-notifications', component: () => import('@/features/notification/views/NotificationsView.vue'), meta: { title: 'Notifications', titleKey: 'pageTitles.p4', requiresMarketplaceUser: true } },
 
           // My Profile
           {
@@ -337,7 +340,7 @@ const routes = [
               import('@/features/user/views/MyProfileView.vue'),
 
             meta: {
-              title: 'My Profile'
+              title: 'My Profile', titleKey: 'pageTitles.p21'
             }
           },
 
@@ -350,7 +353,7 @@ const routes = [
               import('@/features/user/views/EditProfileView.vue'),
 
             meta: {
-              title: 'Edit Profile'
+              title: 'Edit Profile', titleKey: 'pageTitles.p22'
             }
           }
 
@@ -608,14 +611,17 @@ router.beforeEach(async to => {
 // Dynamic Browser Tab Title
 // ========================================
 
+function updateBrowserTitle(route) {
+  const title = route.meta.titleKey
+    ? i18n.global.t(route.meta.titleKey)
+    : route.meta.title
+  document.title = title ? `${title} | TetraXchange` : 'TetraXchange'
+}
+
 router.afterEach((to, from, failure) => {
-
-  if (failure) return
-
-  document.title = to.meta.title
-    ? `${to.meta.title} | TetraXchange`
-    : 'TetraXchange'
-
+  if (!failure) updateBrowserTitle(to)
 })
+
+watch(i18n.global.locale, () => updateBrowserTitle(router.currentRoute.value))
 
 export default router

@@ -41,10 +41,10 @@
 
       <div class="rating-input">
 
-        <h3>How was your experience?</h3>
+        <h3>{{ $t('batchAccount.s92') }}</h3>
 
         <p class="rating-hint">
-          Share your experience with the marketplace community.
+          {{ $t('batchAccount.s93') }}
         </p>
 
         <ReviewStars
@@ -68,8 +68,8 @@
       <div class="comment-input">
 
         <label for="review-comment">
-          Written feedback
-          <span>(optional)</span>
+          {{ $t('batchAccount.s94') }}
+          <span>{{ $t('batchAccount.s95') }}</span>
         </label>
 
         <el-input
@@ -81,7 +81,7 @@
           show-word-limit
           resize="vertical"
           :disabled="reviewStore.saving"
-          placeholder="Tell other customers about your experience..."
+          :placeholder="$t('batchAccount.s97')"
         />
 
       </div>
@@ -93,7 +93,7 @@
         <ShieldCheck :size="21" />
 
         <span>
-          Your review will be marked as a verified purchase.
+          {{ $t('batchAccount.s96') }}
         </span>
 
       </div>
@@ -122,7 +122,7 @@
           :disabled="reviewStore.saving"
           @click="closeDialog(false)"
         >
-          Cancel
+          {{ $t('batchAccount.s76') }}
         </button>
 
         <button

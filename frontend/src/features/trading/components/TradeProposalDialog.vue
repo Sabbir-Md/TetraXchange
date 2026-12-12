@@ -210,7 +210,7 @@ async function submitTrade() {
 <template>
     <el-dialog
         v-model="visible"
-        title="Propose a trade"
+        :title="$t('batchTrade.s35')"
         width="680px"
         class="trade-proposal-dialog"
         :close-on-click-modal="false"
@@ -226,17 +226,16 @@ async function submitTrade() {
                 </div>
 
                 <div>
-                    <h3>Exchange something you own</h3>
+                    <h3>{{ $t('batchTrade.s25') }}</h3>
                     <p>
-                        Select one of your available products
-                        and send an exchange proposal.
+                        {{ $t('batchTrade.s26') }}
                     </p>
                 </div>
             </div>
 
             <el-alert
                 v-if="!eligible"
-                title="An eligible seller account and available products are required."
+                :title="$t('batchTrade.s36')"
                 type="warning"
                 :closable="false"
                 show-icon
@@ -246,18 +245,18 @@ async function submitTrade() {
                 <TradeProductCard
                     :product="product"
                     :product-id="product?.id"
-                    label="Product you want"
+                    :label="$t('batchTrade.s37')"
                 />
 
                 <div class="form-group">
                     <label for="offered-product">
-                        Product you offer
+                        {{ $t('batchTrade.s27') }}
                     </label>
 
                     <el-select
                         id="offered-product"
                         v-model="selectedProductId"
-                        placeholder="Select one of your products"
+                        :placeholder="$t('batchTrade.s38')"
                         :loading="loading"
                         :disabled="submitting || loading"
                         filterable
@@ -284,7 +283,7 @@ async function submitTrade() {
                 <TradeProductCard
                     v-if="selectedProduct"
                     :product="selectedProduct"
-                    label="Your selected product"
+                    :label="$t('batchTrade.s39')"
                 />
 
                 <div
@@ -294,21 +293,20 @@ async function submitTrade() {
                     <Package :size="28" />
 
                     <p>
-                        You do not have any available products
-                        to exchange.
+                        {{ $t('batchTrade.s28') }}
                     </p>
 
                     <RouterLink
                         :to="{ name: 'create-product' }"
                         class="listing-link"
                     >
-                        Create a product listing
+                        {{ $t('batchTrade.s29') }}
                     </RouterLink>
                 </div>
 
                 <div class="form-group">
                     <label for="trade-message">
-                        Message (optional)
+                        {{ $t('batchTrade.s30') }}
                     </label>
 
                     <el-input
@@ -319,7 +317,7 @@ async function submitTrade() {
                         maxlength="500"
                         show-word-limit
                         :disabled="submitting"
-                        placeholder="Explain why you would like to exchange these products..."
+                        :placeholder="$t('batchTrade.s40')"
                     />
                 </div>
 
@@ -327,9 +325,7 @@ async function submitTrade() {
                     <Info :size="18" />
 
                     <p>
-                        This is a product-for-product exchange.
-                        No payment is required. Both participants
-                        must confirm receipt to complete the trade.
+                        {{ $t('batchTrade.s31') }}
                     </p>
                 </div>
             </template>
@@ -347,7 +343,7 @@ async function submitTrade() {
                 :disabled="loading || submitting"
                 @click="loadListings"
             >
-                Retry loading products
+                {{ $t('batchTrade.s32') }}
             </el-button>
 
         </div>
@@ -358,7 +354,7 @@ async function submitTrade() {
                     :disabled="submitting"
                     @click="visible = false"
                 >
-                    Cancel
+                    {{ $t('batchTrade.s33') }}
                 </el-button>
 
                 <el-button
@@ -367,7 +363,7 @@ async function submitTrade() {
                     :disabled="!canSubmit"
                     @click="submitTrade"
                 >
-                    Send trade proposal
+                    {{ $t('batchTrade.s34') }}
                 </el-button>
             </div>
         </template>

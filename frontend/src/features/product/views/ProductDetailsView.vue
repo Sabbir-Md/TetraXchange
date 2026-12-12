@@ -1,20 +1,20 @@
 <template>
   <div class="product-details-page">
 
-    <nav class="breadcrumb" aria-label="Breadcrumb">
+    <nav class="breadcrumb" :aria-label="$t('batchProduct.s19')">
       <router-link :to="{ name: 'home' }">
-        Home
+        {{ $t('batchProduct.s0') }}
       </router-link>
 
       <ChevronRight :size="15" />
 
       <router-link :to="{ name: 'product-catalog' }">
-        Marketplace
+        {{ $t('batchProduct.s1') }}
       </router-link>
 
       <ChevronRight :size="15" />
 
-      <span>Product Details</span>
+      <span>{{ $t('batchProduct.s2') }}</span>
     </nav>
 
     <!-- Loading state -->
@@ -29,16 +29,16 @@
     >
       <AlertCircle :size="48" :stroke-width="1.4" />
 
-      <h2>Product unavailable</h2>
+      <h2>{{ $t('batchProduct.s3') }}</h2>
 
       <p>{{ productStore.detailError }}</p>
 
       <el-button type="primary" @click="loadProduct">
-        Try Again
+        {{ $t('batchProduct.s4') }}
       </el-button>
 
       <router-link :to="{ name: 'product-catalog' }">
-        Back to Marketplace
+        {{ $t('batchProduct.s5') }}
       </router-link>
     </section>
 
@@ -58,7 +58,7 @@
 
           <div v-else class="image-placeholder">
             <ImageOff :size="64" :stroke-width="1.2" />
-            <span>No image available</span>
+            <span>{{ $t('batchProduct.s6') }}</span>
           </div>
 
         </div>
@@ -108,7 +108,7 @@
         <!-- Product description -->
         <section class="description-section">
 
-          <h2>About this product</h2>
+          <h2>{{ $t('batchProduct.s7') }}</h2>
 
           <p>
             {{
@@ -125,8 +125,8 @@
           <Truck :size="28" :stroke-width="1.5" />
 
           <div>
-            <strong>Cash on Delivery</strong>
-            <p>Pay when your order arrives.</p>
+            <strong>{{ $t('batchProduct.s8') }}</strong>
+            <p>{{ $t('batchProduct.s9') }}</p>
           </div>
 
         </div>
@@ -142,11 +142,10 @@
             <Store :size="22" />
 
             <div>
-              <strong>This is your listing</strong>
+              <strong>{{ $t('batchProduct.s10') }}</strong>
 
               <p>
-                You cannot purchase or trade your own
-                product with yourself.
+                {{ $t('batchProduct.s11') }}
               </p>
             </div>
           </div>
@@ -192,7 +191,7 @@
               <ShieldCheck :size="17" />
 
               <span>
-                Cash on Delivery · No online payment required
+                {{ $t('batchProduct.s12') }}
               </span>
             </div>
 
@@ -219,7 +218,7 @@
           >
             <ArrowLeftRight :size="20" />
 
-            <span>Propose Trade</span>
+            <span>{{ $t('batchProduct.s13') }}</span>
 
           </el-button>
 
@@ -228,8 +227,7 @@
             <ArrowLeftRight :size="16" />
 
             <span>
-              Exchange one of your listed products for
-              this item. No payment required.
+              {{ $t('batchProduct.s14') }}
             </span>
 
           </div>
@@ -237,14 +235,14 @@
 
         <section v-if="!isOwnProduct && canShowPurchase" class="trade-section">
           <router-link class="message-seller" :to="{ name: 'my-messages', query: { product: product.id } }">
-            Message Seller
+            {{ $t('batchProduct.s15') }}
           </router-link>
         </section>
 
         <!-- Seller information -->
         <section class="seller-section">
 
-          <h2>About the seller</h2>
+          <h2>{{ $t('batchProduct.s16') }}</h2>
 
           <el-skeleton
             v-if="sellerLoading"
@@ -281,7 +279,7 @@
             <UserRound :size="24" />
 
             <span>
-              Seller information is currently unavailable.
+              {{ $t('batchProduct.s17') }}
             </span>
 
           </div>
@@ -293,7 +291,7 @@
           class="back-link"
         >
           <ArrowLeft :size="17" />
-          Continue Browsing
+          {{ $t('batchProduct.s18') }}
         </router-link>
 
       </div>
@@ -310,7 +308,7 @@
       "
       :key="product.id"
       :product-id="product.id"
-      title="Customer reviews"
+      :title="$t('batchProduct.s20')"
       class="product-reviews-section"
     />
 

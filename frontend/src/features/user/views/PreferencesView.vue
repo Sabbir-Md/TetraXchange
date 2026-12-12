@@ -1,13 +1,13 @@
 <template>
   <section class="settings">
-    <h1>Preferences</h1><p>Personalize your marketplace browsing on this device.</p>
+    <h1>{{ $t('batchAccount.s53') }}</h1><p>{{ $t('batchAccount.s54') }}</p>
     <el-form label-position="top" @submit.prevent="save">
-      <el-form-item label="Preferred catalog category"><el-input v-model="category" maxlength="80" /></el-form-item>
-      <el-form-item label="Shopping notes"><el-input v-model="notes" type="textarea" maxlength="500" /></el-form-item>
-      <el-button native-type="submit" type="primary">Save preferences</el-button>
-      <el-button @click="reset">Reset</el-button>
+      <el-form-item :label="$t('batchAccount.s58')"><el-input v-model="category" maxlength="80" /></el-form-item>
+      <el-form-item :label="$t('batchAccount.s59')"><el-input v-model="notes" type="textarea" maxlength="500" /></el-form-item>
+      <el-button native-type="submit" type="primary">{{ $t('batchAccount.s55') }}</el-button>
+      <el-button @click="reset">{{ $t('batchAccount.s56') }}</el-button>
     </el-form>
-    <p>These preferences are saved locally for your account. They do not change catalog filters automatically.</p>
+    <p>{{ $t('batchAccount.s57') }}</p>
   </section>
 </template>
 <script setup>

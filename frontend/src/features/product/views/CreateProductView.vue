@@ -6,13 +6,13 @@
       class="back-link"
     >
       <ArrowLeft :size="18" />
-      Back to My Listings
+      {{ $t('batchProduct.s22') }}
     </router-link>
 
     <header class="page-heading">
-      <span>SELL ON TETRAXCHANGE</span>
-      <h1>Create a listing</h1>
-      <p>Give your product a new home.</p>
+      <span>{{ $t('batchProduct.s23') }}</span>
+      <h1>{{ $t('batchProduct.s24') }}</h1>
+      <p>{{ $t('batchProduct.s25') }}</p>
     </header>
 
     <ProductForm

@@ -6,7 +6,7 @@
       to="/admin/users"
       class="back-link"
     >
-      ← Back to users
+      {{ $t('batchProfile.s25') }}
     </router-link>
 
     <!-- Loading state -->
@@ -18,7 +18,7 @@
     <div v-else-if="error" class="state-card">
       <el-result
         icon="error"
-        title="Unable to load profile"
+        :title="$t('batchProfile.s31')"
         :sub-title="error"
       >
         <template #extra>
@@ -26,7 +26,7 @@
             type="primary"
             @click="loadProfile"
           >
-            Try Again
+            {{ $t('batchProfile.s21') }}
           </el-button>
         </template>
       </el-result>
@@ -38,7 +38,7 @@
       <section class="profile-card">
 
         <div class="profile-cover">
-          <span>TETRAXCHANGE COMMUNITY</span>
+          <span>{{ $t('batchProfile.s26') }}</span>
         </div>
 
         <div class="profile-content">
@@ -63,7 +63,7 @@
               </p>
 
               <el-tag type="info" effect="plain">
-                Marketplace Member
+                {{ $t('batchProfile.s27') }}
               </el-tag>
 
             </div>
@@ -73,7 +73,7 @@
           <el-divider />
 
           <section class="about-section">
-            <h2>About me</h2>
+            <h2>{{ $t('batchProfile.s28') }}</h2>
 
             <p>
               {{ user.bio || 'No biography provided.' }}
@@ -90,26 +90,25 @@
         <el-tabs v-model="activeTab">
 
           <el-tab-pane
-            label="Reviews"
+            :label="$t('batchProfile.s32')"
             name="reviews"
           >
             <ReviewSection
               v-if="user && activeTab === 'reviews'"
               :key="user.id"
               :seller-id="user.id"
-              title="Seller feedback"
+              :title="$t('batchProfile.s33')"
               class="profile-reviews"
             />
           </el-tab-pane>
-            <h3>Marketplace Profile</h3>
+            <h3>{{ $t('batchProfile.s29') }}</h3>
 
             <p class="muted">
-              Explore this member's marketplace
-              activity, listings and reviews.
+              {{ $t('batchProfile.s30') }}
             </p>
 
           <el-tab-pane
-            label="Listings"
+            :label="$t('batchProfile.s34')"
             name="listings"
           >
             <el-empty
@@ -118,7 +117,7 @@
           </el-tab-pane>
 
           <el-tab-pane
-            label="Reviews"
+            :label="$t('batchProfile.s32')"
             name="reviews"
           >
             <el-empty

@@ -67,7 +67,7 @@
               v-model="form[field.key]"
               :disabled="aiStore.loading"
             >
-              <option value="">Select category</option>
+              <option value="">{{ $t('batchAiAdmin.s30') }}</option>
 
               <option
                 v-for="category in marketplaceCategories"
@@ -85,12 +85,12 @@
               v-model="form[field.key]"
               :disabled="aiStore.loading"
             >
-              <option value="">Not specified</option>
-              <option>New</option>
-              <option>Like New</option>
-              <option>Good</option>
-              <option>Fair</option>
-              <option>Poor</option>
+              <option value="">{{ $t('batchAiAdmin.s31') }}</option>
+              <option>{{ $t('batchAiAdmin.s32') }}</option>
+              <option>{{ $t('batchAiAdmin.s33') }}</option>
+              <option>{{ $t('batchAiAdmin.s34') }}</option>
+              <option>{{ $t('batchAiAdmin.s35') }}</option>
+              <option>{{ $t('batchAiAdmin.s36') }}</option>
             </select>
 
             <!-- Language -->
@@ -101,7 +101,7 @@
               :required="field.required"
               :disabled="aiStore.loading"
             >
-              <option value="">Select language</option>
+              <option value="">{{ $t('batchAiAdmin.s37') }}</option>
 
               <option
                 v-for="language in languages"
@@ -134,8 +134,8 @@
 
               <div v-else class="upload-placeholder">
                 <ImagePlus :size="32" />
-                <span>Select a product image</span>
-                <small>JPEG, PNG or WebP · Maximum 5 MB</small>
+                <span>{{ $t('batchAiAdmin.s38') }}</span>
+                <small>{{ $t('batchAiAdmin.s39') }}</small>
               </div>
             </div>
 
@@ -167,15 +167,14 @@
               v-if="field.type === 'items'"
               class="field-hint"
             >
-              Enter one item per line.
+              {{ $t('batchAiAdmin.s40') }}
             </small>
 
             <small
               v-if="field.type === 'prices'"
               class="field-hint"
             >
-              Separate comparable prices with commas.
-              Use the same currency.
+              {{ $t('batchAiAdmin.s41') }}
             </small>
 
           </div>
@@ -197,7 +196,7 @@
               @click="resetForm"
             >
               <RotateCcw :size="16" />
-              Reset
+              {{ $t('batchAiAdmin.s42') }}
             </button>
 
             <button
@@ -219,8 +218,7 @@
           </div>
 
           <p class="privacy-note">
-            Only submit information you are comfortable sharing
-            with our external AI provider.
+            {{ $t('batchAiAdmin.s43') }}
           </p>
 
         </form>
@@ -231,7 +229,7 @@
           <header class="result-header">
             <div class="result-title">
               <Sparkles :size="18" />
-              <strong>AI Result</strong>
+              <strong>{{ $t('batchAiAdmin.s44') }}</strong>
             </div>
 
             <button
@@ -253,11 +251,10 @@
           >
             <LoaderCircle :size="38" class="spinner" />
 
-            <h3>Working on your request</h3>
+            <h3>{{ $t('batchAiAdmin.s45') }}</h3>
 
             <p>
-              This may take a moment.
-              Please keep this page open.
+              {{ $t('batchAiAdmin.s46') }}
             </p>
           </div>
 
@@ -282,7 +279,7 @@
             />
 
             <div class="result-meta">
-              <span>AI-generated assistance</span>
+              <span>{{ $t('batchAiAdmin.s23') }}</span>
 
               <span>
                 {{ aiStore.currentResult.modelName }}
@@ -298,11 +295,10 @@
               <Sparkles :size="34" />
             </div>
 
-            <h3>Your AI result will appear here</h3>
+            <h3>{{ $t('batchAiAdmin.s47') }}</h3>
 
             <p>
-              Complete the form and select Generate
-              to get personalized assistance.
+              {{ $t('batchAiAdmin.s48') }}
             </p>
 
           </div>

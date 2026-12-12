@@ -5,12 +5,12 @@
     <header class="page-heading">
 
       <div>
-        <span class="eyebrow">Seller workspace</span>
+        <span class="eyebrow">{{ $t('batchProduct.s30') }}</span>
 
-        <h1>My Listings</h1>
+        <h1>{{ $t('batchProduct.s31') }}</h1>
 
         <p>
-          Manage your products, pricing and availability.
+          {{ $t('batchProduct.s32') }}
         </p>
       </div>
 
@@ -19,7 +19,7 @@
         class="primary-link"
       >
         <Plus :size="19" />
-        Create Listing
+        {{ $t('batchProduct.s33') }}
       </router-link>
 
     </header>
@@ -35,7 +35,7 @@
 
         <div>
           <strong>{{ loading || error ? '—' : total }}</strong>
-          <span>Total listings</span>
+          <span>{{ $t('batchProduct.s34') }}</span>
         </div>
 
       </div>
@@ -48,7 +48,7 @@
 
         <div>
           <strong>{{ loading || error ? '—' : inStock }}</strong>
-          <span>In stock on this page</span>
+          <span>{{ $t('batchProduct.s35') }}</span>
         </div>
 
       </div>
@@ -61,7 +61,7 @@
 
         <div>
           <strong>{{ loading || error ? '—' : outOfStock }}</strong>
-          <span>Out of stock on this page</span>
+          <span>{{ $t('batchProduct.s36') }}</span>
         </div>
 
       </div>
@@ -74,8 +74,8 @@
       <div class="panel-heading">
 
         <div>
-          <h2>Your products</h2>
-          <p>View and manage your published listings.</p>
+          <h2>{{ $t('batchProduct.s37') }}</h2>
+          <p>{{ $t('batchProduct.s38') }}</p>
         </div>
 
         <el-button
@@ -84,7 +84,7 @@
           @click="loadListings"
         >
           <RefreshCw :size="16" />
-          Refresh
+          {{ $t('batchProduct.s39') }}
         </el-button>
 
       </div>
@@ -101,12 +101,12 @@
 
         <AlertCircle :size="42" />
 
-        <h3>Unable to load listings</h3>
+        <h3>{{ $t('batchProduct.s40') }}</h3>
 
         <p>{{ error }}</p>
 
         <el-button type="primary" @click="loadListings">
-          Try Again
+          {{ $t('batchProduct.s4') }}
         </el-button>
 
       </div>
@@ -119,11 +119,10 @@
 
         <PackageOpen :size="54" :stroke-width="1.3" />
 
-        <h3>You haven't published any products yet</h3>
+        <h3>{{ $t('batchProduct.s41') }}</h3>
 
         <p>
-          Create your first listing and start selling
-          on TetraXchange.
+          {{ $t('batchProduct.s42') }}
         </p>
 
         <router-link
@@ -131,7 +130,7 @@
           class="primary-link"
         >
           <Plus :size="18" />
-          Create Your First Listing
+          {{ $t('batchProduct.s43') }}
         </router-link>
 
       </div>
@@ -146,7 +145,7 @@
         >
 
           <el-table-column
-            label="Product"
+            :label="$t('batchProduct.s46')"
             min-width="260"
           >
 
@@ -193,7 +192,7 @@
           </el-table-column>
 
           <el-table-column
-            label="Price"
+            :label="$t('batchProduct.s47')"
             min-width="130"
           >
 
@@ -207,12 +206,12 @@
 
           <el-table-column
             prop="stock"
-            label="Stock"
+            :label="$t('batchProduct.s48')"
             width="90"
           />
 
           <el-table-column
-            label="Availability"
+            :label="$t('batchProduct.s49')"
             width="135"
           >
 
@@ -230,7 +229,7 @@
           </el-table-column>
 
           <el-table-column
-            label="Actions"
+            :label="$t('batchProduct.s50')"
             width="190"
           >
 
@@ -244,7 +243,7 @@
                   @click="editProduct(row.id)"
                 >
                   <Pencil :size="14" />
-                  Edit
+                  {{ $t('batchProduct.s44') }}
                 </el-button>
 
                 <el-button
@@ -256,7 +255,7 @@
                   @click="deleteProduct(row)"
                 >
                   <Trash2 :size="14" />
-                  Delete
+                  {{ $t('batchProduct.s45') }}
                 </el-button>
 
               </div>

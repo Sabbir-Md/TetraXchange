@@ -1,32 +1,32 @@
 <template>
   <div class="chat-page">
-    <div class="intro"><div><small>YOUR MARKETPLACE INBOX</small><h1>Messages</h1><p>Connect with buyers and sellers about your listings.</p></div><span class="connection" :class="{ online: connected }">{{ connected ? 'Live connection' : 'Reconnecting / offline' }}</span></div>
-    <div v-if="error" class="notice" role="alert">{{ error }} <button @click="refresh">Refresh</button></div>
+    <div class="intro"><div><small>{{ $t('batchAccount.s0') }}</small><h1>{{ $t('batchAccount.s1') }}</h1><p>{{ $t('batchAccount.s2') }}</p></div><span class="connection" :class="{ online: connected }">{{ connected ? 'Live connection' : 'Reconnecting / offline' }}</span></div>
+    <div v-if="error" class="notice" role="alert">{{ error }} <button @click="refresh">{{ $t('batchAccount.s3') }}</button></div>
     <div class="workspace">
       <aside class="inbox">
         <div class="inbox-top">
           <div class="inbox-heading">
-            <h2>Conversations</h2>
+            <h2>{{ $t('batchAccount.s4') }}</h2>
             <MessageSquare :size="20" />
           </div>
           <div class="search-box">
             <Search :size="17" />
-            <input v-model="search" placeholder="Search conversations..." aria-label="Search conversations" />
-            <button v-if="search" type="button" class="clear-search" aria-label="Clear search" @click="search = ''">
+            <input v-model="search" :placeholder="$t('batchAccount.s25')" :aria-label="$t('batchAccount.s26')" />
+            <button v-if="search" type="button" class="clear-search" :aria-label="$t('batchAccount.s7')" @click="search = ''">
               <X :size="15" />
             </button>
           </div>
-          <div class="inbox-label"><span>ALL CONVERSATIONS</span><span>{{ filtered.length }}</span></div>
+          <div class="inbox-label"><span>{{ $t('batchAccount.s5') }}</span><span>{{ filtered.length }}</span></div>
         </div>
         <div v-if="loading" class="inbox-empty" role="status">
           <LoaderCircle :size="24" class="loading-icon" />
-          <p>Loading conversations...</p>
+          <p>{{ $t('batchAccount.s6') }}</p>
         </div>
         <div v-else-if="!filtered.length" class="inbox-empty">
           <MessageSquare :size="32" />
           <h3>{{ search ? 'No matching conversations' : 'No conversations yet' }}</h3>
           <p>{{ search ? 'Try another name or username.' : 'Start a conversation from a product page.' }}</p>
-          <button v-if="search" type="button" class="reset-search" @click="search = ''">Clear search</button>
+          <button v-if="search" type="button" class="reset-search" @click="search = ''">{{ $t('batchAccount.s7') }}</button>
         </div>
         <div v-else class="thread-list">
           <div v-for="c in filtered" :key="c.id" class="thread-row" :class="{ selected: same(c.id, selectedId) }">
@@ -47,9 +47,9 @@
               </button>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item command="profile"><UserRound :size="15" /> View profile</el-dropdown-item>
-                  <el-dropdown-item command="product"><Package :size="15" /> View product</el-dropdown-item>
-                  <el-dropdown-item command="delete" divided class="chat-danger-menu-item"><Trash2 :size="15" /> Delete conversation</el-dropdown-item>
+                  <el-dropdown-item command="profile"><UserRound :size="15" /> {{ $t('batchAccount.s8') }}</el-dropdown-item>
+                  <el-dropdown-item command="product"><Package :size="15" /> {{ $t('batchAccount.s9') }}</el-dropdown-item>
+                  <el-dropdown-item command="delete" divided class="chat-danger-menu-item"><Trash2 :size="15" /> {{ $t('batchAccount.s10') }}</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -66,24 +66,24 @@
               <span v-if="participantRole(current)" class="participant-role">{{ participantRole(current) }}</span>
             </div>
           </div>
-          <router-link class="profile" aria-label="View profile" :to="{ name: 'user-profile', params: { id: current.otherUserId } }">
-            <UserRound :size="16" /><span>View profile</span>
+          <router-link class="profile" :aria-label="$t('batchAccount.s8')" :to="{ name: 'user-profile', params: { id: current.otherUserId } }">
+            <UserRound :size="16" /><span>{{ $t('batchAccount.s8') }}</span>
           </router-link>
         </header>
         <router-link class="product-strip" :to="{ name: 'product-details', params: { id: current.productId } }">
           <img v-if="image(current)" :key="image(current)" :src="image(current)" alt="" @error="hideImage" />
           <div v-else class="product-placeholder"><Package :size="26" /></div>
           <div class="product-information">
-            <small>ABOUT THIS LISTING</small>
+            <small>{{ $t('batchAccount.s11') }}</small>
             <strong>{{ productName(current) }}</strong>
             <span v-if="products[current.productId]" class="product-price">¥{{ products[current.productId].price }}</span>
           </div>
           <ExternalLink :size="18" class="product-link-icon" />
         </router-link>
-        <div ref="historyBox" class="history" aria-label="Message history">
-          <button v-if="more" class="older" :disabled="historyLoading" @click="older">Load older messages</button>
-          <p v-if="historyLoading && !messages.length" class="empty">Loading messages…</p>
-          <p v-else-if="!messages.length" class="empty">Say hello! Ask about the product, condition or delivery.</p>
+        <div ref="historyBox" class="history" :aria-label="$t('batchAccount.s27')">
+          <button v-if="more" class="older" :disabled="historyLoading" @click="older">{{ $t('batchAccount.s12') }}</button>
+          <p v-if="historyLoading && !messages.length" class="empty">{{ $t('batchAccount.s13') }}</p>
+          <p v-else-if="!messages.length" class="empty">{{ $t('batchAccount.s14') }}</p>
           <div v-for="m in messages" :key="m.id" class="message" :class="{ mine: isMine(m) }">
             <div class="message-line">
               <div class="bubble" :class="{ 'deleted-bubble': isDeleted(m) }">
@@ -91,26 +91,26 @@
                 <span>{{ messageContent(m) }}</span>
               </div>
               <el-dropdown trigger="click" placement="bottom-end" :disabled="operationBusy || !!pending || actionDialogBusy" @command="command => handleMessageAction(command, m)">
-                <button type="button" class="message-menu" aria-label="Manage message" :disabled="operationBusy || !!pending || actionDialogBusy">
+                <button type="button" class="message-menu" :aria-label="$t('batchAccount.s28')" :disabled="operationBusy || !!pending || actionDialogBusy">
                   <MoreVertical :size="17" />
                 </button>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item v-if="canEdit(m)" command="edit"><Pencil :size="15" /> Edit message</el-dropdown-item>
-                    <el-dropdown-item command="me"><Trash2 :size="15" /> Delete for me</el-dropdown-item>
-                    <el-dropdown-item v-if="canDeleteForEveryone(m)" command="everyone" divided class="chat-danger-menu-item"><Trash2 :size="15" /> Delete for everyone</el-dropdown-item>
+                    <el-dropdown-item v-if="canEdit(m)" command="edit"><Pencil :size="15" /> {{ $t('batchAccount.s15') }}</el-dropdown-item>
+                    <el-dropdown-item command="me"><Trash2 :size="15" /> {{ $t('batchAccount.s16') }}</el-dropdown-item>
+                    <el-dropdown-item v-if="canDeleteForEveryone(m)" command="everyone" divided class="chat-danger-menu-item"><Trash2 :size="15" /> {{ $t('batchAccount.s17') }}</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
             </div>
-            <small>{{ formatTime(m.createdAt) }}<span v-if="isEdited(m)"> · Edited</span><span v-if="isMine(m) && !isDeleted(m)"> · {{ m.isRead ? 'Read' : 'Sent' }}</span></small>
+            <small>{{ formatTime(m.createdAt) }}<span v-if="isEdited(m)"> {{ $t('batchAccount.s18') }}</span><span v-if="isMine(m) && !isDeleted(m)"> · {{ m.isRead ? 'Read' : 'Sent' }}</span></small>
           </div>
         </div>
-        <div class="composer"><div v-if="pending" class="pending">{{ pending.failed ? 'Delivery not confirmed. Retry the same message.' : 'Sending…' }} <button v-if="pending.failed" :disabled="!connected" @click="retry">Retry</button><button v-if="pending.failed" @click="discard">Dismiss</button></div>
-          <form @submit.prevent="send"><textarea v-model="draft" maxlength="2000" rows="2" placeholder="Write a message…" aria-label="Message" @keydown.enter.exact.prevent="send"></textarea><button class="send" :disabled="!connected || !draft.trim() || !!pending || operationBusy || actionDialogBusy">Send</button></form><small>{{ draft.length }}/2000 · Enter to send, Shift+Enter for a new line</small>
+        <div class="composer"><div v-if="pending" class="pending">{{ pending.failed ? 'Delivery not confirmed. Retry the same message.' : 'Sending…' }} <button v-if="pending.failed" :disabled="!connected" @click="retry">{{ $t('batchAccount.s19') }}</button><button v-if="pending.failed" @click="discard">{{ $t('batchAccount.s20') }}</button></div>
+          <form @submit.prevent="send"><textarea v-model="draft" maxlength="2000" rows="2" :placeholder="$t('batchAccount.s29')" :aria-label="$t('batchAccount.s30')" @keydown.enter.exact.prevent="send"></textarea><button class="send" :disabled="!connected || !draft.trim() || !!pending || operationBusy || actionDialogBusy">{{ $t('batchAccount.s21') }}</button></form><small>{{ draft.length }}/2000 · Enter to send, Shift+Enter for a new line</small>
         </div>
       </section>
-      <section v-else class="welcome"><div class="welcome-icon">✉</div><h2>Your conversations start here</h2><p>Select a conversation or discover a product to message its seller.</p><router-link :to="{name:'product-catalog'}">Explore marketplace</router-link></section>
+      <section v-else class="welcome"><div class="welcome-icon">✉</div><h2>{{ $t('batchAccount.s22') }}</h2><p>{{ $t('batchAccount.s23') }}</p><router-link :to="{name:'product-catalog'}">{{ $t('batchAccount.s24') }}</router-link></section>
     </div>
   </div>
 </template>

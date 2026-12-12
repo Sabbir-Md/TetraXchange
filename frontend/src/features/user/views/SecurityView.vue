@@ -1,15 +1,15 @@
 <template>
   <section class="settings">
-    <h1>Security</h1><p>Manage your password and current session.</p>
+    <h1>{{ $t('batchAccount.s60') }}</h1><p>{{ $t('batchAccount.s61') }}</p>
     <el-form label-position="top" @submit.prevent="change">
-      <el-form-item label="Current password"><el-input v-model="current" type="password" autocomplete="current-password" show-password /></el-form-item>
-      <el-form-item label="New password"><el-input v-model="next" type="password" autocomplete="new-password" show-password /></el-form-item>
-      <el-form-item label="Confirm new password"><el-input v-model="confirm" type="password" autocomplete="new-password" show-password /></el-form-item>
-      <el-button type="primary" native-type="submit" :loading="busy">Change password</el-button>
+      <el-form-item :label="$t('batchAccount.s65')"><el-input v-model="current" type="password" autocomplete="current-password" show-password /></el-form-item>
+      <el-form-item :label="$t('batchAccount.s66')"><el-input v-model="next" type="password" autocomplete="new-password" show-password /></el-form-item>
+      <el-form-item :label="$t('batchAccount.s67')"><el-input v-model="confirm" type="password" autocomplete="new-password" show-password /></el-form-item>
+      <el-button type="primary" native-type="submit" :loading="busy">{{ $t('batchAccount.s62') }}</el-button>
     </el-form>
     <el-divider />
-    <h2>Current session</h2><p>{{ auth.username }} · {{ auth.role }}</p>
-    <el-button :disabled="busy" @click="signOut">Sign out of this session</el-button>
+    <h2>{{ $t('batchAccount.s63') }}</h2><p>{{ auth.username }} · {{ auth.role }}</p>
+    <el-button :disabled="busy" @click="signOut">{{ $t('batchAccount.s64') }}</el-button>
   </section>
 </template>
 <script setup>

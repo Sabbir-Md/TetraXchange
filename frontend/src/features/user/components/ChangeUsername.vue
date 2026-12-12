@@ -7,13 +7,12 @@
 
       <ShieldCheck :size="21" />
 
-      <h2>Account Identity</h2>
+      <h2>{{ $t('batchProfile.s49') }}</h2>
 
     </div>
 
     <p class="description">
-      Manage your username without affecting your
-      existing conversations, products or orders.
+      {{ $t('batchProfile.s50') }}
     </p>
 
     <div class="username-row">
@@ -21,7 +20,7 @@
       <div class="username-information">
 
         <span class="field-label">
-          Current username
+          {{ $t('batchProfile.s51') }}
         </span>
 
         <strong>
@@ -38,7 +37,7 @@
       >
         <Pencil :size="15" />
 
-        Change Username
+        {{ $t('batchProfile.s52') }}
 
       </el-button>
 
@@ -46,7 +45,7 @@
 
     <el-dialog
       v-model="visible"
-      title="Change Username"
+      :title="$t('batchProfile.s52')"
       width="min(460px, 92vw)"
       :close-on-click-modal="false"
       :close-on-press-escape="!submitting"
@@ -72,7 +71,7 @@
           class="form-alert"
         />
 
-        <el-form-item label="Current username">
+        <el-form-item :label="$t('batchProfile.s51')">
 
           <el-input
             :model-value="authStore.username"
@@ -82,33 +81,32 @@
         </el-form-item>
 
         <el-form-item
-          label="New username"
+          :label="$t('batchProfile.s56')"
           prop="newUsername"
         >
 
           <el-input
             v-model="form.newUsername"
-            placeholder="Enter a new username"
+            :placeholder="$t('batchProfile.s57')"
             maxlength="50"
             autocomplete="off"
           />
 
           <small class="field-hint">
-            3–50 characters. Letters, numbers
-            and underscores only.
+            {{ $t('batchProfile.s53') }}
           </small>
 
         </el-form-item>
 
         <el-form-item
-          label="Current password"
+          :label="$t('batchProfile.s58')"
           prop="currentPassword"
         >
 
           <el-input
             v-model="form.currentPassword"
             type="password"
-            placeholder="Confirm your current password"
+            :placeholder="$t('batchProfile.s59')"
             autocomplete="current-password"
             show-password
           />
@@ -120,8 +118,7 @@
           <Info :size="18" />
 
           <span>
-            Your username will be updated across
-            your public profile and conversations.
+            {{ $t('batchProfile.s54') }}
           </span>
 
         </div>
@@ -133,7 +130,7 @@
             :disabled="submitting"
             @click="visible = false"
           >
-            Cancel
+            {{ $t('batchProfile.s40') }}
           </el-button>
 
           <el-button
@@ -141,7 +138,7 @@
             native-type="submit"
             :loading="submitting"
           >
-            Update Username
+            {{ $t('batchProfile.s55') }}
           </el-button>
 
         </div>

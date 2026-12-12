@@ -3,9 +3,9 @@
   <main class="auction-page">
 
     <section class="auction-hero">
-      <span class="eyebrow">THE DAILY AUCTION</span>
-      <h1>Find it. Bid on it. Make it yours.</h1>
-      <p>One selected product. Limited participants. One winner.</p>
+      <span class="eyebrow">{{ $t('batchOrder.s0') }}</span>
+      <h1>{{ $t('batchOrder.s1') }}</h1>
+      <p>{{ $t('batchOrder.s2') }}</p>
     </section>
 
     <div v-if="loading && !auction" class="auction-panel">
@@ -13,17 +13,17 @@
     </div>
 
     <div v-else-if="!auction" class="auction-panel empty-state">
-      <h2>Auction unavailable</h2>
+      <h2>{{ $t('batchOrder.s3') }}</h2>
       <p>{{ error || 'No auction is available right now.' }}</p>
-      <el-button @click="refresh">Try again</el-button>
+      <el-button @click="refresh">{{ $t('batchOrder.s4') }}</el-button>
     </div>
 
     <template v-else>
 
       <div class="section-heading">
         <div>
-          <span class="eyebrow">DAILY EVENT</span>
-          <h2>Today's auction</h2>
+          <span class="eyebrow">{{ $t('batchOrder.s5') }}</span>
+          <h2>{{ $t('batchOrder.s6') }}</h2>
           <p>{{ auction.auctionDate }}</p>
         </div>
 
@@ -71,8 +71,8 @@
             </p>
 
             <div class="product-meta">
-              <span><Truck :size="18" /> Cash on delivery</span>
-              <span><ShieldCheck :size="18" /> Authenticated bidding</span>
+              <span><Truck :size="18" /> {{ $t('batchOrder.s7') }}</span>
+              <span><ShieldCheck :size="18" /> {{ $t('batchOrder.s8') }}</span>
             </div>
 
             <router-link
@@ -80,7 +80,7 @@
               :to="{ name: 'product-details', params: { id: product.id } }"
               class="details-link"
             >
-              View product details
+              {{ $t('batchOrder.s9') }}
             </router-link>
           </div>
         </section>
@@ -93,7 +93,7 @@
           </div>
 
           <div class="price-section">
-            <span>Current highest bid</span>
+            <span>{{ $t('batchOrder.s10') }}</span>
             <strong>
               {{ money(auction.highestAmount ?? auction.startingPrice) }}
             </strong>
@@ -109,7 +109,7 @@
 
           <div class="capacity-section">
             <div class="capacity-heading">
-              <span>Participants</span>
+              <span>{{ $t('batchOrder.s11') }}</span>
               <strong>
                 {{ auction.joinedCount }} / {{ auction.capacity }}
               </strong>
@@ -125,7 +125,7 @@
 
           <el-alert
             v-if="isOwner"
-            title="You cannot participate in your own product auction."
+            :title="$t('batchOrder.s30')"
             type="info"
             :closable="false"
             show-icon
@@ -138,7 +138,7 @@
               class="primary-button"
               @click="goToLogin"
             >
-              Sign in to participate
+              {{ $t('batchOrder.s12') }}
             </button>
 
             <button
@@ -146,7 +146,7 @@
               class="primary-button"
               @click="$router.push({ name: 'create-profile' })"
             >
-              Complete your profile
+              {{ $t('batchOrder.s13') }}
             </button>
 
             <template v-else-if="eligible && !isOwner">
@@ -164,12 +164,12 @@
 
               <div v-if="joined" class="joined-message">
                 <CheckCircle :size="18" />
-                You have joined this auction
+                {{ $t('batchOrder.s14') }}
               </div>
 
               <template v-if="joined && auction.status === 'BIDDING'">
 
-                <label class="bid-label">Your bid (CNY)</label>
+                <label class="bid-label">{{ $t('batchOrder.s15') }}</label>
 
                 <el-input-number
                   v-model="bidAmount"
@@ -191,13 +191,13 @@
                 </button>
 
                 <small class="bid-hint">
-                  Your bid must meet the server's minimum bid requirement.
+                  {{ $t('batchOrder.s16') }}
                 </small>
 
               </template>
 
               <p v-else-if="joined" class="muted">
-                Waiting for the bidding phase to begin.
+                {{ $t('batchOrder.s17') }}
               </p>
 
             </template>
@@ -206,15 +206,15 @@
           <div v-else class="auction-notice">
             {{ winner && auction.status === 'SETTLING' ? 'You won! Confirm your delivery address to create your COD order.' : statusMessage }}
             <template v-if="winner && auction.status === 'SETTLING'">
-              <label>Saved delivery address ID</label>
-              <el-input v-model="checkoutAddress" placeholder="Enter your saved address ID" />
-              <button class="primary-button" :disabled="checkingOut" @click="checkoutWinner">Confirm COD order</button>
+              <label>{{ $t('batchOrder.s18') }}</label>
+              <el-input v-model="checkoutAddress" :placeholder="$t('batchOrder.s31')" />
+              <button class="primary-button" :disabled="checkingOut" @click="checkoutWinner">{{ $t('batchOrder.s19') }}</button>
             </template>
           </div>
 
           <button class="secondary-button" @click="refresh">
             <RefreshCw :size="16" />
-            Refresh auction
+            {{ $t('batchOrder.s20') }}
           </button>
 
         </section>
@@ -222,10 +222,10 @@
       </div>
 
       <section class="auction-panel activity-panel">
-        <h2>Live auction activity</h2>
+        <h2>{{ $t('batchOrder.s21') }}</h2>
 
         <p v-if="!activity.length" class="muted">
-          Auction updates will appear here.
+          {{ $t('batchOrder.s22') }}
         </p>
 
         <div
@@ -239,25 +239,25 @@
       </section>
 
       <section class="auction-rules">
-        <h2>How it works</h2>
+        <h2>{{ $t('batchOrder.s23') }}</h2>
 
         <div class="rules-grid">
           <div>
             <Users :size="28" />
-            <h3>Join the auction</h3>
-            <p>Sign in and secure an available participant slot.</p>
+            <h3>{{ $t('batchOrder.s24') }}</h3>
+            <p>{{ $t('batchOrder.s25') }}</p>
           </div>
 
           <div>
             <Gavel :size="28" />
-            <h3>Place your bid</h3>
-            <p>Submit competitive bids during the live bidding window.</p>
+            <h3>{{ $t('batchOrder.s26') }}</h3>
+            <p>{{ $t('batchOrder.s27') }}</p>
           </div>
 
           <div>
             <Trophy :size="28" />
-            <h3>Win the product</h3>
-            <p>The highest valid bidder wins when bidding closes.</p>
+            <h3>{{ $t('batchOrder.s28') }}</h3>
+            <p>{{ $t('batchOrder.s29') }}</p>
           </div>
         </div>
       </section>
