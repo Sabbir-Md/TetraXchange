@@ -8,6 +8,15 @@ import java.util.List;
 import java.util.Map;
 
 public interface AuctionRequestMapper {
+    @Select("SELECT id FROM auction_schedule_guard WHERE id=1 FOR UPDATE")
+    Long scheduleGuard();
+
+    @Select("SELECT COUNT(*) FROM auctions WHERE status IN ('SCHEDULED','JOINING','BIDDING') AND starts_at < DATE_ADD(#{start}, INTERVAL 7 MINUTE) AND COALESCE(ends_at,DATE_ADD(starts_at, INTERVAL 7 MINUTE)) > #{start}")
+    int overlaps(LocalDateTime start);
+
+    @Update("UPDATE product SET stock=stock-1 WHERE id=#{id} AND seller_id=#{seller} AND stock>0")
+    int reserve(@Param("id") long id,@Param("seller") long seller);
+
     @Select("SELECT id FROM product WHERE id=#{id} AND seller_id=#{seller} AND stock>0 AND price>0 FOR UPDATE")
     Long eligible(@Param("id") long id, @Param("seller") long seller);
 
@@ -32,7 +41,7 @@ public interface AuctionRequestMapper {
     @Update("UPDATE auction_requests SET status=#{status},reviewed_by=#{admin},reviewed_at=UTC_TIMESTAMP(6),review_note=#{note},auction_id=#{auction} WHERE id=#{id} AND status='PENDING'")
     int review(@Param("id") long id,@Param("status") String status,@Param("admin") long admin,@Param("note") String note,@Param("auction") Long auction);
 
-    @Insert("INSERT INTO auctions(auction_date,starts_at,product_id,seller_id,starting_price,capacity) VALUES(#{day},#{start},#{product},#{seller},#{price},#{capacity})")
+    @Insert("INSERT INTO auctions(auction_date,starts_at,product_id,seller_id,starting_price,capacity,stock_reserved) VALUES(#{day},#{start},#{product},#{seller},#{price},#{capacity},1)")
     @Options(useGeneratedKeys=true,keyProperty="id")
     void schedule(Map<String,Object> row);
 

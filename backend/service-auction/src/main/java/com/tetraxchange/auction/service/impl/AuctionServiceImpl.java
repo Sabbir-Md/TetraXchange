@@ -222,15 +222,31 @@ public class AuctionServiceImpl implements IAuctionService {
                     auctions.setStatus(auctionId, "CANCELLED");
                 } else {
                     settlements.enqueue(auction);
+                    auctions.setCheckoutDeadline(auctionId);
                     auctions.setStatus(auctionId, "SETTLING");
                 }
+            }
+            case "SETTLING" -> {
+                if (auctions.checkoutExpired(auctionId)==0) return;
+                auctions.expireSettlement(auctionId);
+                auctions.setStatus(auctionId, "CANCELLED");
             }
             default -> {
                 return;
             }
         }
 
+        if ("CANCELLED".equals(auctions.findById(auctionId).getStatus())) auctions.releaseStock(auctionId);
         changed(auctionId);
+    }
+
+    @Transactional
+    public void cancel(long id) {
+        Auction auction=requireAuction(auctions.lockById(id));
+        if (!List.of("SCHEDULED","JOINING","BIDDING").contains(auction.getStatus())) throw new ResponseStatusException(HttpStatus.CONFLICT,"Auction cannot be cancelled");
+        auctions.setStatus(id,"CANCELLED");
+        auctions.releaseStock(id);
+        changed(id);
     }
 
     private LocalDate businessDate(LocalDateTime utc) {

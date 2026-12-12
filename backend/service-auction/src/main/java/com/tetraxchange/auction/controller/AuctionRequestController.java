@@ -22,9 +22,10 @@ public class AuctionRequestController {
     private final AuctionMapper auctions;
     private final BidderIdentity identity;
     private final ZoneId zone;
-    public AuctionRequestController(AuctionRequestMapper requests,AuctionMapper auctions,BidderIdentity identity,
+    private final AuctionServiceImpl lifecycle;
+    public AuctionRequestController(AuctionRequestMapper requests,AuctionMapper auctions,BidderIdentity identity,AuctionServiceImpl lifecycle,
             @Value("${auction.zone}") String zone) {
-        this.requests=requests; this.auctions=auctions; this.identity=identity; this.zone=ZoneId.of(zone);
+        this.lifecycle=lifecycle; this.requests=requests; this.auctions=auctions; this.identity=identity; this.zone=ZoneId.of(zone);
     }
     private long role(JwtAuthenticationToken auth,String expected) {
         long id=identity.requireUserId(auth);
@@ -66,6 +67,8 @@ public class AuctionRequestController {
         check(body.startsAt()!=null && body.capacity()!=null && body.capacity()>=5 && body.capacity()<=10,"Future start and capacity 5-10 required");
         var start=LocalDateTime.ofInstant(body.startsAt(),ZoneOffset.UTC);
         check(start.isAfter(auctions.utcNow()),"Start must be in the future");
+        check(requests.scheduleGuard()!=null,"Scheduling guard missing");
+        check(requests.overlaps(start)==0,"Auction schedule overlaps another auction");
         var row=requests.lock(id);
         check(row!=null && "PENDING".equals(row.get("status")),"Request is not pending");
         long product=((Number)row.get("product_id")).longValue(),seller=((Number)row.get("seller_id")).longValue();
@@ -74,6 +77,7 @@ public class AuctionRequestController {
         schedule.put("day",body.startsAt().atZone(zone).toLocalDate());
         schedule.put("start",start); schedule.put("product",product); schedule.put("seller",seller);
         schedule.put("price",row.get("proposed_starting_price")); schedule.put("capacity",body.capacity());
+        check(requests.reserve(product,seller)==1,"Product stock unavailable");
         requests.schedule(schedule);
         long auction=((Number)schedule.get("id")).longValue();
         check(requests.review(id,"APPROVED",admin,body.note(),auction)==1,"Review conflict");
@@ -86,6 +90,12 @@ public class AuctionRequestController {
         note(body.note()); check(body.note()!=null && !body.note().isBlank(),"Rejection reason required");
         check(requests.review(id,"REJECTED",admin,body.note(),null)==1,"Request is not pending");
         return Result.success(Map.of("status","REJECTED"));
+    }
+    @PostMapping("/requests/auction/{id}/cancel")
+    public Result<?> cancel(JwtAuthenticationToken auth,@PathVariable("id") long id,@RequestBody Decision body) {
+        role(auth,"ADMIN"); note(body.note()); check(body.note()!=null && !body.note().isBlank(),"Cancellation reason required");
+        lifecycle.cancel(id);
+        return Result.success(Map.of("status","CANCELLED"));
     }
     @GetMapping("/upcoming")
     public Result<?> upcoming() { return Result.success(requests.upcoming().stream().map(AuctionServiceImpl::view).toList()); }
