@@ -127,7 +127,7 @@ function confirmReceipt() {
                         class="trade-direction"
                     >
                         <ArrowUpRight :size="14" />
-                        Outgoing
+                        {{ $t('batchTrade.s13') }}
                     </span>
 
                     <span
@@ -135,7 +135,7 @@ function confirmReceipt() {
                         class="trade-direction"
                     >
                         <ArrowDownLeft :size="14" />
-                        Incoming
+                        {{ $t('batchTrade.s14') }}
                     </span>
                 </div>
 
@@ -173,7 +173,7 @@ function confirmReceipt() {
             <MessageSquare :size="17" />
 
             <div>
-                <strong>Proposal message</strong>
+                <strong>{{ $t('batchTrade.s15') }}</strong>
                 <p>{{ trade.message }}</p>
             </div>
         </div>
@@ -182,7 +182,7 @@ function confirmReceipt() {
             v-if="isAccepted || isCompleted"
             class="confirmation-panel"
         >
-            <h4>Exchange confirmation</h4>
+            <h4>{{ $t('batchTrade.s16') }}</h4>
 
             <div class="confirmation-grid">
                 <div
@@ -236,7 +236,7 @@ function confirmReceipt() {
         <footer class="trade-footer">
             <span class="exchange-note">
                 <ArrowLeftRight :size="15" />
-                Product exchange · No payment
+                {{ $t('batchTrade.s17') }}
             </span>
 
             <div
@@ -249,7 +249,7 @@ function confirmReceipt() {
                         :disabled="busy"
                         @click="updateStatus('REJECTED')"
                     >
-                        Reject
+                        {{ $t('batchTrade.s18') }}
                     </button>
 
                     <button
@@ -257,7 +257,7 @@ function confirmReceipt() {
                         :disabled="busy"
                         @click="updateStatus('ACCEPTED')"
                     >
-                        Accept trade
+                        {{ $t('batchTrade.s19') }}
                     </button>
                 </template>
 
@@ -267,7 +267,7 @@ function confirmReceipt() {
                     :disabled="busy"
                     @click="updateStatus('CANCELLED')"
                 >
-                    Cancel proposal
+                    {{ $t('batchTrade.s20') }}
                 </button>
 
                 <button
@@ -276,19 +276,19 @@ function confirmReceipt() {
                     :disabled="busy"
                     @click="confirmReceipt"
                 >
-                    Confirm receipt
+                    {{ $t('batchTrade.s21') }}
                 </button>
 
                 <span
                     v-if="isAccepted && alreadyConfirmed"
                     class="waiting-text"
                 >
-                    Waiting for the other participant
+                    {{ $t('batchTrade.s22') }}
                 </span>
 
                 <span v-if="isCompleted" class="success-text">
                     <CheckCircle2 :size="17" />
-                    Exchange completed
+                    {{ $t('batchTrade.s23') }}
                 </span>
 
                 <span
@@ -296,7 +296,7 @@ function confirmReceipt() {
                     class="waiting-text"
                     role="status"
                 >
-                    Updating...
+                    {{ $t('batchTrade.s24') }}
                 </span>
             </div>
         </footer>
