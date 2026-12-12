@@ -2,15 +2,15 @@
   <div class="catalog-page">
 
     <!-- Breadcrumb -->
-    <nav class="breadcrumb" aria-label="Breadcrumb">
+    <nav class="breadcrumb" :aria-label="$t('batchAuthMarket.s33')">
 
       <router-link :to="{ name: 'home' }">
-        Home
+        {{ $t('batchAuthMarket.s34') }}
       </router-link>
 
       <ChevronRight :size="15" />
 
-      <span>Marketplace</span>
+      <span>{{ $t('batchAuthMarket.s35') }}</span>
 
     </nav>
 
@@ -18,13 +18,13 @@
     <header class="catalog-heading">
 
       <span class="catalog-eyebrow">
-        Find something worth keeping
+        {{ $t('batchAuthMarket.s36') }}
       </span>
 
-      <h1>Explore Marketplace</h1>
+      <h1>{{ $t('batchAuthMarket.s37') }}</h1>
 
       <p>
-        Discover products from the TetraXchange community.
+        {{ $t('batchAuthMarket.s38') }}
       </p>
 
     </header>
@@ -43,17 +43,15 @@
       <div class="result-summary">
 
         <strong v-if="productStore.loading">
-          Loading products...
+          {{ $t('batchAuthMarket.s39') }}
         </strong>
 
         <strong v-else-if="productStore.error">
-          Products unavailable
+          {{ $t('batchAuthMarket.s40') }}
         </strong>
 
         <strong v-else>
-          {{ productStore.total }}
-          {{ productStore.total === 1 ? 'product' : 'products' }}
-          found
+          {{ $t('batchAuthMarket.s62', { count: productStore.total }) }}
         </strong>
 
         <div
@@ -66,7 +64,7 @@
             closable
             @close="removeKeyword"
           >
-            Search: {{ filters.keyword }}
+            {{ $t('batchAuthMarket.s63', { keyword: filters.keyword }) }}
           </el-tag>
 
           <el-tag
@@ -74,7 +72,7 @@
             closable
             @close="removeCategory"
           >
-            {{ filters.category }}
+            {{ $te('categoryLabels.' + filters.category) ? $t('categoryLabels.' + filters.category) : filters.category }}
           </el-tag>
 
         </div>
@@ -83,16 +81,16 @@
 
       <div class="page-size">
 
-        <label>Show:</label>
+        <label>{{ $t('batchAuthMarket.s41') }}</label>
 
         <el-select
           :model-value="filters.size"
-          aria-label="Products per page"
+          :aria-label="$t('batchAuthMarket.s42')"
           @change="changePageSize"
         >
-          <el-option :value="12" label="12 per page" />
-          <el-option :value="20" label="20 per page" />
-          <el-option :value="40" label="40 per page" />
+          <el-option :value="12" :label="$t('batchAuthMarket.s43')" />
+          <el-option :value="20" :label="$t('batchAuthMarket.s44')" />
+          <el-option :value="40" :label="$t('batchAuthMarket.s45')" />
         </el-select>
 
       </div>
@@ -105,8 +103,8 @@
       :loading="productStore.loading"
       :error="productStore.error"
       :skeleton-count="8"
-      empty-title="No products found"
-      empty-description="Try another keyword or category, or check back later for new listings."
+      :empty-title="$t('batchAuthMarket.s46')"
+      :empty-description="$t('batchAuthMarket.s47')"
       @retry="loadProducts"
     >
       <template #empty-action>
@@ -116,7 +114,7 @@
           type="primary"
           @click="resetFilters"
         >
-          Clear Filters
+          {{ $t('batchAuthMarket.s48') }}
         </el-button>
 
         <router-link
@@ -124,7 +122,7 @@
           :to="{ name: 'home' }"
           class="back-link"
         >
-          Back to Home
+          {{ $t('batchAuthMarket.s49') }}
         </router-link>
 
       </template>
