@@ -62,8 +62,6 @@ import { usePreferenceStore } from
 const router = useRouter()
 const route = useRoute()
 const standaloneRoutes = [
-  'login',
-  'register',
   'create-profile',
   'user-management'
 ]

@@ -12,7 +12,7 @@
         :disabled="aiStore.loading"
         @click="selectedId = item.id"
       >
-        {{ item.title }}
+        {{ translateLabel(item.title) }}
       </button>
     </div>
 
@@ -25,8 +25,8 @@
         </div>
 
         <div>
-          <h2>{{ selectedTool.title }}</h2>
-          <p>{{ selectedTool.description }}</p>
+          <h2>{{ translateLabel(selectedTool.title) }}</h2>
+          <p>{{ translateLabel(selectedTool.description) }}</p>
         </div>
       </header>
 
@@ -41,7 +41,7 @@
             class="form-field"
           >
             <label :for="`ai-${field.key}`">
-              {{ field.label }}
+              {{ translateLabel(field.label) }}
 
               <span v-if="field.required" class="required">
                 *
@@ -53,7 +53,7 @@
               v-if="['textarea', 'items', 'prices'].includes(field.type)"
               :id="`ai-${field.key}`"
               v-model="form[field.key]"
-              :placeholder="field.placeholder"
+              :placeholder="translateLabel(field.placeholder)"
               :required="field.required"
               :disabled="aiStore.loading"
               :rows="field.type === 'items' ? 5 : 4"
@@ -74,7 +74,7 @@
                 :key="category"
                 :value="category"
               >
-                {{ category }}
+                {{ $te('categoryLabels.' + category) ? $t('categoryLabels.' + category) : category }}
               </option>
             </select>
 
@@ -86,11 +86,11 @@
               :disabled="aiStore.loading"
             >
               <option value="">{{ $t('batchAiAdmin.s31') }}</option>
-              <option>{{ $t('batchAiAdmin.s32') }}</option>
-              <option>{{ $t('batchAiAdmin.s33') }}</option>
-              <option>{{ $t('batchAiAdmin.s34') }}</option>
-              <option>{{ $t('batchAiAdmin.s35') }}</option>
-              <option>{{ $t('batchAiAdmin.s36') }}</option>
+              <option value="New">{{ $t('batchAiAdmin.s32') }}</option>
+              <option value="Like New">{{ $t('batchAiAdmin.s33') }}</option>
+              <option value="Good">{{ $t('batchAiAdmin.s34') }}</option>
+              <option value="Fair">{{ $t('batchAiAdmin.s35') }}</option>
+              <option value="Poor">{{ $t('batchAiAdmin.s36') }}</option>
             </select>
 
             <!-- Language -->
@@ -158,7 +158,7 @@
               v-model="form[field.key]"
               type="text"
               :required="field.required"
-              :placeholder="field.placeholder"
+              :placeholder="translateLabel(field.placeholder)"
               :disabled="aiStore.loading"
               maxlength="500"
             />
@@ -212,7 +212,7 @@
 
               <Sparkles v-else :size="18" />
 
-              {{ aiStore.loading ? 'Generating...' : 'Generate' }}
+              {{ $t(aiStore.loading ? 'aiInterface.k21' : 'aiInterface.k22') }}
             </button>
 
           </div>
@@ -240,7 +240,7 @@
               <Check v-if="copied" :size="16" />
               <Copy v-else :size="16" />
 
-              {{ copied ? 'Copied' : 'Copy' }}
+              {{ $t(copied ? 'aiInterface.k23' : 'aiInterface.k24') }}
             </button>
           </header>
 
@@ -321,6 +321,7 @@ import {
   onUnmounted
 } from 'vue'
 
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import {
@@ -357,6 +358,101 @@ const props = defineProps({
     required: true
   }
 })
+
+const { t } = useI18n()
+const labelKeys = {
+  "AI Assistant": "aiInterface.k0",
+  "Listing Assistant": "aiInterface.k1",
+  "Smart Discovery": "aiInterface.k2",
+  "Image Analysis": "aiInterface.k3",
+  "Communication": "aiInterface.k4",
+  "Trade Intelligence": "aiInterface.k5",
+  "Trust & Safety": "aiInterface.k6",
+  "AI History": "aiInterface.k7",
+  "Find a product": "aiInterface.k8",
+  "Get help choosing your next purchase": "aiInterface.k9",
+  "Help me choose a second-hand laptop.": "aiInterface.k10",
+  "Sell smarter": "aiInterface.k11",
+  "Improve your marketplace listings": "aiInterface.k12",
+  "How can I create an attractive product listing?": "aiInterface.k13",
+  "Explore trading": "aiInterface.k14",
+  "Discover better exchange opportunities": "aiInterface.k15",
+  "How can I evaluate a fair product exchange?": "aiInterface.k16",
+  "Shop safely": "aiInterface.k17",
+  "Learn how to avoid marketplace scams": "aiInterface.k18",
+  "What are common marketplace scam warning signs?": "aiInterface.k19",
+  "You": "aiInterface.k20",
+  "Generating...": "aiInterface.k21",
+  "Generate": "aiInterface.k22",
+  "Copied": "aiInterface.k23",
+  "Copy": "aiInterface.k24",
+  "Product name": "aiInterface.k25",
+  "e.g. Lenovo ThinkPad T480": "aiInterface.k26",
+  "Product details": "aiInterface.k27",
+  "Brand, specifications, accessories and known defects": "aiInterface.k28",
+  "Product condition": "aiInterface.k29",
+  "Current category": "aiInterface.k30",
+  "Generate Product Title": "aiInterface.k31",
+  "Create a clear and attractive marketplace title.": "aiInterface.k32",
+  "Generate Description": "aiInterface.k33",
+  "Turn product details into a professional listing.": "aiInterface.k34",
+  "Generate Search Tags": "aiInterface.k35",
+  "Discover relevant keywords for your product.": "aiInterface.k36",
+  "Suggest Category": "aiInterface.k37",
+  "Find the best matching marketplace category.": "aiInterface.k38",
+  "Suggest Price": "aiInterface.k39",
+  "Evaluate your asking price using comparable listings.": "aiInterface.k40",
+  "Your asking price (¥)": "aiInterface.k41",
+  "Comparable prices (¥)": "aiInterface.k42",
+  "e.g. 500, 650, 700, 800": "aiInterface.k43",
+  "Smart Search": "aiInterface.k44",
+  "Convert natural language into marketplace search filters.": "aiInterface.k45",
+  "What are you looking for?": "aiInterface.k46",
+  "Find a laptop under 2000 yuan": "aiInterface.k47",
+  "Compare Products": "aiInterface.k48",
+  "Compare specifications, prices and suitability.": "aiInterface.k49",
+  "Products to compare": "aiInterface.k50",
+  "Enter one product with its details per line": "aiInterface.k51",
+  "Your requirements": "aiInterface.k52",
+  "Budget, preferred specifications and intended use": "aiInterface.k53",
+  "Product Recommendations": "aiInterface.k54",
+  "Find suitable products from supplied candidates.": "aiInterface.k55",
+  "Available products": "aiInterface.k56",
+  "Describe your budget and preferences": "aiInterface.k57",
+  "Analyze Product Image": "aiInterface.k58",
+  "Identify visible product details and generate listing suggestions.": "aiInterface.k59",
+  "Product image": "aiInterface.k60",
+  "Translate Text": "aiInterface.k61",
+  "Communicate with buyers and sellers in different languages.": "aiInterface.k62",
+  "Text to translate": "aiInterface.k63",
+  "Target language": "aiInterface.k64",
+  "Generate Smart Reply": "aiInterface.k65",
+  "Create friendly, professional and firm reply suggestions.": "aiInterface.k66",
+  "Incoming message": "aiInterface.k67",
+  "Listed price (¥)": "aiInterface.k68",
+  "Match Trade": "aiInterface.k69",
+  "Evaluate possible product exchange opportunities.": "aiInterface.k70",
+  "Your product": "aiInterface.k71",
+  "Your product details": "aiInterface.k72",
+  "Estimated value (¥)": "aiInterface.k73",
+  "Available trade candidates": "aiInterface.k74",
+  "Enter one trade candidate per line": "aiInterface.k75",
+  "Exchange preferences": "aiInterface.k76",
+  "Summarize Reviews": "aiInterface.k77",
+  "Understand customer feedback and recurring concerns.": "aiInterface.k78",
+  "Customer reviews": "aiInterface.k79",
+  "Enter one review per line": "aiInterface.k80",
+  "Scam Detection": "aiInterface.k81",
+  "Identify potential marketplace scam warning signs.": "aiInterface.k82",
+  "Suspicious message or listing": "aiInterface.k83",
+  "Additional context": "aiInterface.k84",
+  "Content Moderation": "aiInterface.k85",
+  "Assess potentially inappropriate marketplace content.": "aiInterface.k86",
+  "Content to assess": "aiInterface.k87"
+}
+function translateLabel(value) {
+  return labelKeys[value] ? t(labelKeys[value]) : value
+}
 
 const router = useRouter()
 
