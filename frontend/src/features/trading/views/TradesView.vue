@@ -412,14 +412,13 @@ onBeforeUnmount(() => {
             <div>
                 <div class="eyebrow">
                     <ArrowLeftRight :size="16" />
-                    TetraXchange Trading
+                    {{ $t('batchTrade.s0') }}
                 </div>
 
-                <h1>My Trades</h1>
+                <h1>{{ $t('batchTrade.s1') }}</h1>
 
                 <p>
-                    Exchange products, manage proposals
-                    and discover new possibilities.
+                    {{ $t('batchTrade.s2') }}
                 </p>
             </div>
 
@@ -434,7 +433,7 @@ onBeforeUnmount(() => {
                         spinning: tradeStore.loading
                     }"
                 />
-                Refresh
+                {{ $t('batchTrade.s3') }}
             </button>
         </section>
 
@@ -456,7 +455,7 @@ onBeforeUnmount(() => {
 
                 <div>
                     <span class="stat-label">
-                        {{ stat.label }}
+                        {{ $te('tradeLabels.' + stat.label) ? $t('tradeLabels.' + stat.label) : stat.label }}
                     </span>
 
                     <strong class="stat-value">
@@ -482,7 +481,7 @@ onBeforeUnmount(() => {
                         :is="tab.icon"
                         :size="17"
                     />
-                    {{ tab.label }}
+                    {{ $te('tradeLabels.' + tab.label) ? $t('tradeLabels.' + tab.label) : tab.label }}
                 </button>
             </div>
 
@@ -492,15 +491,15 @@ onBeforeUnmount(() => {
 
                     <input
                         v-model="keyword"
-                        aria-label="Search trades"
-                        placeholder="Search trades..."
+                        :aria-label="$t('batchTrade.s10')"
+                        :placeholder="$t('batchTrade.s11')"
                     />
                 </div>
 
                 <select
                     v-model="statusFilter"
                     class="status-filter"
-                    aria-label="Filter by trade status"
+                    :aria-label="$t('batchTrade.s12')"
                 >
                     <option
                         v-for="status in statuses"
@@ -534,7 +533,7 @@ onBeforeUnmount(() => {
             v-else-if="tradeStore.error"
             class="page-state"
         >
-            <h3>Unable to load or update trades</h3>
+            <h3>{{ $t('batchTrade.s4') }}</h3>
 
             <p>{{ tradeStore.error }}</p>
 
@@ -543,7 +542,7 @@ onBeforeUnmount(() => {
                 :disabled="busy"
                 @click="loadTrades"
             >
-                Try again
+                {{ $t('batchTrade.s5') }}
             </button>
         </div>
 
@@ -576,7 +575,7 @@ onBeforeUnmount(() => {
                 class="primary-button"
                 @click="clearFilters"
             >
-                Clear filters
+                {{ $t('batchTrade.s6') }}
             </button>
 
             <RouterLink
@@ -584,7 +583,7 @@ onBeforeUnmount(() => {
                 :to="{ name: 'product-catalog' }"
                 class="primary-button"
             >
-                Explore marketplace
+                {{ $t('batchTrade.s7') }}
             </RouterLink>
         </div>
 
@@ -598,7 +597,7 @@ onBeforeUnmount(() => {
                 </span>
 
                 <span v-if="productsLoading">
-                    Loading product details...
+                    {{ $t('batchTrade.s8') }}
                 </span>
             </div>
 
@@ -622,7 +621,7 @@ onBeforeUnmount(() => {
             />
 
             <p class="history-note">
-                Showing up to 100 most recent trades.
+                {{ $t('batchTrade.s9') }}
             </p>
         </section>
 
