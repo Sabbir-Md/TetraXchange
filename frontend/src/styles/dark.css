@@ -1,0 +1,429 @@
+
+/* ==========================================================
+   TETRAXCHANGE DARK THEME
+   Editorial Botanical — Night Edition
+========================================================== */
+
+html.dark {
+  color-scheme: dark;
+
+  /* Backgrounds and surfaces */
+
+  --tx-background: #141d18;
+  --tx-surface: #29372d;
+  --tx-surface-white: #202c24;
+  --tx-surface-hover: #2e3d32;
+  --tx-surface-raised: #26332a;
+  --tx-input-background: #1b271f;
+
+  --tx-auth-background: #141d18;
+  --tx-auth-surface: #202c24;
+  --tx-footer-background: #101812;
+
+  /* Primary actions */
+
+  --tx-primary: #b9d5a5;
+  --tx-action: #b9d5a5;
+  --tx-action-hover: #cce3bb;
+  --tx-action-active: #a6c693;
+  --tx-action-disabled: #465b49;
+
+  --tx-on-action: #17382e;
+
+  --tx-accent: #a8c5b1;
+  --tx-accent-hover: #c4ddcb;
+
+  /* Marketplace */
+
+  --tx-market-selected: #34483a;
+  --tx-market-selected-text: #d7e9ca;
+  --tx-market-border: #435548;
+  --tx-market-focus: #b9d5a5;
+  --tx-market-price: #e5a38e;
+
+  /* Editorial accents */
+
+  --tx-editorial: #e5a38e;
+  --tx-editorial-hover: #f0b7a5;
+  --tx-editorial-active: #d58b75;
+
+  --tx-editorial-soft: rgba(229, 163, 142, 0.12);
+  --tx-editorial-border: rgba(229, 163, 142, 0.28);
+
+  --tx-price: #e5a38e;
+  --tx-highlight: #d8e89c;
+  --tx-on-highlight: #17382e;
+
+  /* Text */
+
+  --tx-text-primary: #edf0e6;
+  --tx-text-secondary: #c5d0c2;
+  --tx-text-muted: #aebeb2;
+  --tx-text-subtle: #95a69a;
+
+  --tx-text-inverse: #141d18;
+  --tx-text-on-dark: #edf0e6;
+
+  --tx-text-link: #b9d5a5;
+  --tx-text-link-hover: #d7e9ca;
+
+  /* Borders */
+
+  --tx-border: #39483e;
+  --tx-border-light: #344239;
+  --tx-border-lighter: #2d3a31;
+  --tx-border-hover: #617667;
+  --tx-border-focus: #b9d5a5;
+  --tx-divider: #39483e;
+
+  /* RGB values */
+
+  --tx-primary-rgb: 185, 213, 165;
+  --tx-action-rgb: 185, 213, 165;
+  --tx-accent-rgb: 168, 197, 177;
+  --tx-editorial-rgb: 229, 163, 142;
+
+  /* Semantic colors */
+
+  --tx-success: #9acb9c;
+  --tx-success-hover: #b4dfb6;
+  --tx-success-soft: #253e2b;
+  --tx-success-border: #42634a;
+
+  --tx-danger: #f19b96;
+  --tx-danger-hover: #ffc0ba;
+  --tx-danger-soft: #422a2a;
+  --tx-danger-border: #69403e;
+
+  --tx-warning: #e6c27d;
+  --tx-warning-hover: #f5d99f;
+  --tx-warning-soft: #403725;
+  --tx-warning-border: #675638;
+
+  --tx-info: #a4c3df;
+  --tx-info-hover: #c0d8ec;
+  --tx-info-soft: #283945;
+  --tx-info-border: #415968;
+
+  /* Order statuses */
+
+  --tx-status-pending: var(--tx-warning);
+  --tx-status-pending-bg: var(--tx-warning-soft);
+
+  --tx-status-processing: var(--tx-info);
+  --tx-status-processing-bg: var(--tx-info-soft);
+
+  --tx-status-shipped: #b9d5a5;
+  --tx-status-shipped-bg: #34483a;
+
+  --tx-status-completed: var(--tx-success);
+  --tx-status-completed-bg: var(--tx-success-soft);
+
+  --tx-status-cancelled: var(--tx-danger);
+  --tx-status-cancelled-bg: var(--tx-danger-soft);
+
+  /* Shadows */
+
+  --tx-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.20);
+  --tx-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.24);
+  --tx-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.30);
+  --tx-shadow-xl: 0 24px 64px rgba(0, 0, 0, 0.36);
+
+  --tx-shadow-button: 0 4px 12px rgba(0, 0, 0, 0.24);
+  --tx-shadow-card-hover: 0 12px 30px rgba(0, 0, 0, 0.30);
+
+  /* Gradients */
+
+  --tx-gradient-primary:
+    linear-gradient(135deg, #b9d5a5, #a6c693);
+
+  --tx-gradient-forest:
+    linear-gradient(135deg, #142a20, #294d38);
+
+  --tx-gradient-cover:
+    linear-gradient(120deg, #263b2d, #43543a, #293c31);
+
+  --tx-gradient-editorial:
+    linear-gradient(135deg, #e5a38e, #d58b75);
+
+  --tx-gradient-auth:
+    linear-gradient(135deg, #142a20, #294d38, #414b30);
+
+  /* Element Plus */
+
+  --el-color-primary: var(--tx-action);
+  --el-color-primary-rgb: var(--tx-action-rgb);
+
+  --el-color-primary-light-3: #8ca77e;
+  --el-color-primary-light-5: #6d8664;
+  --el-color-primary-light-7: #4e6348;
+  --el-color-primary-light-8: #3b4c36;
+  --el-color-primary-light-9: #2c3929;
+  --el-color-primary-dark-2: #d0e5c0;
+
+  --el-bg-color: var(--tx-surface-white);
+  --el-bg-color-page: var(--tx-background);
+  --el-bg-color-overlay: var(--tx-surface-raised);
+
+  --el-text-color-primary: var(--tx-text-primary);
+  --el-text-color-regular: var(--tx-text-secondary);
+  --el-text-color-secondary: var(--tx-text-muted);
+  --el-text-color-placeholder: var(--tx-text-subtle);
+  --el-text-color-disabled: #829087;
+
+  --el-border-color: var(--tx-border);
+  --el-border-color-light: var(--tx-border-light);
+  --el-border-color-lighter: var(--tx-border-lighter);
+  --el-border-color-extra-light: #29372d;
+  --el-border-color-dark: #4d6052;
+  --el-border-color-darker: #617667;
+  --el-border-color-hover: var(--tx-border-hover);
+
+  --el-fill-color: var(--tx-surface);
+  --el-fill-color-light: var(--tx-surface-hover);
+  --el-fill-color-lighter: var(--tx-surface-raised);
+  --el-fill-color-extra-light: #243128;
+  --el-fill-color-dark: #34483a;
+  --el-fill-color-darker: #435548;
+  --el-fill-color-blank: var(--tx-surface-white);
+
+  --el-color-success: var(--tx-success);
+  --el-color-success-light-9: var(--tx-success-soft);
+
+  --el-color-danger: var(--tx-danger);
+  --el-color-danger-light-9: var(--tx-danger-soft);
+
+  --el-color-error: var(--tx-danger);
+  --el-color-error-light-9: var(--tx-danger-soft);
+
+  --el-color-warning: var(--tx-warning);
+  --el-color-warning-light-9: var(--tx-warning-soft);
+
+  --el-color-info: var(--tx-info);
+  --el-color-info-light-9: var(--tx-info-soft);
+
+  --el-disabled-bg-color: var(--tx-surface-raised);
+  --el-disabled-text-color: #829087;
+  --el-disabled-border-color: var(--tx-border);
+
+  --el-overlay-color: rgba(0, 0, 0, 0.78);
+  --el-overlay-color-light: rgba(0, 0, 0, 0.60);
+  --el-overlay-color-lighter: rgba(0, 0, 0, 0.40);
+
+  --el-mask-color: rgba(20, 29, 24, 0.85);
+  --el-mask-color-extra-light: rgba(20, 29, 24, 0.45);
+
+  --el-box-shadow: var(--tx-shadow-lg);
+  --el-box-shadow-light: var(--tx-shadow-md);
+  --el-box-shadow-lighter: var(--tx-shadow-sm);
+  --el-box-shadow-dark: var(--tx-shadow-xl);
+}
+
+/* Skeleton loading */
+
+html.dark .el-skeleton.is-animated .el-skeleton__item {
+  background: linear-gradient(
+    90deg,
+    #29372d 25%,
+    #35463a 50%,
+    #29372d 75%
+  );
+
+  background-size: 200% 100%;
+}
+
+/* Footer */
+
+html.dark .app-footer {
+  background: var(--tx-footer-background);
+  color: var(--tx-text-on-dark);
+}
+
+html.dark .app-footer .brand {
+  color: var(--tx-text-on-dark);
+}
+
+html.dark .app-footer .footer-brand p,
+html.dark .app-footer .footer-bottom p,
+html.dark .app-footer .footer-feature svg {
+  color: var(--tx-text-muted);
+}
+
+/* Switch controls */
+
+html.dark .el-switch {
+  --el-switch-off-color: #465b49;
+}
+
+/* Disabled primary buttons */
+
+html.dark .el-button--primary {
+  --el-button-disabled-text-color: #b4c1b5;
+}
+
+/* Text selection */
+
+html.dark ::selection {
+  background: var(--tx-highlight);
+  color: var(--tx-on-highlight);
+}
+
+
+/* ==========================================================
+   DARK MODE COMPONENT CORRECTIONS
+========================================================== */
+
+/* 01. TetraXchange brand logo */
+
+html.dark .tetra-brand,
+html.dark .tetra-brand-title {
+  color: #edf0e6;
+}
+
+html.dark .tetra-brand-x {
+  color: var(--tx-editorial);
+}
+
+
+/* 02. Tetra Intelligence active navigation */
+
+html.dark .ai-studio .tool-link.active,
+html.dark .ai-studio .tool-link.active:hover {
+  background: var(--tx-action);
+  border-color: var(--tx-action);
+  color: var(--tx-on-action);
+}
+
+html.dark .tool-panel .operation-tab.active {
+  background: var(--tx-action);
+  border-color: var(--tx-action);
+  color: var(--tx-on-action);
+}
+
+
+/* 03. Tetra Intelligence primary buttons */
+
+html.dark .ai-studio .primary-button,
+html.dark .ai-studio .el-button--primary {
+  color: var(--tx-on-action);
+}
+
+html.dark .ai-studio .primary-button:not(:disabled):hover {
+  background: var(--tx-action-hover);
+  color: var(--tx-on-action);
+}
+
+
+/* 04. Order page active tabs */
+
+html.dark .orders-page .tabs button.active {
+  background: var(--tx-action);
+  border-color: var(--tx-action);
+  color: var(--tx-on-action);
+}
+
+html.dark .orders-page .tabs button.active:hover {
+  background: var(--tx-action-hover);
+  border-color: var(--tx-action-hover);
+  color: var(--tx-on-action);
+}
+
+
+/* 05. Order status badges */
+
+html.dark .status-badge.pending {
+  color: var(--tx-status-pending);
+  background: var(--tx-status-pending-bg);
+}
+
+html.dark .status-badge.processing {
+  color: var(--tx-status-processing);
+  background: var(--tx-status-processing-bg);
+}
+
+html.dark .status-badge.shipped {
+  color: var(--tx-status-shipped);
+  background: var(--tx-status-shipped-bg);
+}
+
+html.dark .status-badge.completed {
+  color: var(--tx-status-completed);
+  background: var(--tx-status-completed-bg);
+}
+
+html.dark .status-badge.cancelled {
+  color: var(--tx-status-cancelled);
+  background: var(--tx-status-cancelled-bg);
+}
+
+
+/* 06. Order tracking dropdown */
+
+html.dark .order-tracking-dropdown {
+  background: var(--tx-surface-raised);
+  border-color: var(--tx-border);
+}
+
+html.dark .order-tracking-dropdown:hover {
+  border-color: var(--tx-border-hover);
+}
+
+html.dark .tracking-dropdown-summary {
+  color: var(--tx-text-primary);
+}
+
+html.dark .tracking-dropdown-summary:hover {
+  background: var(--tx-surface-hover);
+}
+
+html.dark .tracking-dropdown-text strong {
+  color: var(--tx-text-primary);
+}
+
+html.dark .tracking-dropdown-text small {
+  color: var(--tx-text-muted);
+}
+
+html.dark .tracking-dropdown-arrow {
+  color: var(--tx-text-muted);
+}
+
+
+/* 07. Order synchronization indicator */
+
+html.dark .order-sync-indicator {
+  color: var(--tx-success);
+}
+
+html.dark .sync-dot {
+  background: var(--tx-success);
+}
+
+
+/* 08. Dark mode scrollbars */
+
+html.dark {
+  scrollbar-color: #52665a #1b271f;
+}
+
+html.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #1b271f;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #52665a;
+  border-radius: 10px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #718779;
+}
+
+/* ==========================================================
+   END OF DARK MODE COMPONENT CORRECTIONS
+========================================================== */

@@ -1,4 +1,3 @@
-
 <template>
   <header class="app-header">
     <div class="header-container">
@@ -9,14 +8,14 @@
       <!-- Main Navigation -->
       <nav
         class="navigation"
-        aria-label="Main navigation"
+        :aria-label="$t('navigation.mainNavigation')"
       >
 
         <router-link
           :to="{ name: 'home' }"
           class="nav-link"
         >
-          Home
+          {{ $t('navigation.home') }}
         </router-link>
 
         <router-link
@@ -26,14 +25,14 @@
             'section-active': $route.path.startsWith('/products')
           }"
         >
-          Marketplace
+          {{ $t('navigation.marketplace') }}
         </router-link>
 
         <router-link
           :to="{ name: 'live-auction' }"
           class="nav-link"
         >
-          Live Auction
+          {{ $t('navigation.auction') }}
         </router-link>
 
         <router-link
@@ -41,7 +40,7 @@
           :to="{ name: 'ai-studio' }"
           class="nav-link"
         >
-          Tetra Intelligence
+          {{ $t('navigation.intelligence') }}
         </router-link>
 
         <router-link
@@ -49,7 +48,7 @@
           :to="{ name: 'my-messages' }"
           class="nav-link"
         >
-          Messages
+          {{ $t('navigation.messages') }}
 
           <span
             v-if="unread > 0"
@@ -66,6 +65,8 @@
         v-if="authStore.isAuthenticated"
         class="header-auth-actions"
       >
+      <ThemeSwitcher />
+      <LanguageSwitcher />
 
         <!-- Seller Action -->
         <router-link
@@ -74,7 +75,7 @@
           class="sell-button"
         >
           <Plus :size="18" />
-          <span>Sell</span>
+          <span>{{ $t('navigation.sell') }}</span>
         </router-link>
 
         <!-- Account Dropdown -->
@@ -86,7 +87,7 @@
 
           <summary
             class="header-user"
-            aria-label="Account menu"
+            :aria-label="$t('navigation.accountMenu')"
           >
 
             <UserAvatar
@@ -118,7 +119,7 @@
               :to="{ name: 'my-orders' }"
               class="nav-link"
             >
-              My Orders
+              {{ $t('navigation.myOrders') }}
             </router-link>
 
             <router-link
@@ -126,7 +127,7 @@
               :to="{ name: 'my-reviews' }"
               class="nav-link"
             >
-              My Reviews
+              {{ $t('navigation.myReviews') }}
             </router-link>
 
             <router-link
@@ -134,7 +135,7 @@
               :to="{ name: 'my-trades' }"
               class="nav-link"
             >
-              My Trades
+              {{ $t('navigation.myTrades') }}
             </router-link>
 
             <router-link
@@ -145,7 +146,7 @@
                 'section-active': $route.path.startsWith('/seller/')
               }"
             >
-              My Listings
+              {{ $t('navigation.myListings') }}
             </router-link>
 
             <router-link
@@ -153,7 +154,7 @@
               :to="{ name: 'user-management' }"
               class="nav-link"
             >
-              Users
+              {{ $t('navigation.users') }}
             </router-link>
 
             <router-link
@@ -163,7 +164,7 @@
                 'section-active': $route.path.startsWith('/account/')
               }"
             >
-              My Account
+              {{ $t('navigation.myAccount') }}
             </router-link>
 
           </div>
@@ -174,8 +175,8 @@
         <button
           type="button"
           class="header-logout"
-          aria-label="Sign out"
-          title="Sign out"
+          :aria-label="$t('navigation.signOut')"
+          :title="$t('navigation.signOut')"
           @click="handleLogout"
         >
           <LogOut :size="18" />
@@ -188,19 +189,20 @@
         v-else
         class="header-guest-actions"
       >
-
+       <ThemeSwitcher />
+       <LanguageSwitcher />
         <router-link
           :to="{ name: 'login' }"
           class="sign-in-link"
         >
-          Sign In
+          {{ $t('navigation.signIn') }}
         </router-link>
 
         <router-link
           :to="{ name: 'register' }"
           class="register-button"
         >
-          Register
+          {{ $t('navigation.register') }}
         </router-link>
 
       </div>
@@ -219,6 +221,7 @@ import {
 } from 'vue'
 
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 
 import {
@@ -228,6 +231,7 @@ import {
 } from 'lucide-vue-next'
 
 import BrandLogo from '@/components/BrandLogo.vue'
+import ThemeSwitcher from '@/components/common/ThemeSwitcher.vue'
 
 import UserAvatar from
   '@/features/user/components/UserAvatar.vue'
@@ -241,12 +245,14 @@ import { useAccountStore } from
 import { chatApi } from
   '@/features/chat/api/chatApi'
 
+import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
 
 /* ==========================================
    Stores and Router
 ========================================== */
 
 const router = useRouter()
+const { t } = useI18n()
 
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
@@ -399,7 +405,7 @@ async function handleLogout() {
   if (failure) return
 
   ElMessage.success(
-    'Signed out successfully'
+    t('navigation.signedOut')
   )
 
 }
@@ -891,6 +897,34 @@ async function handleLogout() {
     transform: none;
   }
 
+}
+
+/* Theme and language control spacing */
+
+.header-auth-actions,
+.header-guest-actions {
+  gap: 10px;
+}
+
+@media (max-width: 1360px) {
+  .header-container {
+    gap: 14px;
+  }
+
+  .navigation {
+    gap: 14px;
+  }
+
+  .header-username {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-auth-actions,
+  .header-guest-actions {
+    gap: 6px;
+  }
 }
 
 </style>
