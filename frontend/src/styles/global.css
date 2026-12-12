@@ -44,9 +44,6 @@ body,
   min-height: 100vh;
 }
 
-html {
-  color-scheme: light;
-}
 
 /* ==========================================
    Global Body
@@ -144,3 +141,30 @@ select {
 .connection-dot.online { animation:tx-pulse 2s infinite; }
 .el-skeleton.is-animated .el-skeleton__item { background:linear-gradient(90deg,#e5ecdf 25%,#f6f5ee 50%,#e5ecdf 75%); background-size:200% 100%; animation:tx-shimmer 1.6s linear infinite; }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+
+
+/* Simplified Chinese typography */
+
+html[lang="zh-CN"] body,
+html[lang="zh-CN"] button,
+html[lang="zh-CN"] input,
+html[lang="zh-CN"] textarea,
+html[lang="zh-CN"] select {
+  font-family:
+    'Inter',
+    'Noto Sans SC',
+    'Microsoft YaHei',
+    'PingFang SC',
+    sans-serif;
+}
+
+html[lang="zh-CN"] h1,
+html[lang="zh-CN"] h2,
+html[lang="zh-CN"] h3 {
+  font-family:
+    'Fraunces',
+    'Noto Serif SC',
+    'Songti SC',
+    'Microsoft YaHei',
+    serif;
+}

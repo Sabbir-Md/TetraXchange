@@ -8,6 +8,9 @@ import router from './router'
 // Element Plus
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
+
+import { usePreferenceStore } from '@/stores/preferenceStore'
 
 // Inter — Application typography
 import '@fontsource/inter/400.css'
@@ -24,17 +27,25 @@ import '@fontsource/fraunces/700.css'
 // TetraXchange Design System
 import '@/styles/theme.css'
 import '@/styles/global.css'
+import '@/styles/theme.css'
+import '@/styles/dark.css'
 
-// Remove previous dark theme
-document.documentElement.classList.remove('dark')
+import i18n from '@/i18n/index.js'
 
-// Initialize application
+
+
 const app = createApp(App)
 
-// Register plugins
-app.use(createPinia())
+const pinia = createPinia()
+
+app.use(pinia)
+app.use(i18n)
+
+const preferenceStore = usePreferenceStore(pinia)
+
+preferenceStore.initialize()
+
 app.use(router)
 app.use(ElementPlus)
 
-// Mount application
 app.mount('#app')
