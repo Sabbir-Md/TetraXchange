@@ -16,17 +16,17 @@
         <Package :size="24" :stroke-width="1.5" />
 
         <div>
-          <h2>Product information</h2>
-          <p>Provide accurate details about your product.</p>
+          <h2>{{ $t('batchProduct.s51') }}</h2>
+          <p>{{ $t('batchProduct.s52') }}</p>
         </div>
 
       </div>
 
-      <el-form-item label="Product name" prop="name">
+      <el-form-item :label="$t('batchProduct.s59')" prop="name">
 
         <el-input
           v-model="form.name"
-          placeholder="Enter product name"
+          :placeholder="$t('batchProduct.s60')"
           maxlength="150"
           show-word-limit
           size="large"
@@ -35,11 +35,11 @@
 
       </el-form-item>
 
-      <el-form-item label="Category" prop="category">
+      <el-form-item :label="$t('batchProduct.s61')" prop="category">
 
         <el-select
           v-model="form.category"
-          placeholder="Select or enter a category"
+          :placeholder="$t('batchProduct.s62')"
           filterable
           allow-create
           default-first-option
@@ -59,13 +59,13 @@
 
       </el-form-item>
 
-      <el-form-item label="Description" prop="description">
+      <el-form-item :label="$t('batchProduct.s63')" prop="description">
 
         <el-input
           v-model="form.description"
           type="textarea"
           :rows="6"
-          placeholder="Describe your product, its features and any important details..."
+          :placeholder="$t('batchProduct.s64')"
           maxlength="2000"
           show-word-limit
           resize="vertical"
@@ -92,15 +92,15 @@
         <Tag :size="24" :stroke-width="1.5" />
 
         <div>
-          <h2>Pricing & availability</h2>
-          <p>Set your selling price and available quantity.</p>
+          <h2>{{ $t('batchProduct.s53') }}</h2>
+          <p>{{ $t('batchProduct.s54') }}</p>
         </div>
 
       </div>
 
       <div class="form-grid">
 
-        <el-form-item label="Price (CNY)" prop="price">
+        <el-form-item :label="$t('batchProduct.s65')" prop="price">
 
           <el-input-number
             v-model="form.price"
@@ -116,7 +116,7 @@
 
         </el-form-item>
 
-        <el-form-item label="Stock quantity" prop="stock">
+        <el-form-item :label="$t('batchProduct.s66')" prop="stock">
 
           <el-input-number
             v-model="form.stock"
@@ -139,7 +139,7 @@
         <Truck :size="20" />
 
         <span>
-          TetraXchange supports Cash on Delivery only.
+          {{ $t('batchProduct.s55') }}
         </span>
 
       </div>
@@ -154,8 +154,8 @@
         <ImagePlus :size="24" :stroke-width="1.5" />
 
         <div>
-          <h2>Product image</h2>
-          <p>Add a clear image to help buyers discover your product.</p>
+          <h2>{{ $t('batchProduct.s56') }}</h2>
+          <p>{{ $t('batchProduct.s57') }}</p>
         </div>
 
       </div>
@@ -185,7 +185,7 @@
         :disabled="busy"
         @click="$emit('cancel')"
       >
-        Cancel
+        {{ $t('batchProduct.s58') }}
       </el-button>
 
       <el-button
