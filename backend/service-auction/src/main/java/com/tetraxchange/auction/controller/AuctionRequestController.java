@@ -24,7 +24,7 @@ public class AuctionRequestController {
     private final ZoneId zone;
     private final AuctionServiceImpl lifecycle;
     public AuctionRequestController(AuctionRequestMapper requests,AuctionMapper auctions,BidderIdentity identity,AuctionServiceImpl lifecycle,
-            @Value("${auction.zone}") String zone) {
+                                    @Value("${auction.zone}") String zone) {
         this.lifecycle=lifecycle; this.requests=requests; this.auctions=auctions; this.identity=identity; this.zone=ZoneId.of(zone);
     }
     private long role(JwtAuthenticationToken auth,String expected) {
@@ -53,6 +53,11 @@ public class AuctionRequestController {
     public Result<?> mine(JwtAuthenticationToken auth) { return Result.success(requests.mine(role(auth,"SELLER"))); }
     @GetMapping("/requests/admin")
     public Result<?> all(JwtAuthenticationToken auth) { role(auth,"ADMIN"); return Result.success(requests.all()); }
+    @GetMapping("/requests/admin/statistics")
+    public Result<Map<String,Object>> requestStatistics(JwtAuthenticationToken auth) {
+        role(auth,"ADMIN");
+        return Result.success(Map.of("pendingRequests", requests.pendingCount()));
+    }
     @PostMapping("/requests/{id}/withdraw")
     @Transactional
     public Result<?> withdraw(JwtAuthenticationToken auth,@PathVariable("id") long id) {

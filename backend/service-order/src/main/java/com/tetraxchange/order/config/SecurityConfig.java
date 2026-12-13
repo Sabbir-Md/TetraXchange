@@ -183,6 +183,9 @@ public class SecurityConfig {
                         ).permitAll()
 
                         // All AI endpoints require authentication.
+                        .requestMatchers("/orders/admin", "/orders/admin/**")
+                        .hasRole("ADMIN")
+
                         .requestMatchers("/orders/**")
                         .hasAnyRole("BUYER", "SELLER", "ADMIN")
 

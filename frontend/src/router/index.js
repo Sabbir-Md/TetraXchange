@@ -1,4 +1,4 @@
-
+import adminRoutes from '@/features/admin/config/adminRoutes'
 import {
   createRouter,
   createWebHashHistory
@@ -60,21 +60,9 @@ const routes = [
     }
   },
 
-  // Administrator routes
-  {
-    path: '/admin/users',
-    name: 'user-management',
 
-    component: () =>
-      import('@/features/user/views/UserManagementView.vue'),
-
-    meta: {
-      title: 'User Management', titleKey: 'pageTitles.p3',
-      requiresAuth: true,
-      requiresProfile: true,
-      requiresAdmin: true
-    }
-  },
+    // Administrator routes
+    adminRoutes,
 
   // ========================================
   // Marketplace Routes
@@ -458,7 +446,7 @@ router.beforeEach(async to => {
 
     return {
       name: authStore.isAdmin
-        ? 'user-management'
+        ? 'admin-dashboard'
         : 'home'
     }
 

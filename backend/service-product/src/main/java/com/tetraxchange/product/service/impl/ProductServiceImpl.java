@@ -1,8 +1,10 @@
+
 package com.tetraxchange.product.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
 import com.tetraxchange.product.dto.request.CreateProductRequest;
 import com.tetraxchange.product.dto.request.UpdateProductRequest;
 import com.tetraxchange.product.dto.response.PageResponse;
@@ -10,9 +12,10 @@ import com.tetraxchange.product.dto.response.ProductResponse;
 import com.tetraxchange.product.entity.Product;
 import com.tetraxchange.product.mapper.ProductMapper;
 import com.tetraxchange.product.service.IProductService;
+import com.tetraxchange.product.client.UserProfileClient;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.tetraxchange.product.client.UserProfileClient;
+
 import feign.FeignException;
 
 import org.springframework.http.HttpStatus;
@@ -24,9 +27,12 @@ public class ProductServiceImpl
         extends ServiceImpl<ProductMapper, Product>
         implements IProductService {
 
+    private static final String ACTIVE = "ACTIVE";
+
     private final UserProfileClient users;
 
     public ProductServiceImpl(UserProfileClient users) {
+
         this.users = users;
     }
 
@@ -39,7 +45,11 @@ public class ProductServiceImpl
 
         Product product = baseMapper.selectById(id);
 
-        if (product == null) {
+        if (product == null
+                || !ACTIVE.equals(
+                product.getListingStatus()
+        )) {
+
             throw productNotFound();
         }
 
@@ -58,7 +68,12 @@ public class ProductServiceImpl
             int size
     ) {
 
+        validatePagination(page, size);
+
         var query = Wrappers.lambdaQuery(Product.class)
+
+                .eq(Product::getListingStatus, ACTIVE)
+
                 .orderByDesc(Product::getId);
 
         if (category != null && !category.isBlank()) {
@@ -104,10 +119,17 @@ public class ProductServiceImpl
             int size
     ) {
 
+        validatePagination(page, size);
+
         Long sellerId = resolveSellerId(accessToken);
 
+        // Include both active and restricted listings
+        // belonging to the authenticated seller.
+
         var query = Wrappers.lambdaQuery(Product.class)
+
                 .eq(Product::getSellerId, sellerId)
+
                 .orderByDesc(Product::getId);
 
         Page<Product> result = baseMapper.selectPage(
@@ -148,7 +170,18 @@ public class ProductServiceImpl
         product.setStock(request.getStock());
         product.setImageId(request.getImageId());
 
-        baseMapper.insert(product);
+        // New listings are active by default.
+        product.setListingStatus(ACTIVE);
+
+        int inserted = baseMapper.insert(product);
+
+        if (inserted != 1) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Failed to create product"
+            );
+        }
 
         return toResponse(product);
     }
@@ -166,14 +199,25 @@ public class ProductServiceImpl
 
         Long sellerId = resolveSellerId(accessToken);
 
-        verifyOwnership(id, sellerId);
+        Product existingProduct =
+                verifyOwnership(id, sellerId);
 
-        baseMapper.update(
+        // Restricted products cannot be modified.
+        requireActiveListing(
+                existingProduct,
+                "Restricted products cannot be updated"
+        );
+
+        int updated = baseMapper.update(
                 null,
                 Wrappers.lambdaUpdate(Product.class)
 
                         .eq(Product::getId, id)
+
                         .eq(Product::getSellerId, sellerId)
+
+                        // Enforce listing status at database level.
+                        .eq(Product::getListingStatus, ACTIVE)
 
                         .set(
                                 Product::getName,
@@ -206,9 +250,18 @@ public class ProductServiceImpl
                         )
         );
 
-        return toResponse(
-                verifyOwnership(id, sellerId)
-        );
+        if (updated != 1) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Product could not be updated"
+            );
+        }
+
+        Product updatedProduct =
+                verifyOwnership(id, sellerId);
+
+        return toResponse(updatedProduct);
     }
 
     // ========================================
@@ -223,16 +276,32 @@ public class ProductServiceImpl
 
         Long sellerId = resolveSellerId(accessToken);
 
-        verifyOwnership(id, sellerId);
+        Product product =
+                verifyOwnership(id, sellerId);
+
+        // Preserve restricted listings for investigation.
+        requireActiveListing(
+                product,
+                "Restricted products cannot be deleted"
+        );
 
         int deleted = baseMapper.delete(
                 Wrappers.lambdaQuery(Product.class)
+
                         .eq(Product::getId, id)
+
                         .eq(Product::getSellerId, sellerId)
+
+                        // Prevent deletion after concurrent restriction.
+                        .eq(Product::getListingStatus, ACTIVE)
         );
 
-        if (deleted == 0) {
-            throw productNotFound();
+        if (deleted != 1) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Product could not be deleted"
+            );
         }
     }
 
@@ -251,7 +320,9 @@ public class ProductServiceImpl
         }
 
         try {
-            JsonNode body = users.me("Bearer " + accessToken);
+
+            JsonNode body =
+                    users.me("Bearer " + accessToken);
 
             if (body == null
                     || body.path("code").asInt(-1) != 200) {
@@ -262,7 +333,8 @@ public class ProductServiceImpl
                 );
             }
 
-            JsonNode idNode = body.path("data").path("id");
+            JsonNode idNode =
+                    body.path("data").path("id");
 
             if (!idNode.isIntegralNumber()
                     || !idNode.canConvertToLong()
@@ -305,10 +377,11 @@ public class ProductServiceImpl
             }
 
             throw new ResponseStatusException(
-                    status < 0 || status >= 500 ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.BAD_GATEWAY,
+                    status < 0 || status >= 500
+                            ? HttpStatus.SERVICE_UNAVAILABLE
+                            : HttpStatus.BAD_GATEWAY,
                     "Unable to retrieve user profile"
             );
-
         }
     }
 
@@ -321,9 +394,19 @@ public class ProductServiceImpl
             Long sellerId
     ) {
 
-        Product product = baseMapper.selectById(productId);
+        if (productId <= 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid product ID"
+            );
+        }
+
+        Product product =
+                baseMapper.selectById(productId);
 
         if (product == null) {
+
             throw productNotFound();
         }
 
@@ -336,6 +419,47 @@ public class ProductServiceImpl
         }
 
         return product;
+    }
+
+    // ========================================
+    // Verify Active Listing
+    // ========================================
+
+    private void requireActiveListing(
+            Product product,
+            String message
+    ) {
+
+        if (!ACTIVE.equals(
+                product.getListingStatus()
+        )) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    message
+            );
+        }
+    }
+
+    // ========================================
+    // Validate Pagination
+    // ========================================
+
+    private void validatePagination(
+            int page,
+            int size
+    ) {
+
+        if (page < 1
+                || page > 10000
+                || size < 1
+                || size > 100) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Page must be 1-10000 and size must be 1-100"
+            );
+        }
     }
 
     // ========================================

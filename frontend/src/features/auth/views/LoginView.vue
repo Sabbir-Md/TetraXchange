@@ -226,23 +226,33 @@ async function handleLogin() {
 
     if (!authenticated) return
 
-    form.password = ''
+form.password = ''
 
-    const profileLoaded =
-      await accountStore.fetchProfile()
+// Administrator authentication
+if (authStore.isAdmin) {
+
+  ElMessage.success('Welcome back!')
+
+  await router.replace({
+    name: 'admin-dashboard'
+  })
+
+  return
+}
+
+// Marketplace user authentication
+const profileLoaded =
+  await accountStore.fetchProfile()
 
 if (profileLoaded) {
 
   ElMessage.success('Welcome back!')
 
   await router.replace({
-    name: authStore.isAdmin
-      ? 'user-management'
-      : 'home'
+    name: 'home'
   })
 
   return
-
 }
 
     if (accountStore.profileMissing) {

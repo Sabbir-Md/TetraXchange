@@ -109,4 +109,35 @@ public interface AuctionMapper {
             WHERE id = #{id}
             """)
     void setStatus(@Param("id") long id, @Param("status") String status);
+
+
+
+    @Select("""
+    SELECT *
+    FROM auctions
+    WHERE (#{status} IS NULL OR status = #{status})
+    ORDER BY id DESC
+    LIMIT #{size} OFFSET #{offset}
+    """)
+    List<Auction> findAdminAuctions(
+            @Param("status") String status,
+            @Param("size") int size,
+            @Param("offset") long offset
+    );
+
+    @Select("""
+    SELECT COUNT(*)
+    FROM auctions
+    WHERE (#{status} IS NULL OR status = #{status})
+    """)
+    long countAdminAuctions(
+            @Param("status") String status
+    );
+
+    @Select("""
+    SELECT status, COUNT(*) AS total
+    FROM auctions
+    GROUP BY status
+    """)
+    List<java.util.Map<String, Object>> adminStatistics();
 }

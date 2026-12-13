@@ -25,7 +25,8 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 
 import java.util.List;
 import java.util.regex.Pattern;
-
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 @Configuration
 @EnableWebSocketMessageBroker
 public class AuctionConfig implements WebSocketMessageBrokerConfigurer {
@@ -50,19 +51,71 @@ public class AuctionConfig implements WebSocketMessageBrokerConfigurer {
     }
 
     @Bean
-    public SecurityFilterChain auctionSecurity(HttpSecurity http) throws Exception {
+    public SecurityFilterChain auctionSecurity(HttpSecurity http)
+            throws Exception {
+
+        JwtGrantedAuthoritiesConverter authorities =
+                new JwtGrantedAuthoritiesConverter();
+
+        authorities.setAuthoritiesClaimName("role");
+        authorities.setAuthorityPrefix("ROLE_");
+
+        JwtAuthenticationConverter converter =
+                new JwtAuthenticationConverter();
+
+        converter.setJwtGrantedAuthoritiesConverter(authorities);
+
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        ))
                 .authorizeHttpRequests(requests -> requests
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/auctions/requests/**", "/auctions/requests").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/ws/auctions", "/auctions/today", "/auctions/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/auctions/*/participation").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/auctions/*/join").authenticated()
-                        .anyRequest().denyAll())
-                .oauth2ResourceServer(server -> server.jwt());
+
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
+                        ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/actuator/health"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                "/auctions/admin",
+                                "/auctions/admin/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                "/auctions/requests/**",
+                                "/auctions/requests"
+                        ).authenticated()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/ws/auctions",
+                                "/auctions/today",
+                                "/auctions/*"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/auctions/*/participation"
+                        ).authenticated()
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/auctions/*/join"
+                        ).authenticated()
+
+                        .anyRequest().denyAll()
+                )
+                .oauth2ResourceServer(server ->
+                        server.jwt(jwt ->
+                                jwt.jwtAuthenticationConverter(converter)
+                        )
+                );
 
         return http.build();
     }

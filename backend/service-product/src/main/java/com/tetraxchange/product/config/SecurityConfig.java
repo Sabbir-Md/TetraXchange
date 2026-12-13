@@ -24,9 +24,12 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.interfaces.RSAPublicKey;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Value("${jwt.public-key-path}")
@@ -178,6 +181,10 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(
                                 DispatcherType.ERROR
                         ).permitAll()
+
+                        // Administrative product management
+                        .requestMatchers("/product/admin/**")
+                        .hasRole("ADMIN")
 
                         // Seller-specific listings
                         .requestMatchers(

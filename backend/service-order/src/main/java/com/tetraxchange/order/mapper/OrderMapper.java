@@ -74,4 +74,38 @@ public interface OrderMapper {
             @Param("currentStatus") String currentStatus,
             @Param("newStatus") String newStatus
     );
+
+
+    @Select("""
+    SELECT id, trade_id, product_id, buyer_id,
+           seller_id, total_price, status,
+           created_at, updated_at
+    FROM orders
+    WHERE (#{status} IS NULL OR status = #{status})
+    ORDER BY id DESC
+    LIMIT #{size} OFFSET #{offset}
+    """)
+    @ResultMap("orderResultMap")
+    List<Order> findAdminOrders(
+            @Param("status") String status,
+            @Param("size") int size,
+            @Param("offset") long offset
+    );
+
+    @Select("""
+    SELECT COUNT(*)
+    FROM orders
+    WHERE (#{status} IS NULL OR status = #{status})
+    """)
+    long countAdminOrders(
+            @Param("status") String status
+    );
+
+    @Select("""
+    SELECT status, COUNT(*) AS total
+    FROM orders
+    GROUP BY status
+    """)
+    List<java.util.Map<String, Object>> adminStatistics();
+
 }

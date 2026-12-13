@@ -1,3 +1,4 @@
+
 package com.tetraxchange.product.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
@@ -15,10 +16,18 @@ public class Product {
     private Long id;
 
     private Long sellerId;
+
     private String name;
+
     private String description;
+
     private String category;
+
     private BigDecimal price;
+
     private Integer stock;
+
     private String imageId;
+
+    private String listingStatus;
 }
