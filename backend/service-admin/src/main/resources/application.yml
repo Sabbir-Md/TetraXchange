@@ -18,8 +18,8 @@ spring:
         register-enabled: true
 jwt:
   public-key-path: ${JWT_PUBLIC_KEY_PATH:./keys/public_key.pem}
-  issuer: ${JWT_ISSUER:tetraXchange}
-  audience: ${JWT_AUDIENCE:tetraXchange}
+  issuer: ${JWT_ISSUER:tetraxchange-identity}
+  audience: ${JWT_AUDIENCE:tetraxchange-api}
 management:
   endpoints:
     web:
