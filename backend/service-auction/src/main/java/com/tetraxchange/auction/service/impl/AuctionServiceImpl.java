@@ -268,19 +268,35 @@ public class AuctionServiceImpl implements IAuctionService {
     }
 
     public static AuctionResponse view(Auction auction) {
+
         return new AuctionResponse(
+
                 auction.getId(),
+
                 auction.getAuctionDate(),
+
                 auction.getProductId(),
+
                 auction.getStatus(),
+
                 auction.getCapacity(),
+
                 auction.getJoinedCount(),
+
                 auction.getStartingPrice(),
+
                 auction.getHighestAmount(),
+
                 utcInstant(auction.getStartsAt()),
+
                 utcInstant(auction.getEntryClosesAt()),
+
                 utcInstant(auction.getEndsAt()),
-                auction.getRevision()
+
+                auction.getRevision(),
+
+                utcInstant(auction.getCheckoutDeadline())
+
         );
     }
 

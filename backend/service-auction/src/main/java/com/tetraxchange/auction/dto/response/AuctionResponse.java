@@ -23,4 +23,5 @@ public class AuctionResponse {
     private Instant entryClosesAt;
     private Instant endsAt;
     private long revision;
+    private Instant checkoutDeadline;
 }

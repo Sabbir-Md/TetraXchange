@@ -14,6 +14,7 @@ public class Auction {
     private LocalDateTime startsAt;
     private LocalDateTime entryClosesAt;
     private LocalDateTime endsAt;
+    private LocalDateTime checkoutDeadline;
     private Long productId;
     private Long sellerId;
     private BigDecimal startingPrice;

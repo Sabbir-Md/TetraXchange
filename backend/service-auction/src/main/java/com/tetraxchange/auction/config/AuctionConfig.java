@@ -96,12 +96,16 @@ public class AuctionConfig implements WebSocketMessageBrokerConfigurer {
                                 HttpMethod.GET,
                                 "/ws/auctions",
                                 "/auctions/today",
+                                "/auctions/history",
                                 "/auctions/*"
                         ).permitAll()
 
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/auctions/*/participation"
+                                "/auctions/*/participation",
+                                "/auctions/me/history",
+                                "/auctions/me/statistics",
+                                "/auctions/*/me/bids"
                         ).authenticated()
 
                         .requestMatchers(
