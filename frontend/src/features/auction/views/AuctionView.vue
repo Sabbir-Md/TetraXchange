@@ -1,4 +1,3 @@
-
 <template>
   <main class="auction-page">
 
@@ -39,6 +38,13 @@
           >
             {{ tr('Explore auctions', '探索拍卖') }}
             <ArrowDown :size="17" />
+          </button>
+
+          <button type="button" class="hero-secondary" @click="scrollToHistory">
+            <Trophy :size="17" />
+            {{ authStore.isAuthenticated
+              ? tr('My auctions & history', '我的拍卖与历史')
+              : tr('Auction history', '拍卖历史') }}
           </button>
 
           <button
@@ -119,6 +125,11 @@
 
     </div>
 
+
+    <!-- AUCTION HISTORY -->
+    <div ref="historySection" class="auction-history-anchor">
+      <AuctionHistory ref="auctionHistoryRef" @select="selectAuction" />
+    </div>
 
     <!-- AUCTION DETAILS -->
 
@@ -643,23 +654,190 @@
 
                 </div>
 
-                <label>
-                  {{ tr('Saved address ID', '已保存地址编号') }}
-                </label>
+                <div class="winner-address-section">
 
-                <el-input
-                  v-model="checkoutAddress"
-                  :placeholder="tr(
-                    'Enter your saved address ID',
-                    '请输入已保存的地址编号'
-                  )"
-                />
+  <div class="winner-address-header">
+    <h3>
+      {{ tr('Delivery address', '收货地址') }}
+    </h3>
+
+    <button
+      type="button"
+      class="address-text-button"
+      :disabled="checkingOut"
+      @click="manageCheckoutAddresses"
+    >
+      {{ tr('Manage addresses', '管理地址') }}
+    </button>
+  </div>
+
+  <!-- Loading state -->
+  <div
+    v-if="addressesLoading"
+    class="checkout-address-state"
+  >
+    <RefreshCw
+      :size="20"
+      class="spinning"
+    />
+
+    <span>
+      {{ tr('Loading saved addresses...', '正在加载收货地址……') }}
+    </span>
+  </div>
+
+  <!-- Error state -->
+  <div
+    v-else-if="addressesError"
+    class="checkout-address-state address-error"
+  >
+    <Info :size="20" />
+
+    <span>{{ addressesError }}</span>
+
+    <button
+      type="button"
+      class="address-text-button"
+      @click="loadCheckoutAddresses"
+    >
+      {{ tr('Try again', '重试') }}
+    </button>
+  </div>
+
+  <!-- No saved addresses -->
+  <div
+    v-else-if="!savedAddresses.length"
+    class="checkout-address-state"
+  >
+    <Truck :size="28" />
+
+    <strong>
+      {{ tr('No saved delivery addresses', '暂无收货地址') }}
+    </strong>
+
+    <span>
+      {{ tr(
+        'Please add a delivery address before confirming your order.',
+        '请先添加收货地址，再确认订单。'
+      ) }}
+    </span>
+
+    <button
+      type="button"
+      class="secondary-button"
+      @click="manageCheckoutAddresses"
+    >
+      {{ tr('Add delivery address', '添加收货地址') }}
+    </button>
+  </div>
+
+  <!-- Saved address selection -->
+  <div
+    v-else
+    class="checkout-address-list"
+  >
+    <label
+      v-for="address in savedAddresses"
+      :key="address.id"
+      class="checkout-address-card"
+      :class="{
+        selected:
+          String(checkoutAddress) === String(address.id)
+      }"
+    >
+      <input
+        v-model="checkoutAddress"
+        type="radio"
+        name="auction-delivery-address"
+        :value="String(address.id)"
+        :disabled="checkingOut"
+      />
+
+      <div class="checkout-address-content">
+
+        <div class="checkout-recipient">
+
+          <strong>
+            {{ address.recipientName }}
+          </strong>
+
+          <span
+            v-if="address.isDefault"
+            class="checkout-default-tag"
+          >
+            {{ tr('Default', '默认') }}
+          </span>
+
+        </div>
+
+        <span class="checkout-address-phone">
+          {{ address.phoneNumber }}
+        </span>
+
+        <span class="checkout-address-line">
+          {{ address.streetAddress }}
+        </span>
+
+        <span class="checkout-address-line">
+          {{
+            [
+              address.district,
+              address.city,
+              address.province,
+              address.postalCode,
+              address.country
+            ].filter(Boolean).join(', ')
+          }}
+        </span>
+
+      </div>
+
+    </label>
+
+    <button
+      type="button"
+      class="address-text-button"
+      :disabled="checkingOut"
+      @click="manageCheckoutAddresses"
+    >
+      + {{ tr('Add another address', '添加其他地址') }}
+    </button>
+
+  </div>
+
+  <!-- Payment method -->
+  <div class="checkout-payment-method">
+
+    <Truck :size="24" />
+
+    <div>
+      <strong>
+        {{ tr('Cash on Delivery', '货到付款') }}
+      </strong>
+
+      <span>
+        {{ tr(
+          'Pay when you receive your product.',
+          '收到商品后付款。'
+        ) }}
+      </span>
+    </div>
+
+    <CheckCircle :size="20" />
+
+  </div>
+
+</div>
 
                 <button
-                  class="primary-button"
-                  :disabled="checkingOut"
-                  @click="checkoutWinner"
-                >
+  class="primary-button"
+  :disabled="
+    checkingOut ||
+    addressesLoading ||
+    !selectedCheckoutAddress
+  "
+  @click="checkoutWinner"
+>
 
                   <Truck :size="18" />
 
@@ -898,7 +1076,8 @@ import { productApi } from '@/features/product/api/productApi'
 import { mediaApi } from '@/features/media/api/mediaApi'
 import { auctionApi } from '../api/auctionApi'
 import AuctionManagement from '../components/AuctionManagement.vue'
-
+import AuctionHistory from '../components/AuctionHistory.vue'
+import { addressApi } from '@/features/user/api/addressApi'
 
 // ==========================================
 // STORES AND LOCALIZATION
@@ -922,6 +1101,8 @@ const selectedId = ref(null)
 
 const scheduleSection = ref(null)
 const detailSection = ref(null)
+const historySection = ref(null)
+const auctionHistoryRef = ref(null)
 
 const auction = ref(null)
 const product = ref(null)
@@ -935,6 +1116,19 @@ const winner = ref(false)
 
 const checkoutAddress = ref('')
 const checkingOut = ref(false)
+
+const savedAddresses = ref([])
+const addressesLoading = ref(false)
+const addressesError = ref('')
+
+let addressRequestVersion = 0
+
+const selectedCheckoutAddress = computed(() =>
+  savedAddresses.value.find(
+    address =>
+      String(address.id) === String(checkoutAddress.value)
+  ) || null
+)
 
 const connected = ref(false)
 const imageFailed = ref(false)
@@ -986,6 +1180,10 @@ function scrollToSchedule() {
   scrollToElement(scheduleSection.value)
 }
 
+function scrollToHistory() {
+  scrollToElement(historySection.value)
+}
+
 function scrollToRequest() {
   const section = scheduleSection.value?.querySelector(
     '.request-stage'
@@ -995,7 +1193,7 @@ function scrollToRequest() {
 }
 
 async function selectAuction(id) {
-  if (!id || disposed) return
+  if (!id || disposed || checkingOut.value) return
 
   selectedId.value = id
 
@@ -1463,6 +1661,7 @@ function applyAuction(next) {
     previous?.status !== next.status
   ) {
     restoreParticipation()
+    auctionHistoryRef.value?.reload()
   }
 }
 
@@ -1907,6 +2106,7 @@ async function joinAuction() {
     joined.value = result.joined === true
 
     if (joined.value) {
+      auctionHistoryRef.value?.reload()
       ElMessage.success(
         result.reason === 'ALREADY_JOINED'
           ? tr(
@@ -2101,6 +2301,113 @@ async function placeBid() {
 // WINNER COD CHECKOUT
 // ==========================================
 
+async function loadCheckoutAddresses() {
+
+  if (
+    disposed ||
+    !authStore.isAuthenticated ||
+    !winner.value ||
+    auction.value?.status !== 'SETTLING'
+  ) {
+    return
+  }
+
+  const requestVersion = ++addressRequestVersion
+  const currentSession = authStore.sessionVersion
+  const auctionId = auction.value.id
+
+  const isCurrentRequest = () =>
+    !disposed &&
+    requestVersion === addressRequestVersion &&
+    currentSession === authStore.sessionVersion &&
+    String(auction.value?.id) === String(auctionId) &&
+    winner.value &&
+    auction.value?.status === 'SETTLING'
+
+  addressesLoading.value = true
+  addressesError.value = ''
+
+  try {
+
+    const result = await addressApi.list()
+
+    if (!isCurrentRequest()) return
+
+    if (!Array.isArray(result)) {
+      throw new Error(
+        tr(
+          'Invalid delivery address response.',
+          '收货地址响应无效。'
+        )
+      )
+    }
+
+    savedAddresses.value = result
+
+    const existingSelection = result.find(
+      address =>
+        String(address.id) === String(checkoutAddress.value)
+    )
+
+    if (existingSelection) {
+      checkoutAddress.value = String(existingSelection.id)
+      return
+    }
+
+    const defaultAddress = result.find(
+      address => address.isDefault
+    )
+
+    const preferredAddress = defaultAddress || result[0]
+
+    checkoutAddress.value = preferredAddress
+      ? String(preferredAddress.id)
+      : ''
+
+  } catch (err) {
+
+    if (!isCurrentRequest()) return
+
+    savedAddresses.value = []
+    checkoutAddress.value = ''
+
+    addressesError.value =
+      err.message ||
+      tr(
+        'Unable to load delivery addresses.',
+        '无法加载收货地址。'
+      )
+
+  } finally {
+
+    if (requestVersion === addressRequestVersion) {
+      addressesLoading.value = false
+    }
+
+  }
+}
+
+function resetCheckoutAddresses() {
+
+  addressRequestVersion++
+
+  savedAddresses.value = []
+  checkoutAddress.value = ''
+  addressesError.value = ''
+  addressesLoading.value = false
+
+}
+
+function manageCheckoutAddresses() {
+
+  if (checkingOut.value) return
+
+  router.push({
+    name: 'delivery-addresses'
+  })
+
+}
+
 async function checkoutWinner() {
   if (
     checkingOut.value ||
@@ -2133,22 +2440,25 @@ async function checkoutWinner() {
   }
 
   const addressId = Number(
-    checkoutAddress.value
+  selectedCheckoutAddress.value?.id
+)
+
+if (
+  addressesLoading.value ||
+  !selectedCheckoutAddress.value ||
+  !Number.isSafeInteger(addressId) ||
+  addressId <= 0
+) {
+
+  ElMessage.warning(
+    tr(
+      'Please select a valid delivery address.',
+      '请选择有效的收货地址。'
+    )
   )
 
-  if (
-    !Number.isSafeInteger(addressId) ||
-    addressId <= 0
-  ) {
-    ElMessage.warning(
-      tr(
-        'Enter a valid saved address ID.',
-        '请输入有效的已保存地址编号。'
-      )
-    )
-
-    return
-  }
+  return
+}
 
   checkingOut.value = true
 
@@ -2171,6 +2481,8 @@ async function checkoutWinner() {
         `货到付款订单 ${result.orderId} 已成功创建。`
       )
     )
+
+    auctionHistoryRef.value?.reload()
 
     if (
       String(auction.value?.id) === String(id)
@@ -2202,6 +2514,36 @@ async function checkoutWinner() {
 // ==========================================
 // WATCHERS
 // ==========================================
+watch(
+  [
+    () => authStore.sessionVersion,
+    () => authStore.isAuthenticated,
+    () => auction.value?.id,
+    () => auction.value?.status,
+    () => winner.value
+  ],
+
+  () => {
+
+    resetCheckoutAddresses()
+
+    if (
+      !disposed &&
+      authStore.isAuthenticated &&
+      winner.value &&
+      auction.value?.status === 'SETTLING'
+    ) {
+
+      loadCheckoutAddresses()
+
+    }
+
+  },
+
+  {
+    immediate: true
+  }
+)
 
 watch(
   () => auction.value?.productId,
@@ -2336,6 +2678,7 @@ onBeforeUnmount(() => {
 }
 
 .schedule-anchor,
+.auction-history-anchor,
 .auction-details,
 :deep(.request-stage) {
   scroll-margin-top: 110px;
@@ -4009,6 +4352,7 @@ onBeforeUnmount(() => {
   }
 
   .schedule-anchor,
+  .auction-history-anchor,
   .auction-details,
   :deep(.request-stage) {
     scroll-margin-top: 85px;
@@ -4207,6 +4551,242 @@ onBeforeUnmount(() => {
   .rule-card:hover {
     transform: none;
   }
+}
+
+/* ==========================================
+   AUCTION WINNER ADDRESS SELECTION
+========================================== */
+
+.winner-address-section {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+}
+
+.winner-address-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.winner-address-header h3 {
+  margin: 0;
+  color: var(--tx-text-primary);
+  font-family: var(--tx-font-body);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.address-text-button {
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: var(--tx-action);
+  font-family: var(--tx-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--tx-transition);
+}
+
+.address-text-button:hover {
+  color: var(--tx-action-hover);
+  text-decoration: underline;
+}
+
+.address-text-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Address loading and empty states */
+
+.checkout-address-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border: 1px dashed var(--tx-border);
+  border-radius: var(--tx-radius-md);
+  background: var(--tx-surface-raised);
+  color: var(--tx-text-muted);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.checkout-address-state strong {
+  color: var(--tx-text-primary);
+}
+
+.checkout-address-state svg {
+  color: var(--tx-action);
+}
+
+.checkout-address-state.address-error {
+  background: var(--tx-danger-soft);
+  border-color: var(--tx-danger-border);
+  color: var(--tx-danger);
+}
+
+.checkout-address-state.address-error svg {
+  color: var(--tx-danger);
+}
+
+/* Saved address cards */
+
+.checkout-address-list {
+  display: grid;
+  gap: 12px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 3px;
+}
+
+.checkout-address-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--tx-border);
+  border-radius: var(--tx-radius-md);
+  background: var(--tx-surface-white);
+  cursor: pointer;
+  transition:
+    background var(--tx-transition),
+    border-color var(--tx-transition),
+    box-shadow var(--tx-transition);
+}
+
+.checkout-address-card:hover {
+  border-color: var(--tx-border-hover);
+  background: var(--tx-surface-hover);
+}
+
+.checkout-address-card.selected {
+  border-color: var(--tx-action);
+  background: var(--tx-market-selected);
+  box-shadow: 0 0 0 1px var(--tx-action);
+}
+
+.checkout-address-card input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  margin: 3px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--tx-action);
+  cursor: pointer;
+}
+
+.checkout-address-card:focus-within {
+  outline: 2px solid var(--tx-action);
+  outline-offset: 2px;
+}
+
+.checkout-address-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.checkout-recipient {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checkout-recipient strong {
+  color: var(--tx-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.checkout-default-tag {
+  padding: 3px 8px;
+  border-radius: var(--tx-radius-full);
+  background: var(--tx-success-soft);
+  color: var(--tx-success);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.checkout-address-phone {
+  color: var(--tx-text-secondary);
+  font-size: 13px;
+}
+
+.checkout-address-line {
+  color: var(--tx-text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Cash on Delivery payment card */
+
+.checkout-payment-method {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--tx-success-border);
+  border-radius: var(--tx-radius-md);
+  background: var(--tx-success-soft);
+}
+
+.checkout-payment-method > svg {
+  color: var(--tx-success);
+  flex-shrink: 0;
+}
+
+.checkout-payment-method > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.checkout-payment-method strong {
+  color: var(--tx-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.checkout-payment-method span {
+  color: var(--tx-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Responsive layout */
+
+@media (max-width: 480px) {
+
+  .checkout-address-card {
+    padding: 12px;
+  }
+
+  .checkout-payment-method {
+    padding: 12px;
+  }
+
+  .winner-address-header h3 {
+    font-size: 14px;
+  }
+
+  .checkout-address-list {
+    max-height: 280px;
+  }
+
 }
 
 </style>

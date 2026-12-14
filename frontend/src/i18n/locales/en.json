@@ -45,7 +45,7 @@
     "messages": "Messages",
     "notifications": "Notifications",
     "sell": "Sell",
-    "myOrders": "My Orders",
+    "myOrders": "Order Center",
     "myReviews": "My Reviews",
     "myTrades": "My Trades",
     "myListings": "My Listings",
@@ -112,7 +112,7 @@
     "used": "Used"
   },
   "order": {
-    "title": "My Orders",
+    "title": "Order Center",
     "purchases": "My Purchases",
     "sales": "My Sales",
     "searchOrders": "Search orders...",
@@ -440,7 +440,7 @@
     "s30": "You cannot participate in your own product auction.",
     "s31": "Enter your saved address ID",
     "s32": "Your marketplace activity",
-    "s33": "My Orders",
+    "s33": "Order Center",
     "s34": "Manage your purchases and marketplace sales.",
     "s35": "Total orders",
     "s36": "In progress",
