@@ -24,3 +24,7 @@ dist/
 
 # Logs
 *.log
+# Local Netlify folder
+.netlify
+
+/frontend/public/_redirects

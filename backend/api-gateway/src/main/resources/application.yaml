@@ -110,6 +110,15 @@ spring:
             - Path=/api/chat/**
           filters:
             - StripPrefix=2
+        - id: auction-websocket
+          uri: lb:ws://service-auction
+          predicates:
+            - Path=/ws/auctions
+
+        - id: chat-websocket
+          uri: lb:ws://service-chat
+          predicates:
+            - Path=/ws/chat
 jwt:
   public-key-path: ${JWT_PUBLIC_KEY_PATH}
   issuer: ${JWT_ISSUER:tetraxchange-identity}
