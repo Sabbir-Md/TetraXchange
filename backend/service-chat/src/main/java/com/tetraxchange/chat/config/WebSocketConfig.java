@@ -80,7 +80,7 @@ public class WebSocketConfig
  ) {
 
   registry.addEndpoint("/ws/chat")
-          .setAllowedOrigins(origin);
+          .setAllowedOrigins(origin.split("\\s*,\\s*"));
  }
 
  // ==========================================

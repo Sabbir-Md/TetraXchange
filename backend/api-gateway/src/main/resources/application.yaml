@@ -1,128 +1,166 @@
 server:
   port: ${GATEWAY_PORT:8090}
+
 spring:
   application:
     name: api-gateway
+
   cloud:
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+
     gateway:
       discovery:
         locator:
           enabled: false
+
       httpclient:
         connect-timeout: 3000
         response-timeout: 30s
+
       default-filters:
         - RemoveRequestHeader=X-Internal-Service-Key
+
       globalcors:
         add-to-simple-url-handler-mapping: true
         cors-configurations:
           '[/**]':
-            allowedOrigins:
-              - "${FRONTEND_ORIGIN:http://localhost:3000}"
+            allowedOrigins: "${FRONTEND_ORIGIN:http://localhost:3000}"
             allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
             allowedHeaders: [Authorization, Content-Type, Accept]
             allowCredentials: false
+
       routes:
+        # User Service
         - id: user
           uri: lb://service-user
           predicates:
             - Path=/api/user/**
           filters:
             - StripPrefix=2
+
+        # Identity Service
         - id: identity
           uri: lb://service-identity
           predicates:
             - Path=/api/identity/**
           filters:
             - StripPrefix=2
+
+        # Notification Service
         - id: notification
           uri: lb://service-notification
           predicates:
             - Path=/api/notification/**
           filters:
             - StripPrefix=2
+
+        # Product Service
         - id: product
           uri: lb://service-product
           predicates:
             - Path=/api/product/**
           filters:
             - StripPrefix=2
+
+        # AI Service
         - id: ai
           uri: lb://service-ai
           predicates:
             - Path=/api/ai/**
           filters:
             - StripPrefix=2
+
+        # Moderation Service
         - id: moderation
           uri: lb://service-moderation
           predicates:
             - Path=/api/moderation/**
           filters:
             - StripPrefix=2
+
+        # Search Service
         - id: search
           uri: lb://service-search
           predicates:
             - Path=/api/search/**
           filters:
             - StripPrefix=2
+
+        # Order Service
         - id: order
           uri: lb://service-order
           predicates:
             - Path=/api/order/**
           filters:
             - StripPrefix=2
+
+        # Trading Service
         - id: trading
           uri: lb://service-trading
           predicates:
             - Path=/api/trading/**
           filters:
             - StripPrefix=2
+
+        # Review Service
         - id: review
           uri: lb://service-review
           predicates:
             - Path=/api/review/**
           filters:
             - StripPrefix=2
+
+        # Media Service
         - id: media
           uri: lb://service-media
           predicates:
             - Path=/api/media/**
           filters:
             - StripPrefix=2
+
+        # Auction Service
         - id: auction
           uri: lb://service-auction
           predicates:
             - Path=/api/auction/**
           filters:
             - StripPrefix=2
+
+        # Admin Service
         - id: admin
           uri: lb://service-admin
           predicates:
             - Path=/api/admin/**
           filters:
             - StripPrefix=2
+
+        # Chat Service
         - id: chat
           uri: lb://service-chat
           predicates:
             - Path=/api/chat/**
           filters:
             - StripPrefix=2
+
+        # Auction WebSocket
         - id: auction-websocket
           uri: lb:ws://service-auction
           predicates:
             - Path=/ws/auctions
 
+        # Chat WebSocket
         - id: chat-websocket
           uri: lb:ws://service-chat
           predicates:
             - Path=/ws/chat
+
 jwt:
   public-key-path: ${JWT_PUBLIC_KEY_PATH}
   issuer: ${JWT_ISSUER:tetraxchange-identity}
   audience: ${JWT_AUDIENCE:tetraxchange-api}
+
 management:
   endpoints:
     web:
