@@ -68,6 +68,23 @@
       <ThemeSwitcher />
       <LanguageSwitcher />
 
+        <!-- Notification Center -->
+        <router-link
+          v-if="isMarketplaceUser && accountStore.hasProfile"
+          :to="{ name: 'notifications' }"
+          class="header-logout notification-button"
+          :aria-label="`${$t('batchAiAdmin.s65')} (${notificationStore.unreadCount})`"
+          :title="$t('batchAiAdmin.s65')"
+        >
+          <Bell :size="18" aria-hidden="true" />
+          <span
+            v-if="notificationStore.unreadCount > 0"
+            class="chat-count notification-badge"
+          >
+            {{ notificationStore.unreadCount > 99 ? '99+' : notificationStore.unreadCount }}
+          </span>
+        </router-link>
+
         <!-- Seller Action -->
         <router-link
           v-if="authStore.isSeller"
@@ -227,7 +244,8 @@ import { ElMessage } from 'element-plus'
 import {
   Plus,
   LogOut,
-  ChevronDown
+  ChevronDown,
+  Bell
 } from 'lucide-vue-next'
 
 import BrandLogo from '@/components/BrandLogo.vue'
@@ -241,6 +259,9 @@ import { useAuthStore } from
 
 import { useAccountStore } from
   '@/features/user/stores/accountStore'
+
+import { useNotificationStore } from
+  '@/features/notification/stores/notificationStore'
 
 import { chatApi } from
   '@/features/chat/api/chatApi'
@@ -256,6 +277,7 @@ const { t } = useI18n()
 
 const authStore = useAuthStore()
 const accountStore = useAccountStore()
+const notificationStore = useNotificationStore()
 
 const isMarketplaceUser = computed(() =>
   ['BUYER', 'SELLER'].includes(authStore.role)
@@ -927,4 +949,20 @@ async function handleLogout() {
   }
 }
 
+/* Notification bell: reuse existing header controls and badge theme. */
+.notification-button {
+  position: relative;
+  text-decoration: none;
+}
+
+.notification-button:hover,
+.notification-button.router-link-active {
+  color: var(--tx-action);
+}
+
+.notification-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+}
 </style>

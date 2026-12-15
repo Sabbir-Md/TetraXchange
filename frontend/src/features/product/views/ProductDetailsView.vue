@@ -78,6 +78,10 @@
         </router-link>
 
         <h1>{{ product.name }}</h1>
+        <ReportButton
+  target-type="PRODUCT"
+  :target-id="product.id"
+/>
 
         <div class="product-price">
           {{ formattedPrice }}
@@ -241,6 +245,11 @@
 
         <!-- Seller information -->
         <section class="seller-section">
+          <ReportButton
+  v-if="seller"
+  target-type="USER"
+  :target-id="seller.id"
+/>
 
           <h2>{{ $t('batchProduct.s16') }}</h2>
 
@@ -374,11 +383,13 @@ import UserAvatar from '@/features/user/components/UserAvatar.vue'
 import CheckoutDialog from '@/features/order/components/CheckoutDialog.vue'
 import TradeProposalDialog from '@/features/trading/components/TradeProposalDialog.vue'
 import ReviewSection from '@/features/review/components/ReviewSection.vue'
+import ReportButton from '@/features/moderation/components/ReportButton.vue'
 // Stores
 import { useAuthStore } from '@/features/auth/stores/authStore'
 import { useAccountStore } from '@/features/user/stores/accountStore'
 import { useOrderStore } from '@/features/order/stores/orderStore'
 import { useTradeStore } from '@/features/trading/stores/tradeStore'
+
 
 
 // Router
