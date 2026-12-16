@@ -56,15 +56,7 @@
         </p>
       </div>
 
-      <!-- Swap Studio -->
-      <div class="tx-auth-swap">
-        <RefreshCw :size="30" />
-
-        <div>
-          <strong>{{ t('batchAuthMarket.s5') }}</strong>
-          <small>{{ t('batchAuthMarket.s6') }}</small>
-        </div>
-      </div>
+      <AuthFeatureShowcase />
 
     </aside>
 
@@ -220,16 +212,12 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import englishMessages from '@/i18n/locales/en.json'
 
-import {
-  Leaf,
-  RefreshCw
-} from 'lucide-vue-next'
-
 import { useAuthStore } from '../stores/authStore'
 import { useAccountStore } from '@/features/user/stores/accountStore'
 
 import '@/styles/auth.css'
 import BrandLogo from '@/components/BrandLogo.vue'
+import AuthFeatureShowcase from '../components/AuthFeatureShowcase.vue'
 
 function t(key) {
   return key
