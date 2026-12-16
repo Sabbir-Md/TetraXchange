@@ -7,7 +7,7 @@
       :description="$t('admin.moderationPage.description')"
     >
       <template #actions>
-        <el-button :loading="loading" @click="refresh">
+        <el-button :loading="loading || summaryLoading" :disabled="busy" @click="refresh">
           {{ $t('admin.refresh') }}
         </el-button>
       </template>
@@ -50,6 +50,15 @@
       show-icon
     />
 
+    <el-alert
+      v-if="summaryError"
+      class="admin-error"
+      type="warning"
+      :title="summaryError"
+      :closable="false"
+      show-icon
+    />
+
     <section class="admin-panel">
 
       <div class="admin-toolbar">
@@ -67,12 +76,18 @@
           />
         </el-select>
 
-        <el-input
+        <el-select
           v-model="filters.category"
-          :placeholder="$t('admin.fields.category')"
+          :placeholder="$t('admin.moderationPage.allCategories')"
           clearable
-          @keyup.enter="search"
-        />
+        >
+          <el-option
+            v-for="category in categories"
+            :key="category"
+            :label="categoryLabel(category)"
+            :value="category"
+          />
+        </el-select>
 
         <el-button type="primary" @click="search">
           {{ $t('admin.search') }}
@@ -99,6 +114,10 @@
           <AdminStatusBadge :status="value" />
         </template>
 
+        <template #category="{ value }">
+          {{ categoryLabel(value) }}
+        </template>
+
         <template #actions="{ row }">
 
           <el-button
@@ -110,30 +129,20 @@
           </el-button>
 
           <el-button
-            v-if="row.status === 'PENDING'"
+            v-if="row.status === 'PENDING' || (row.status === 'UNDER_REVIEW' && !row.assignedAdminId)"
             link
             type="primary"
-            :disabled="busy"
+            :disabled="busy || loading"
             @click="assignReport(row)"
           >
-            {{ $t('admin.moderationPage.assign') }}
-          </el-button>
-
-          <el-button
-            v-if="row.status === 'PENDING'"
-            link
-            type="warning"
-            :disabled="busy"
-            @click="startReview(row)"
-          >
-            {{ $t('admin.moderationPage.startReview') }}
+            {{ row.status === 'PENDING' ? words.startReview : $t('admin.moderationPage.assign') }}
           </el-button>
 
           <el-button
             v-if="row.status === 'UNDER_REVIEW'"
             link
             type="success"
-            :disabled="busy"
+            :disabled="busy || loading"
             @click="openDecision(row)"
           >
             {{ $t('admin.moderationPage.makeDecision') }}
@@ -143,7 +152,7 @@
             v-if="row.status === 'UNDER_REVIEW'"
             link
             type="danger"
-            :disabled="busy"
+            :disabled="busy || loading"
             @click="dismissReport(row)"
           >
             {{ $t('admin.moderationPage.dismiss') }}
@@ -159,12 +168,17 @@
 
     <AdminDetailDialog
       v-model="reportOpen"
+      class="tx-moderation-dialog"
       :title="$t('admin.moderationPage.reportDetails')"
       :record="selectedReport"
       :fields="detailFields"
     >
       <template #status="{ value }">
         <AdminStatusBadge :status="value" />
+      </template>
+
+      <template #category="{ value }">
+        {{ categoryLabel(value) }}
       </template>
 
       <template #actions>
@@ -179,30 +193,43 @@
 
     <el-dialog align-center append-to-body
       v-model="historyOpen"
+      class="tx-moderation-dialog"
       :title="$t('admin.moderationPage.reportHistory')"
       width="min(760px, 92vw)"
     >
 
       <div v-loading="historyLoading">
 
+        <el-alert
+          v-if="historyError"
+          :title="historyError"
+          type="error"
+          :closable="false"
+          show-icon
+        />
+
         <AdminEmptyState
-          v-if="!history.length && !historyLoading"
+          v-else-if="!history.length && !historyLoading"
           :description="$t('admin.moderationPage.noHistory')"
         />
 
-        <el-timeline v-else>
+        <el-timeline v-else-if="history.length">
 
           <el-timeline-item
             v-for="(entry, index) in history"
             :key="entry.id || index"
-            :timestamp="entry.createdAt || entry.timestamp"
+            :timestamp="formatDate(entry.createdAt || entry.timestamp)"
           >
 
             <div class="admin-history-entry">
 
               <strong>
-                {{ entry.actionType || entry.action || '—' }}
+                {{ actionLabel(entry.actionType || entry.action) }}
               </strong>
+
+              <p v-if="entry.adminId">
+                {{ words.actionAdmin }}: {{ entry.adminId }}
+              </p>
 
               <p v-if="entry.status">
                 <AdminStatusBadge :status="entry.status" />
@@ -232,21 +259,31 @@
 
     <el-dialog align-center append-to-body
       v-model="decisionOpen"
+      class="tx-moderation-dialog"
       :title="decision.outcome === 'DISMISSED' ? words.dismiss : $t('admin.moderationPage.makeDecision')"
       width="min(600px, 92vw)"
       :close-on-click-modal="false"
+      :close-on-press-escape="!busy"
+      :show-close="!busy"
     >
 
-      <el-form label-position="top">
+      <el-form label-position="top" :disabled="busy">
 
         <el-form-item
           :label="$t('admin.fields.reportId')"
         >
           <el-input
-            :model-value="decisionReportId"
+            :model-value="String(decisionReportId ?? '')"
             disabled
           />
         </el-form-item>
+
+        <el-alert
+          :title="words.reviewTarget + ' ' + decisionTarget + ' #' + decisionTargetId"
+          type="info"
+          :closable="false"
+          show-icon
+        />
 
         <el-form-item
           :label="words.publicResolution"
@@ -296,6 +333,7 @@
         <el-button
           type="primary"
           :loading="busy"
+          :disabled="!decision.resolution.trim() || !decision.adminNotes.trim()"
           @click="submitDecision"
         >
           {{ $t('admin.moderationPage.submitDecision') }}
@@ -309,7 +347,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -335,12 +373,19 @@ const words = computed(() => locale.value.startsWith('zh') ? {
   publicResolution: '公开审核结果（举报人可见）', privateNotes: '内部管理员备注（仅管理员可见）',
   enforcement: '执行操作', none: '无操作', warning: '发送警告', suspend: '暂停用户账号', restrict: '限制商品',
   hint: '只有执行操作时，被举报方才会收到通知。不会透露举报人或内部备注。', dismiss: '驳回举报',
-  confirmEnforcement: '确认执行此操作并提交审核结果？'
+  confirmEnforcement: '确认执行此操作并提交审核结果？',
+  startReview: '开始审核并分配给我', summaryFailed: '无法加载举报统计',
+  commandFailed: '审核操作未完成。请刷新确认最新状态。', reviewTarget: '举报对象：',
+  historyFailed: '无法加载审核历史', actionAdmin: '操作管理员 ID', uncertain: '操作结果尚未确认，请先刷新并检查举报状态。'
 } : {
   publicResolution: 'Public resolution (visible to reporter)', privateNotes: 'Private admin notes (administrators only)',
   enforcement: 'Enforcement action', none: 'No enforcement', warning: 'Send warning', suspend: 'Suspend user account', restrict: 'Restrict product listing',
   hint: 'The affected user is notified only when enforcement is selected. Reporter identity and internal notes are not disclosed.', dismiss: 'Dismiss report',
-  confirmEnforcement: 'Apply this enforcement action and close the report?'
+  confirmEnforcement: 'Apply this enforcement action and close the report?',
+  startReview: 'Start review / assign', summaryFailed: 'Could not load report statistics',
+  commandFailed: 'The moderation operation did not succeed. Refresh to check the current status.',
+  reviewTarget: 'Reported target:', historyFailed: 'Could not load moderation history', actionAdmin: 'Acting admin ID',
+  uncertain: 'The outcome is not confirmed. Refresh and check the report status before retrying.'
 })
 
 const statuses = [
@@ -350,7 +395,35 @@ const statuses = [
   'DISMISSED'
 ]
 
+const categoryLabels = {
+  SCAM: ['Scam or fraud', '诈骗'],
+  PROHIBITED_ITEM: ['Prohibited item', '违禁商品'],
+  MISLEADING_LISTING: ['Misleading listing', '误导性商品信息'],
+  HARASSMENT: ['Harassment', '骚扰'],
+  SPAM: ['Spam', '垃圾信息'],
+  INAPPROPRIATE_CONTENT: ['Inappropriate content', '不当内容'],
+  OTHER: ['Other', '其他']
+}
+const categories = Object.keys(categoryLabels)
+const actionLabels = {
+  ASSIGNED: ['Assigned', '已分配'],
+  STATUS_CHANGED: ['Status changed', '状态已更新'],
+  DECISION: ['Decision recorded', '审核决定'],
+  ENFORCEMENT: ['Enforcement applied', '已执行操作'],
+  AI_ADVISORY: ['AI advisory requested', '已请求 AI 建议'],
+  NOTIFICATION_PENDING: ['Notification pending', '通知待发送'],
+  NOTIFICATION_SENT: ['Notification delivered', '通知已发送']
+}
+const localized = (labels, value) => labels[value]?.[locale.value.startsWith('zh') ? 1 : 0] || value || '—'
+const categoryLabel = value => localized(categoryLabels, value)
+const actionLabel = value => localized(actionLabels, value)
+const formatDate = value => value ? String(value).replace('T', ' ').slice(0, 19) : '—'
+
 const summary = ref(null)
+const summaryError = ref('')
+const summaryLoading = ref(false)
+let summaryVersion = 0
+let historyVersion = 0
 const busy = ref(false)
 
 const reportOpen = ref(false)
@@ -359,10 +432,12 @@ const selectedReport = ref(null)
 const historyOpen = ref(false)
 const historyLoading = ref(false)
 const history = ref([])
+const historyError = ref('')
 
 const decisionOpen = ref(false)
 const decisionReportId = ref(null)
 const decisionTarget = ref(null)
+const decisionTargetId = ref(null)
 
 const decision = reactive({
   resolution: '',
@@ -425,6 +500,11 @@ const columns = computed(() => [
     minWidth: 130
   },
   {
+    key: 'assignedAdminId',
+    label: t('admin.fields.assignedAdminId'),
+    minWidth: 125
+  },
+  {
     key: 'createdAt',
     label: t('admin.fields.createdAt'),
     minWidth: 175
@@ -432,7 +512,7 @@ const columns = computed(() => [
   {
     key: 'actions',
     label: t('admin.actions'),
-    width: 300,
+    width: 330,
     fixed: 'right'
   }
 ])
@@ -448,10 +528,6 @@ const detailFields = computed(() => [
     label: t('admin.fields.description')
   },
   {
-    key: 'assignedAdminId',
-    label: t('admin.fields.assignedAdminId')
-  },
-  {
     key: 'resolution',
     label: t('admin.fields.resolution')
   },
@@ -462,55 +538,64 @@ const detailFields = computed(() => [
 ])
 
 async function loadSummary() {
-
+  const version = ++summaryVersion
+  summaryLoading.value = true
+  summaryError.value = ''
   try {
-    summary.value = await api.getModerationSummary()
-  } catch {
-    summary.value = null
+    const result = await api.getModerationSummary()
+    if (version === summaryVersion) summary.value = result
+  } catch (err) {
+    if (version === summaryVersion) {
+      summary.value = null
+      summaryError.value = words.value.summaryFailed + ': ' + (err.message || t('admin.requestFailed'))
+    }
+  } finally {
+    if (version === summaryVersion) summaryLoading.value = false
   }
 }
 
 async function refresh() {
-
-  await Promise.all([
-    load(),
-    loadSummary()
-  ])
+  await Promise.all([load(), loadSummary()])
 }
 
 function inspectReport(row) {
-
   selectedReport.value = row
   reportOpen.value = true
 }
 
 async function showHistory() {
-
   const id = selectedReport.value?.id
-
   if (!id) return
 
+  const version = ++historyVersion
   historyOpen.value = true
   historyLoading.value = true
   history.value = []
+  historyError.value = ''
 
   try {
-
     const result = await api.getReportHistory(id)
-
-    history.value = Array.isArray(result)
-      ? result
-      : result?.items || result?.content || []
-
+    if (version !== historyVersion) return
+    history.value = [result, result?.items, result?.records, result?.content].find(Array.isArray) || []
   } catch (err) {
-
-    ElMessage.error(
-      err.message || t('admin.requestFailed')
-    )
-
+    if (version === historyVersion) {
+      historyError.value = words.value.historyFailed + ': ' + (err.message || t('admin.requestFailed'))
+    }
   } finally {
+    if (version === historyVersion) historyLoading.value = false
+  }
+}
 
-    historyLoading.value = false
+function requireCompleted(result) {
+  if (result !== true) throw new Error(words.value.commandFailed)
+}
+
+function reportActionError(err) {
+  if (err === 'cancel' || err === 'close') return
+  if (!err?.status || err.status >= 500 || err.status === 409) {
+    ElMessage.error((err?.message || t('admin.requestFailed')) + ' ' + words.value.uncertain)
+  } else {
+    ElMessage.error(err?.message || t('admin.requestFailed'))
   }
 }
 
@@ -532,7 +617,7 @@ async function runAction(action, confirmation) {
       }
     )
 
-    await action()
+    requireCompleted(await action())
 
     ElMessage.success(t('admin.operationSuccess'))
 
@@ -540,11 +625,9 @@ async function runAction(action, confirmation) {
 
   } catch (err) {
 
-    if (err !== 'cancel' && err !== 'close') {
-      ElMessage.error(
-        err?.message || t('admin.requestFailed')
-      )
-    }
+    reportActionError(err)
+    if (err === 'cancel' || err === 'close') return
+    await refresh()
 
   } finally {
 
@@ -560,17 +643,6 @@ function assignReport(row) {
   )
 }
 
-function startReview(row) {
-
-  return runAction(
-    () => api.updateReportStatus(
-      row.id,
-      'UNDER_REVIEW'
-    ),
-    t('admin.confirmOperation')
-  )
-}
-
 function dismissReport(row) {
 
   openDecision(row, 'DISMISSED')
@@ -578,8 +650,11 @@ function dismissReport(row) {
 
 function openDecision(row, outcome = 'RESOLVED') {
 
+  if (busy.value || loading.value || row.status !== 'UNDER_REVIEW') return
+
   decisionReportId.value = row.id
   decisionTarget.value = row.targetType
+  decisionTargetId.value = row.targetId
   decision.outcome = outcome
   decision.enforcement = 'NONE'
 
@@ -605,7 +680,7 @@ async function submitDecision() {
 
     if (decision.enforcement !== 'NONE') await ElMessageBox.confirm(words.value.confirmEnforcement, t('admin.confirm'), { type: 'warning' })
 
-    await api.submitDecision(
+    requireCompleted(await api.submitDecision(
       decisionReportId.value,
       {
         resolution: decision.resolution.trim(),
@@ -613,7 +688,7 @@ async function submitDecision() {
         enforcement: decision.enforcement,
         outcome: decision.outcome
       }
-    )
+    ))
 
     decisionOpen.value = false
 
@@ -625,9 +700,12 @@ async function submitDecision() {
 
   } catch (err) {
 
-    if (err !== 'cancel' && err !== 'close') ElMessage.error(
-      err?.message || t('admin.requestFailed')
-    )
+    reportActionError(err)
+    if (err !== 'cancel' && err !== 'close') {
+      await refresh()
+      const current = rows.value.find(row => row.id === decisionReportId.value)
+      if (current && current.status !== 'UNDER_REVIEW') decisionOpen.value = false
+    }
 
   } finally {
 
@@ -636,4 +714,38 @@ async function submitDecision() {
 }
 
 onMounted(loadSummary)
+onBeforeUnmount(() => {
+  summaryVersion++
+  historyVersion++
+})
 </script>
+
+<style>
+/* Element Plus dialogs are teleported to body. Limit scrolling to the dialog body. */
+.tx-moderation-dialog {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.tx-moderation-dialog .el-dialog__header,
+.tx-moderation-dialog .el-dialog__footer {
+  flex-shrink: 0;
+}
+.tx-moderation-dialog .el-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.tx-moderation-dialog .el-form > .el-alert {
+  margin-bottom: 16px;
+}
+.tx-moderation-dialog .admin-history-entry p {
+  white-space: pre-wrap;
+}
+</style>

@@ -26,7 +26,8 @@ export const adminOperationsApi = {
   submitDecision(id, payload) {
     return apiClient.post(
       `/admin/moderation/${id}/decision`,
-      payload
+      payload,
+      { timeout: 35000 }
     )
   },
 

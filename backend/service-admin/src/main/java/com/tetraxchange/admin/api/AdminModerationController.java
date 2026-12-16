@@ -100,7 +100,7 @@ public class AdminModerationController {
 
     @PutMapping("/{id}/assign")
     public Result<Boolean> assign(
-            @PathVariable Long id
+            @PathVariable("id") Long id
     ) {
 
         return Result.success(
@@ -115,7 +115,7 @@ public class AdminModerationController {
 
     @PutMapping("/{id}/status")
     public Result<Boolean> updateStatus(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody StatusRequest request
     ) {
 
@@ -137,7 +137,7 @@ public class AdminModerationController {
 
     @PostMapping("/{id}/decision")
     public Result<Boolean> decision(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody DecisionRequest request
     ) {
 
@@ -233,6 +233,12 @@ public class AdminModerationController {
                         : "FAILURE"
         );
 
-        return result;
+        if (!Boolean.TRUE.equals(result)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Moderation operation was not completed"
+            );
+        }
+        return true;
     }
 }

@@ -28,6 +28,9 @@ spring:
             connectTimeout: 3000
             readTimeout: 5000
             loggerLevel: basic
+          # A decision can perform several sequential downstream calls.
+          service-moderation:
+            readTimeout: 27000
 
 jwt:
   public-key-path: ${JWT_PUBLIC_KEY_PATH}
