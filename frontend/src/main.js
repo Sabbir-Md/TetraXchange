@@ -29,6 +29,7 @@ import '@/styles/theme.css'
 import '@/styles/global.css'
 import '@/styles/theme.css'
 import '@/styles/dark.css'
+import '@/styles/dialogs.css'
 
 import i18n from '@/i18n/index.js'
 

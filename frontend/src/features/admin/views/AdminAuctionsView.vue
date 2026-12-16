@@ -39,7 +39,7 @@
         </el-table-column>
       </el-table>
     </section>
-    <el-dialog v-model="decisionOpen" :title="mode === 'approve' ? tr('Approve & schedule', '批准并安排') : mode === 'reject' ? tr('Reject request', '拒绝申请') : tr('Cancel auction', '取消拍卖')" width="min(520px, 95vw)" :close-on-click-modal="false" :show-close="!busy" :close-on-press-escape="!busy">
+    <el-dialog align-center append-to-body v-model="decisionOpen" :title="mode === 'approve' ? tr('Approve & schedule', '批准并安排') : mode === 'reject' ? tr('Reject request', '拒绝申请') : tr('Cancel auction', '取消拍卖')" width="min(520px, 95vw)" :close-on-click-modal="false" :show-close="!busy" :close-on-press-escape="!busy">
       <el-form label-position="top" :disabled="busy">
         <template v-if="mode === 'approve'">
           <el-form-item :label="tr('Start time (your local time)', '开始时间（本地时间）')">

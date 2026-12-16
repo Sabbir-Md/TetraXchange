@@ -1,0 +1,97 @@
+/* Shared viewport layout for Element Plus dialogs and confirmation boxes.
+   Element Plus retains its focus trap, escape handling, backdrop and body scroll lock. */
+.el-overlay-dialog,
+.el-overlay-message-box {
+  --tx-dialog-gutter: 16px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--tx-dialog-gutter);
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* MessageBox uses a legacy inline-block centering pseudo-element. */
+.el-overlay-message-box::after {
+  display: none;
+}
+
+.el-overlay-dialog .el-dialog,
+.el-overlay-message-box .el-message-box {
+  margin: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 2 * var(--tx-dialog-gutter));
+  max-height: calc(100dvh - 2 * var(--tx-dialog-gutter));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.el-overlay-dialog .el-dialog__header,
+.el-overlay-dialog .el-dialog__footer,
+.el-overlay-message-box .el-message-box__header,
+.el-overlay-message-box .el-message-box__btns {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.el-overlay-dialog .el-dialog__title {
+  overflow-wrap: anywhere;
+}
+
+.el-overlay-dialog .el-dialog__body,
+.el-overlay-message-box .el-message-box__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.el-overlay-dialog .el-dialog__footer,
+.el-overlay-dialog .el-dialog__footer .dialog-actions,
+.el-overlay-message-box .el-message-box__btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.el-overlay-dialog .el-dialog__footer .dialog-actions {
+  width: 100%;
+}
+
+.el-overlay-dialog .el-dialog__footer .el-button,
+.el-overlay-message-box .el-message-box__btns .el-button {
+  margin: 0;
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: var(--el-component-size, 32px);
+}
+
+@media (max-width: 600px) {
+  .el-overlay-dialog,
+  .el-overlay-message-box {
+    --tx-dialog-gutter: 12px;
+  }
+}
+
+/* At extreme zoom or very short landscape heights, allow the entire
+   dialog to scroll instead of squeezing the form body to zero pixels. */
+@media (max-height: 320px) {
+  .el-overlay-dialog .el-dialog,
+  .el-overlay-message-box .el-message-box {
+    max-height: none;
+  }
+  .el-overlay-dialog .el-dialog__body,
+  .el-overlay-message-box .el-message-box__content {
+    overflow: visible;
+  }
+}

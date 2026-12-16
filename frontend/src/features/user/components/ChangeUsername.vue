@@ -43,7 +43,7 @@
 
     </div>
 
-    <el-dialog
+    <el-dialog align-center append-to-body
       v-model="visible"
       :title="$t('batchProfile.s52')"
       width="min(460px, 92vw)"
@@ -54,6 +54,7 @@
     >
 
       <el-form
+        id="tx-change-username-form"
         ref="formRef"
         :model="form"
         :rules="rules"
@@ -123,6 +124,9 @@
 
         </div>
 
+      </el-form>
+
+      <template #footer>
         <div class="dialog-actions">
 
           <el-button
@@ -136,14 +140,14 @@
           <el-button
             type="primary"
             native-type="submit"
+            form="tx-change-username-form"
             :loading="submitting"
           >
             {{ $t('batchProfile.s55') }}
           </el-button>
 
         </div>
-
-      </el-form>
+      </template>
 
     </el-dialog>
 
@@ -454,7 +458,6 @@ async function submit() {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 24px;
 }
 
 .dialog-actions .el-button {

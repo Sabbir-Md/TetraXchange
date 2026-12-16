@@ -1,6 +1,6 @@
 
 <template>
-  <el-dialog
+  <el-dialog align-center append-to-body
     :model-value="modelValue"
     :title="$t('batchOrder.s61')"
     width="min(520px, 94vw)"
@@ -63,11 +63,6 @@
         <strong>{{ formatPrice(product.price) }}</strong>
       </div>
 
-      <div class="price-row total">
-        <span>{{ $t('batchOrder.s57') }}</span>
-        <strong>{{ formatPrice(product.price) }}</strong>
-      </div>
-
       <div class="security-note">
         <ShieldCheck :size="22" />
 
@@ -87,21 +82,29 @@
     </div>
 
     <template #footer>
-      <el-button
-        :disabled="orderStore.creating"
-        @click="handleVisibility(false)"
-      >
-        {{ $t('batchOrder.s59') }}
-      </el-button>
+      <div class="checkout-footer">
+        <div v-if="product" class="price-row total">
+          <span>{{ $t('batchOrder.s57') }}</span>
+          <strong>{{ formatPrice(product.price) }}</strong>
+        </div>
+        <div class="dialog-actions">
+          <el-button
+            :disabled="orderStore.creating"
+            @click="handleVisibility(false)"
+          >
+            {{ $t('batchOrder.s59') }}
+          </el-button>
 
-      <el-button
-        type="primary"
-        :loading="orderStore.creating"
-        :disabled="!canPurchase"
-        @click="placeOrder"
-      >
-        {{ $t('batchOrder.s60') }}
-      </el-button>
+          <el-button
+            type="primary"
+            :loading="orderStore.creating"
+            :disabled="!canPurchase"
+            @click="placeOrder"
+          >
+            {{ $t('batchOrder.s60') }}
+          </el-button>
+        </div>
+      </div>
     </template>
 
   </el-dialog>
@@ -336,8 +339,7 @@ async function placeOrder() {
 }
 
 .total {
-  padding-top: 18px;
-  border-top: 1px solid var(--tx-border);
+  padding-top: 0;
   font-size: 18px;
   font-weight: 600;
 }
@@ -345,6 +347,25 @@ async function placeOrder() {
 .total strong {
   color: var(--tx-action);
   font-size: 24px;
+}
+
+.checkout-footer {
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  text-align: start;
+}
+
+.checkout section {
+  overflow-wrap: anywhere;
+}
+
+.checkout section .el-button {
+  margin: 0 8px 8px 0;
+}
+
+.product-summary > div:last-child {
+  min-width: 0;
 }
 
 .security-note {

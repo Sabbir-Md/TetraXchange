@@ -153,7 +153,7 @@
 
     <!-- Create Dispute -->
 
-    <el-dialog
+    <el-dialog align-center append-to-body
       v-model="createOpen"
       :title="$t('admin.disputesPage.createDispute')"
       width="min(600px, 92vw)"
@@ -226,7 +226,7 @@
 
     <!-- Resolve Dispute -->
 
-    <el-dialog
+    <el-dialog align-center append-to-body
       v-model="resolveOpen"
       :title="$t('admin.disputesPage.resolve')"
       width="min(600px, 92vw)"

@@ -788,7 +788,7 @@
 
     <!-- ADMIN APPROVAL DIALOG -->
 
-    <el-dialog
+    <el-dialog align-center append-to-body
       v-model="dialog"
       :title="tr('Schedule auction', '安排拍卖')"
       width="min(520px, 95vw)"

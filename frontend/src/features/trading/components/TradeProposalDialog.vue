@@ -483,62 +483,14 @@ async function submitTrade() {
 
 <style>
 .trade-proposal-dialog {
-    width: 680px;
-    max-width: calc(100vw - 32px);
-
-    max-height: calc(100vh - 48px);
-    max-height: calc(100dvh - 48px);
-
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-sizing: border-box;
-
     --el-dialog-bg-color: var(--tx-surface-white);
     --el-dialog-border-radius: 16px;
 }
 
-/* Keep the dialog header visible */
-.trade-proposal-dialog .el-dialog__header {
-    flex-shrink: 0;
-}
-
-/* Allow the dialog content to scroll */
-.trade-proposal-dialog .el-dialog__body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--tx-border) transparent;
-}
-
-/* Keep the action buttons visible */
-.trade-proposal-dialog .el-dialog__footer {
-    flex-shrink: 0;
-}
-
-/* Responsive layout for mobile devices */
 @media (max-width: 600px) {
     .trade-proposal-dialog {
-        width: calc(100vw - 24px);
-        max-width: calc(100vw - 24px);
-
-        max-height: calc(100vh - 24px);
-        max-height: calc(100dvh - 24px);
-
         --el-dialog-border-radius: 12px;
         --el-dialog-padding-primary: 16px;
-    }
-
-    .trade-proposal-dialog .dialog-actions {
-        flex-wrap: wrap;
-    }
-
-    .trade-proposal-dialog .dialog-actions .el-button {
-        flex: 1;
-        margin-left: 0;
     }
 }
 </style>

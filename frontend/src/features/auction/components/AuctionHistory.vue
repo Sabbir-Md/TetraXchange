@@ -338,7 +338,7 @@
 
     <!-- PERSONAL BID HISTORY DIALOG -->
 
-    <el-dialog
+    <el-dialog align-center append-to-body
       v-model="bidsVisible"
       :title="tr('My bid history', '我的出价记录')"
       width="min(560px, 94vw)"

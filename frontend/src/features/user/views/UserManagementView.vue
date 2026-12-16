@@ -172,7 +172,8 @@
     </main>
 
     <!-- User details dialog -->
-    <el-dialog
+    <el-dialog align-center append-to-body
+      class="tx-user-details-dialog"
       v-model="dialogVisible"
       :title="$t('batchAiAdmin.s87')"
       width="min(480px, 92vw)"
@@ -724,14 +725,14 @@ onMounted(loadUsers)
    User Details Dialog
 ========================================== */
 
-:deep(.el-dialog) {
+:global(.tx-user-details-dialog.el-dialog) {
   background: var(--tx-surface-white);
   border: 1px solid var(--tx-border);
   border-radius: var(--tx-radius-lg);
   box-shadow: var(--tx-shadow-lg);
 }
 
-:deep(.el-dialog__title) {
+:global(.tx-user-details-dialog .el-dialog__title) {
   color: var(--tx-text-primary);
   font-weight: 600;
 }
