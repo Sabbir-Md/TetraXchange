@@ -118,46 +118,45 @@
           {{ categoryLabel(value) }}
         </template>
 
+        <template #createdAt="{ value }">
+          {{ formatDate(value) }}
+        </template>
+
         <template #actions="{ row }">
+          <div class="moderation-row-actions">
+            <el-button link type="primary" @click="inspectReport(row)">
+              {{ $t('admin.details') }}
+            </el-button>
 
-          <el-button
-            link
-            type="primary"
-            @click="inspectReport(row)"
-          >
-            {{ $t('admin.details') }}
-          </el-button>
-
-          <el-button
-            v-if="row.status === 'PENDING' || (row.status === 'UNDER_REVIEW' && !row.assignedAdminId)"
-            link
-            type="primary"
-            :disabled="busy || loading"
-            @click="assignReport(row)"
-          >
-            {{ row.status === 'PENDING' ? words.startReview : $t('admin.moderationPage.assign') }}
-          </el-button>
-
-          <el-button
-            v-if="row.status === 'UNDER_REVIEW'"
-            link
-            type="success"
-            :disabled="busy || loading"
-            @click="openDecision(row)"
-          >
-            {{ $t('admin.moderationPage.makeDecision') }}
-          </el-button>
-
-          <el-button
-            v-if="row.status === 'UNDER_REVIEW'"
-            link
-            type="danger"
-            :disabled="busy || loading"
-            @click="dismissReport(row)"
-          >
-            {{ $t('admin.moderationPage.dismiss') }}
-          </el-button>
-
+            <el-dropdown
+              v-if="['PENDING', 'UNDER_REVIEW'].includes(row.status)"
+              trigger="click"
+              placement="bottom-end"
+              :disabled="busy || loading"
+              @command="command => handleRowAction(command, row)"
+            >
+              <el-button link type="primary" :disabled="busy || loading">
+                {{ words.moreActions }}
+                <ChevronDown :size="13" />
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    v-if="row.status === 'PENDING' || (row.status === 'UNDER_REVIEW' && !row.assignedAdminId)"
+                    command="assign"
+                  >
+                    {{ row.status === 'PENDING' ? words.startReview : $t('admin.moderationPage.assign') }}
+                  </el-dropdown-item>
+                  <el-dropdown-item v-if="row.status === 'UNDER_REVIEW'" command="decision">
+                    {{ $t('admin.moderationPage.makeDecision') }}
+                  </el-dropdown-item>
+                  <el-dropdown-item v-if="row.status === 'UNDER_REVIEW'" command="dismiss">
+                    {{ $t('admin.moderationPage.dismiss') }}
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
         </template>
 
       </AdminDataTable>
@@ -355,7 +354,8 @@ import {
   Flag,
   Search,
   CheckCircle,
-  XCircle
+  XCircle,
+  ChevronDown
 } from 'lucide-vue-next'
 
 import { adminOperationsApi as api } from '../api/adminOperationsApi'
@@ -374,7 +374,7 @@ const words = computed(() => locale.value.startsWith('zh') ? {
   enforcement: '执行操作', none: '无操作', warning: '发送警告', suspend: '暂停用户账号', restrict: '限制商品',
   hint: '只有执行操作时，被举报方才会收到通知。不会透露举报人或内部备注。', dismiss: '驳回举报',
   confirmEnforcement: '确认执行此操作并提交审核结果？',
-  startReview: '开始审核并分配给我', summaryFailed: '无法加载举报统计',
+  startReview: '开始审核并分配给我', moreActions: '更多', summaryFailed: '无法加载举报统计',
   commandFailed: '审核操作未完成。请刷新确认最新状态。', reviewTarget: '举报对象：',
   historyFailed: '无法加载审核历史', actionAdmin: '操作管理员 ID', uncertain: '操作结果尚未确认，请先刷新并检查举报状态。'
 } : {
@@ -382,7 +382,7 @@ const words = computed(() => locale.value.startsWith('zh') ? {
   enforcement: 'Enforcement action', none: 'No enforcement', warning: 'Send warning', suspend: 'Suspend user account', restrict: 'Restrict product listing',
   hint: 'The affected user is notified only when enforcement is selected. Reporter identity and internal notes are not disclosed.', dismiss: 'Dismiss report',
   confirmEnforcement: 'Apply this enforcement action and close the report?',
-  startReview: 'Start review / assign', summaryFailed: 'Could not load report statistics',
+  startReview: 'Start review / assign', moreActions: 'More', summaryFailed: 'Could not load report statistics',
   commandFailed: 'The moderation operation did not succeed. Refresh to check the current status.',
   reviewTarget: 'Reported target:', historyFailed: 'Could not load moderation history', actionAdmin: 'Acting admin ID',
   uncertain: 'The outcome is not confirmed. Refresh and check the report status before retrying.'
@@ -469,56 +469,33 @@ const {
 )
 
 const columns = computed(() => [
-  {
-    key: 'id',
-    label: 'ID',
-    width: 75
-  },
+  { key: 'id', label: 'ID', width: 58 },
   {
     key: 'reporterId',
-    label: locale.value.startsWith('zh') ? '举报人登录账号 ID' : 'Reporter identity ID',
-    minWidth: 125
+    label: locale.value.startsWith('zh') ? '举报人 ID' : 'Reporter ID',
+    minWidth: 104
   },
-  {
-    key: 'targetType',
-    label: t('admin.fields.targetType'),
-    minWidth: 120
-  },
-  {
-    key: 'targetId',
-    label: t('admin.fields.targetId'),
-    width: 100
-  },
-  {
-    key: 'category',
-    label: t('admin.fields.category'),
-    minWidth: 130
-  },
-  {
-    key: 'status',
-    label: t('admin.fields.status'),
-    minWidth: 130
-  },
+  { key: 'targetType', label: t('admin.fields.targetType'), minWidth: 102 },
+  { key: 'targetId', label: t('admin.fields.targetId'), width: 86 },
+  { key: 'category', label: t('admin.fields.category'), minWidth: 125 },
+  { key: 'status', label: t('admin.fields.status'), minWidth: 115 },
   {
     key: 'assignedAdminId',
-    label: t('admin.fields.assignedAdminId'),
-    minWidth: 125
+    label: locale.value.startsWith('zh') ? '管理员 ID' : 'Admin ID',
+    minWidth: 95
   },
-  {
-    key: 'createdAt',
-    label: t('admin.fields.createdAt'),
-    minWidth: 175
-  },
-  {
-    key: 'actions',
-    label: t('admin.actions'),
-    width: 330,
-    fixed: 'right'
-  }
+  { key: 'createdAt', label: t('admin.fields.createdAt'), minWidth: 154 },
+  // Keep Actions in the normal scrollable table, never overlay adjacent columns.
+  { key: 'actions', label: t('admin.actions'), minWidth: 134 }
 ])
 
 const detailFields = computed(() => [
-  ...columns.value.filter(item => item.key !== 'actions'),
+  ...columns.value.filter(item => item.key !== 'actions').map(item => ({
+    ...item,
+    label: item.key === 'reporterId'
+      ? (locale.value.startsWith('zh') ? '举报人登录账号 ID' : 'Reporter identity ID')
+      : item.key === 'assignedAdminId' ? t('admin.fields.assignedAdminId') : item.label
+  })),
   {
     key: 'evidenceReference',
     label: t('admin.fields.evidenceReference')
@@ -635,6 +612,17 @@ async function runAction(action, confirmation) {
   }
 }
 
+function handleRowAction(command, row) {
+  if (busy.value || loading.value) return
+  if (command === 'assign' && (row.status === 'PENDING' || (row.status === 'UNDER_REVIEW' && !row.assignedAdminId))) {
+    assignReport(row)
+  } else if (command === 'decision' && row.status === 'UNDER_REVIEW') {
+    openDecision(row)
+  } else if (command === 'dismiss' && row.status === 'UNDER_REVIEW') {
+    dismissReport(row)
+  }
+}
+
 function assignReport(row) {
 
   return runAction(
@@ -721,6 +709,26 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
+.admin-moderation-page {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-moderation-page .admin-data-table {
+  max-width: 100%;
+}
+.admin-moderation-page .moderation-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.admin-moderation-page .moderation-row-actions .el-button {
+  margin: 0;
+}
+.admin-moderation-page .moderation-row-actions .el-button svg {
+  margin-left: 3px;
+}
+
 /* Element Plus dialogs are teleported to body. Limit scrolling to the dialog body. */
 .tx-moderation-dialog {
   max-width: calc(100vw - 24px);
