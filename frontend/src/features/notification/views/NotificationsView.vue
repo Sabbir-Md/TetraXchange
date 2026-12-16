@@ -63,6 +63,9 @@
           <h3>{{ item.title }}</h3>
 
           <p>{{ item.message }}</p>
+          <router-link v-if="item.referenceType === 'MODERATION_REPORT'" :to="{ name: 'my-reports' }">
+            {{ $i18n.locale.startsWith('zh') ? '查看我的举报' : 'View My Reports' }}
+          </router-link>
 
         </div>
 

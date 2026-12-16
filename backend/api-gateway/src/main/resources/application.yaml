@@ -52,6 +52,14 @@ spring:
         - id: notification
           uri: lb://service-notification
           predicates:
+            - Path=/api/notifications/**
+          filters:
+            - StripPrefix=1
+
+        # Legacy notification route (compatibility)
+        - id: notification-legacy
+          uri: lb://service-notification
+          predicates:
             - Path=/api/notification/**
           filters:
             - StripPrefix=2
@@ -78,7 +86,7 @@ spring:
           predicates:
             - Path=/api/moderation/**
           filters:
-            - StripPrefix=2
+            - StripPrefix=1
 
         # Search Service
         - id: search

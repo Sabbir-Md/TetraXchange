@@ -50,12 +50,14 @@ public class AdminModerationController {
 
     public record DecisionRequest(
             @NotBlank
-            @Size(max = 100)
+            @Size(max = 1000)
             String resolution,
 
             @NotBlank
             @Size(max = 400)
-            String adminNotes
+            String adminNotes,
+            @Size(max = 40) String enforcement,
+            @Size(max = 40) String outcome
     ) {}
 
     @GetMapping("/reports")
@@ -151,7 +153,9 @@ public class AdminModerationController {
                                         request.resolution(),
 
                                         "adminNotes",
-                                        request.adminNotes()
+                                        request.adminNotes(),
+                                        "enforcement", request.enforcement() == null ? "NONE" : request.enforcement(),
+                                        "outcome", request.outcome() == null ? "RESOLVED" : request.outcome()
                                 )
                         )
                 )

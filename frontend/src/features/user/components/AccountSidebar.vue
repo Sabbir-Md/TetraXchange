@@ -39,6 +39,12 @@
         <ChevronRight :size="15" class="nav-arrow" />
       </router-link>
 
+      <router-link v-if="['BUYER', 'SELLER'].includes(authStore.role)" :to="{ name: 'my-reports' }" class="nav-item">
+        <Flag :size="19" />
+        <span>{{ $i18n.locale.startsWith('zh') ? '我的举报' : 'My Reports' }}</span>
+        <ChevronRight :size="15" class="nav-arrow" />
+      </router-link>
+
       <router-link v-for="item in upcomingItems" :key="item.label" :to="{ name: item.route }" class="nav-item">
         <component :is="item.icon" :size="19" />
         <span>{{ item.label }}</span>
@@ -165,6 +171,7 @@ import {
   Settings,
   Shield,
   Bell,
+  Flag,
   ChevronRight,
   ShieldCheck,
   Package,

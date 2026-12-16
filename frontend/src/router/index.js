@@ -319,6 +319,8 @@ const routes = [
           { path: 'security', name: 'account-security', component: () => import('@/features/user/views/SecurityView.vue'), meta: { title: 'Security', titleKey: 'pageTitles.p20' } },
           { path: 'notifications', name: 'account-notifications', component: () => import('@/features/notification/views/NotificationsView.vue'), meta: { title: 'Notifications', titleKey: 'pageTitles.p4', requiresMarketplaceUser: true } },
 
+          { path: 'reports', name: 'my-reports', component: () => import('@/features/moderation/views/MyReportsView.vue'), meta: { title: 'My Reports', requiresMarketplaceUser: true } },
+
           // My Profile
           {
             path: 'profile',

@@ -117,7 +117,7 @@ public class SecurityConfig {
                                 "/user/port"
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/user/Create").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/user/Me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/user/Me", "/user/internal/admin/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/user/Update").authenticated()
                         .requestMatchers("/user/addresses", "/user/addresses/**").authenticated()
                         .anyRequest().denyAll()
