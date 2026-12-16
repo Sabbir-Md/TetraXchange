@@ -1,14 +1,6 @@
 <template>
   <el-config-provider :locale="elementLocale">
 
-    <div
-      v-if="showStandalonePreferences"
-      class="standalone-preferences"
-    >
-      <LanguageSwitcher />
-      <ThemeSwitcher />
-    </div>
-
     <router-view
       v-if="!route.meta.requiresAuth || authStore.isAuthenticated"
     />
@@ -28,12 +20,6 @@ import {
   useRouter,
   useRoute
 } from 'vue-router'
-
-import ThemeSwitcher from
-  '@/components/common/ThemeSwitcher.vue'
-
-import LanguageSwitcher from
-  '@/components/common/LanguageSwitcher.vue'
 
 // ========================================
 // Store imports
@@ -58,14 +44,6 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 const router = useRouter()
 const route = useRoute()
-
-const standaloneRoutes = [
-  'create-profile'
-]
-
-const showStandalonePreferences = computed(() =>
-  standaloneRoutes.includes(route.name)
-)
 
 // ========================================
 // Store initialization
@@ -304,27 +282,3 @@ onBeforeUnmount(() => {
 
 </script>
 
-<style scoped>
-
-.standalone-preferences {
-  position: fixed;
-  top: 20px;
-  right: 24px;
-
-  z-index: 1000;
-
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-@media (max-width: 600px) {
-
-  .standalone-preferences {
-    top: 12px;
-    right: 12px;
-  }
-
-}
-
-</style>
