@@ -605,19 +605,20 @@ body:has(.tx-auth-editorial),
 
 
 /* ==================================================
-   11. EDITORIAL FEATURE ADVERTISEMENTS
+   11. COMPACT FEATURE HIGHLIGHTS
    ================================================== */
 
 .tx-auth-editorial .tx-auth-showcase {
-  gap: 28px;
+  gap: 24px;
 }
 
 .tx-auth-editorial .tx-auth-features {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -625,115 +626,49 @@ body:has(.tx-auth-editorial),
 }
 
 .tx-auth-editorial .tx-auth-feature {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
   min-width: 0;
-  padding: 15px 17px 17px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 254, 248, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 254, 248, 0.07);
+  color: var(--auth-white);
   overflow-wrap: anywhere;
-  border: 1px solid var(--promo-border);
-  border-top: 3px solid var(--promo-accent);
-  border-radius: 7px;
-  box-shadow: 0 8px 22px rgba(10, 30, 21, 0.17);
-  background: var(--promo-bg);
-  color: var(--promo-ink);
-}
-
-.tx-auth-editorial .tx-auth-feature--swap {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-  min-height: 118px;
-  --promo-bg: #e8efc9;
-  --promo-ink: #17382e;
-  --promo-accent: #9bae5f;
-  --promo-border: #b7c48e;
-}
-
-.tx-auth-editorial .tx-auth-feature--auction {
-  --promo-bg: #f1dfb8;
-  --promo-ink: #5a3a1b;
-  --promo-accent: #c48b43;
-  --promo-border: #d9bb80;
-}
-
-.tx-auth-editorial .tx-auth-feature--intelligence {
-  --promo-bg: #153c36;
-  --promo-ink: #fffef8;
-  --promo-accent: #d4e8a0;
-  --promo-border: #54796b;
 }
 
 .tx-auth-editorial .tx-auth-feature h2 {
-  margin: 0 0 8px;
-  color: var(--promo-ink);
+  margin: 0;
+  color: var(--auth-white);
   font-family: var(--auth-font-heading);
-  font-size: 21px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
   line-height: 1.15;
 }
 
 .tx-auth-editorial .tx-auth-feature p {
-  max-width: none;
   margin: 0;
-  color: var(--promo-ink);
-  font-size: 12px;
-  line-height: 1.5;
-  opacity: 0.95;
+  color: var(--auth-white);
+  font-size: 11px;
+  line-height: 1.45;
+  opacity: 0.85;
 }
 
-.tx-auth-editorial .tx-auth-feature .tx-auth-feature-headline {
-  margin: 0 0 8px;
-  color: var(--promo-ink);
-  font-family: var(--auth-font-heading);
-  font-size: clamp(24px, 2.2vw, 32px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-  opacity: 1;
-}
-
-.tx-auth-editorial .tx-auth-feature-headline em {
-  font-weight: 500;
-  color: inherit;
-}
-
-.tx-auth-editorial .tx-auth-feature--swap h2 {
-  font-size: 26px;
-}
-
-.tx-auth-editorial .tx-auth-feature--swap .tx-auth-feature-headline {
-  padding-left: 18px;
-  margin: 0;
-  border-left: 1px solid rgba(23, 56, 46, 0.24);
-  font-size: clamp(30px, 3vw, 43px);
-}
-
-.tx-auth-editorial .tx-auth-feature--intelligence .tx-auth-feature-headline em {
-  color: var(--auth-lime);
-}
-
-/* Stack the two smaller promotions at narrow panel widths. */
+/* Preserve equally sized blocks without squeezing text on narrow panels. */
 @media (min-width: 901px) and (max-width: 1060px), (max-width: 480px) {
   .tx-auth-editorial .tx-auth-features {
     grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
 
   .tx-auth-editorial .tx-auth-feature {
-    grid-column: auto;
-  }
-}
-
-@media (max-width: 360px) {
-  .tx-auth-editorial .tx-auth-feature--swap {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .tx-auth-editorial .tx-auth-feature--swap .tx-auth-feature-headline {
-    padding: 10px 0 0;
-    border-left: 0;
-    border-top: 1px solid rgba(23, 56, 46, 0.24);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
   }
 }
 
@@ -1300,18 +1235,6 @@ body:has(.tx-auth-editorial),
 
   .tx-auth-editorial .tx-auth-showcase {
     gap: 20px;
-  }
-
-  .tx-auth-editorial .tx-auth-feature {
-    padding: 13px;
-  }
-
-  .tx-auth-editorial .tx-auth-feature--swap h2 {
-    font-size: 23px;
-  }
-
-  .tx-auth-editorial .tx-auth-feature--swap .tx-auth-feature-headline {
-    font-size: 29px;
   }
 
   .tx-auth-editorial .tx-auth-content,
