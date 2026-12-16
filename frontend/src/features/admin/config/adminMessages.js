@@ -172,7 +172,8 @@ export const adminMessages = {
 
         noHistory: 'No moderation history available.',
         decisionSuccess: 'Moderation decision submitted successfully.',
-        confirmAssignment: 'Assign this report to your administrator account?'
+        confirmAssignment: 'Assign this report to your administrator account?',
+        confirmDismissal: 'Dismiss this report after review?'
       },
 
       // Dispute Management
@@ -388,6 +389,7 @@ export const adminMessages = {
         reportId: 'Report ID',
         reporterId: 'Reporter ID',
         reporterUserId: 'Reporter user ID',
+        evidenceReference: 'Evidence reference',
         reportedUserId: 'Reported user ID',
         targetId: 'Target ID',
         targetType: 'Target type',
@@ -652,7 +654,8 @@ export const adminMessages = {
 
         noHistory: '暂无审核历史记录。',
         decisionSuccess: '审核决定提交成功。',
-        confirmAssignment: '确定将此举报分配给当前管理员账户吗？'
+        confirmAssignment: '确定将此举报分配给当前管理员账户吗？',
+        confirmDismissal: '确定驳回此已审核的举报吗？'
       },
 
       // Dispute Management
@@ -867,6 +870,7 @@ export const adminMessages = {
         reportId: '举报编号',
         reporterId: '举报人编号',
         reporterUserId: '举报用户编号',
+        evidenceReference: '证据引用',
         reportedUserId: '被举报用户编号',
         targetId: '目标编号',
         targetType: '目标类型',
