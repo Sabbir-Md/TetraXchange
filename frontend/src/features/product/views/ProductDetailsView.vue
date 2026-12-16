@@ -1030,7 +1030,7 @@ onBeforeUnmount(() => {
 
 .details-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 48px;
 }
@@ -1039,8 +1039,16 @@ onBeforeUnmount(() => {
    Product gallery
 ========================================== */
 
+.product-gallery {
+  min-width: 0;
+}
+
 .main-image {
+  position: relative;
   display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
   place-items: center;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -1049,10 +1057,18 @@ onBeforeUnmount(() => {
   background: var(--tx-surface);
 }
 
+/* Keep the image out of the gallery's intrinsic grid sizing so its
+   natural dimensions cannot enlarge the grid track beyond the frame. */
 .main-image img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  object-position: center;
 }
 
 .image-placeholder {
@@ -1439,7 +1455,7 @@ onBeforeUnmount(() => {
 @media (max-width: 850px) {
 
   .details-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
 
