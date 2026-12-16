@@ -44,14 +44,10 @@ export function useManagementPage(api, initialFilters = {}) {
 
       Object.entries(filters).forEach(([key, value]) => {
 
-        if (
-          value !== '' &&
-          value !== null &&
-          value !== undefined
-        ) {
-          params[key] = typeof value === 'string'
-            ? value.trim()
-            : value
+        const normalized = typeof value === 'string' ? value.trim() : value
+
+        if (normalized !== '' && normalized !== null && normalized !== undefined) {
+          params[key] = normalized
         }
       })
 
@@ -59,17 +55,12 @@ export function useManagementPage(api, initialFilters = {}) {
 
       if (version !== listVersion) return
 
-        rows.value = Array.isArray(result?.items)
-        ? result.items
-        : Array.isArray(result?.content)
-            ? result.content
-            : Array.isArray(result)
-            ? result
-            : []
+      // Admin endpoints return PageResponse, Spring Data pages, or MyBatis pages.
+      rows.value = [result?.items, result?.records, result?.content, result]
+        .find(Array.isArray) || []
 
-     total.value = Number(
-  result?.totalElements ?? rows.value.length
-)
+      const count = Number(result?.totalElements ?? result?.total ?? rows.value.length)
+      total.value = Number.isFinite(count) && count >= 0 ? count : rows.value.length
 
     } catch (err) {
 

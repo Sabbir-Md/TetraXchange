@@ -139,6 +139,16 @@
             {{ $t('admin.moderationPage.makeDecision') }}
           </el-button>
 
+          <el-button
+            v-if="row.status === 'UNDER_REVIEW'"
+            link
+            type="danger"
+            :disabled="busy"
+            @click="dismissReport(row)"
+          >
+            {{ $t('admin.moderationPage.dismiss') }}
+          </el-button>
+
         </template>
 
       </AdminDataTable>
@@ -200,6 +210,7 @@
 
               <p>
                 {{
+                  entry.details ||
                   entry.description ||
                   entry.adminNotes ||
                   entry.resolution ||
@@ -245,17 +256,22 @@
             v-model="decision.resolution"
             type="textarea"
             :rows="4"
+            maxlength="100"
+            show-word-limit
             :placeholder="$t('admin.moderationPage.resolutionPlaceholder')"
           />
         </el-form-item>
 
         <el-form-item
           :label="$t('admin.moderationPage.adminNotes')"
+          required
         >
           <el-input
             v-model="decision.adminNotes"
             type="textarea"
             :rows="4"
+            maxlength="400"
+            show-word-limit
             :placeholder="$t('admin.moderationPage.notesPlaceholder')"
           />
         </el-form-item>
@@ -357,7 +373,7 @@ const columns = computed(() => [
     width: 75
   },
   {
-    key: 'reporterUserId',
+    key: 'reporterId',
     label: t('admin.fields.reporterUserId'),
     minWidth: 125
   },
@@ -397,8 +413,8 @@ const columns = computed(() => [
 const detailFields = computed(() => [
   ...columns.value.filter(item => item.key !== 'actions'),
   {
-    key: 'reason',
-    label: t('admin.fields.reason')
+    key: 'evidenceReference',
+    label: t('admin.fields.evidenceReference')
   },
   {
     key: 'description',
@@ -528,6 +544,14 @@ function startReview(row) {
   )
 }
 
+function dismissReport(row) {
+
+  return runAction(
+    () => api.updateReportStatus(row.id, 'DISMISSED'),
+    t('admin.moderationPage.confirmDismissal')
+  )
+}
+
 function openDecision(row) {
 
   decisionReportId.value = row.id
@@ -542,7 +566,7 @@ async function submitDecision() {
 
   if (busy.value) return
 
-  if (!decision.resolution.trim()) {
+  if (!decision.resolution.trim() || !decision.adminNotes.trim()) {
 
     ElMessage.warning(t('admin.requiredField'))
     return
