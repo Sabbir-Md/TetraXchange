@@ -609,56 +609,137 @@ body:has(.tx-auth-editorial),
    ================================================== */
 
 .tx-auth-editorial .tx-auth-showcase {
-  gap: 24px;
+  gap: 30px;
 }
 
 .tx-auth-editorial .tx-auth-features {
   position: relative;
   z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid rgba(255, 254, 248, 0.28);
 }
 
 .tx-auth-editorial .tx-auth-feature {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  align-items: start;
-  gap: 14px;
-  padding: 13px 0;
-  border-bottom: 1px solid rgba(255, 254, 248, 0.2);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 142px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 254, 248, 0.22);
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(10, 30, 21, 0.22);
+  background: var(--promo-bg);
+  color: var(--promo-ink);
 }
 
-.tx-auth-editorial .tx-auth-feature:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+.tx-auth-editorial .tx-auth-feature--swap {
+  grid-column: 1 / -1;
+  min-height: 112px;
+  --promo-bg: #dce8bd;
+  --promo-ink: #183b2b;
+  --promo-art: url('../assets/images/auth-swap.webp');
+  --promo-position: center 75%;
 }
 
-.tx-auth-editorial .tx-auth-feature svg {
-  width: 27px;
-  height: 27px;
-  margin-top: 3px;
-  color: var(--auth-lime);
-  stroke-width: 1.5;
+.tx-auth-editorial .tx-auth-feature--auction {
+  --promo-bg: #f1d59a;
+  --promo-ink: #4b321b;
+  --promo-art: url('../assets/images/auth-auction.webp');
+  --promo-position: center;
+}
+
+.tx-auth-editorial .tx-auth-feature--intelligence {
+  --promo-bg: #143f3f;
+  --promo-ink: #f4f5df;
+  --promo-art: url('../assets/images/auth-intelligence.webp');
+  --promo-position: center;
+}
+
+.tx-auth-editorial .tx-auth-feature-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 51%;
+  background-image: var(--promo-art);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: var(--promo-position);
+}
+
+.tx-auth-editorial .tx-auth-feature--swap .tx-auth-feature-art {
+  width: 43%;
+}
+
+.tx-auth-editorial .tx-auth-feature-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--promo-bg) 0%, var(--promo-bg) 18%, transparent 72%);
+}
+
+.tx-auth-editorial .tx-auth-feature-copy {
+  position: relative;
+  width: 67%;
+  min-width: 0;
+}
+
+.tx-auth-editorial .tx-auth-feature--swap .tx-auth-feature-copy {
+  width: 61%;
 }
 
 .tx-auth-editorial .tx-auth-feature h2 {
-  margin: 0 0 3px;
-  color: var(--auth-white);
+  margin: 0 0 6px;
+  color: var(--promo-ink);
   font-family: var(--auth-font-heading);
-  font-size: clamp(22px, 1.8vw, 27px);
-  font-weight: 600;
-  line-height: 1.15;
+  font-size: clamp(22px, 2vw, 29px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.tx-auth-editorial .tx-auth-feature--swap h2 {
+  font-size: clamp(29px, 2.7vw, 38px);
 }
 
 .tx-auth-editorial .tx-auth-feature p {
+  max-width: 28ch;
   margin: 0;
-  color: var(--auth-white);
-  font-size: 13px;
+  color: var(--promo-ink);
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.45;
-  opacity: 0.9;
+  opacity: 0.95;
+}
+
+/* Stack banners when the two-column auth panel becomes narrow. */
+@media (min-width: 901px) and (max-width: 1060px), (max-width: 480px) {
+  .tx-auth-editorial .tx-auth-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tx-auth-editorial .tx-auth-feature {
+    grid-column: auto;
+    min-height: 102px;
+  }
+
+  .tx-auth-editorial .tx-auth-feature-art,
+  .tx-auth-editorial .tx-auth-feature--swap .tx-auth-feature-art {
+    width: 44%;
+  }
+
+  .tx-auth-editorial .tx-auth-feature-copy,
+  .tx-auth-editorial .tx-auth-feature--swap .tx-auth-feature-copy {
+    width: 64%;
+  }
 }
 
 
@@ -1227,22 +1308,16 @@ body:has(.tx-auth-editorial),
   }
 
   .tx-auth-editorial .tx-auth-feature {
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: 10px;
-    padding: 10px 0;
-  }
-
-  .tx-auth-editorial .tx-auth-feature svg {
-    width: 22px;
-    height: 22px;
+    min-height: 100px;
+    padding: 13px;
   }
 
   .tx-auth-editorial .tx-auth-feature h2 {
-    font-size: 21px;
+    font-size: 24px;
   }
 
-  .tx-auth-editorial .tx-auth-feature p {
-    font-size: 12px;
+  .tx-auth-editorial .tx-auth-feature--swap h2 {
+    font-size: 29px;
   }
 
   .tx-auth-editorial .tx-auth-content,
