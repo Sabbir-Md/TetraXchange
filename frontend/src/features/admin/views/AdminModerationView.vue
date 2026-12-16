@@ -232,7 +232,7 @@
 
     <el-dialog align-center append-to-body
       v-model="decisionOpen"
-      :title="$t('admin.moderationPage.makeDecision')"
+      :title="decision.outcome === 'DISMISSED' ? words.dismiss : $t('admin.moderationPage.makeDecision')"
       width="min(600px, 92vw)"
       :close-on-click-modal="false"
     >
@@ -249,21 +249,21 @@
         </el-form-item>
 
         <el-form-item
-          :label="$t('admin.moderationPage.resolution')"
+          :label="words.publicResolution"
           required
         >
           <el-input
             v-model="decision.resolution"
             type="textarea"
             :rows="4"
-            maxlength="100"
+            maxlength="1000"
             show-word-limit
             :placeholder="$t('admin.moderationPage.resolutionPlaceholder')"
           />
         </el-form-item>
 
         <el-form-item
-          :label="$t('admin.moderationPage.adminNotes')"
+          :label="words.privateNotes"
           required
         >
           <el-input
@@ -276,6 +276,12 @@
           />
         </el-form-item>
 
+        <el-form-item v-if="decision.outcome === 'RESOLVED'" :label="words.enforcement">
+          <el-select v-model="decision.enforcement" style="width: 100%">
+            <el-option v-for="option in enforcementOptions" :key="option.value" :label="option.label" :value="option.value" />
+          </el-select>
+          <small>{{ words.hint }}</small>
+        </el-form-item>
       </el-form>
 
       <template #footer>
@@ -324,7 +330,18 @@ import AdminStatusBadge from '../components/AdminStatusBadge.vue'
 import AdminDetailDialog from '../components/AdminDetailDialog.vue'
 import AdminEmptyState from '../components/AdminEmptyState.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const words = computed(() => locale.value.startsWith('zh') ? {
+  publicResolution: '公开审核结果（举报人可见）', privateNotes: '内部管理员备注（仅管理员可见）',
+  enforcement: '执行操作', none: '无操作', warning: '发送警告', suspend: '暂停用户账号', restrict: '限制商品',
+  hint: '只有执行操作时，被举报方才会收到通知。不会透露举报人或内部备注。', dismiss: '驳回举报',
+  confirmEnforcement: '确认执行此操作并提交审核结果？'
+} : {
+  publicResolution: 'Public resolution (visible to reporter)', privateNotes: 'Private admin notes (administrators only)',
+  enforcement: 'Enforcement action', none: 'No enforcement', warning: 'Send warning', suspend: 'Suspend user account', restrict: 'Restrict product listing',
+  hint: 'The affected user is notified only when enforcement is selected. Reporter identity and internal notes are not disclosed.', dismiss: 'Dismiss report',
+  confirmEnforcement: 'Apply this enforcement action and close the report?'
+})
 
 const statuses = [
   'PENDING',
@@ -345,10 +362,20 @@ const history = ref([])
 
 const decisionOpen = ref(false)
 const decisionReportId = ref(null)
+const decisionTarget = ref(null)
 
 const decision = reactive({
   resolution: '',
-  adminNotes: ''
+  adminNotes: '',
+  enforcement: 'NONE',
+  outcome: 'RESOLVED'
+})
+const enforcementOptions = computed(() => {
+  const options = [{ value: 'NONE', label: words.value.none }]
+  if (['USER', 'PRODUCT', 'REVIEW'].includes(decisionTarget.value)) options.push({ value: 'WARNING', label: words.value.warning })
+  if (decisionTarget.value === 'USER') options.push({ value: 'SUSPEND_USER', label: words.value.suspend })
+  if (decisionTarget.value === 'PRODUCT') options.push({ value: 'RESTRICT_PRODUCT', label: words.value.restrict })
+  return options
 })
 
 const {
@@ -374,7 +401,7 @@ const columns = computed(() => [
   },
   {
     key: 'reporterId',
-    label: t('admin.fields.reporterUserId'),
+    label: locale.value.startsWith('zh') ? '举报人登录账号 ID' : 'Reporter identity ID',
     minWidth: 125
   },
   {
@@ -546,15 +573,15 @@ function startReview(row) {
 
 function dismissReport(row) {
 
-  return runAction(
-    () => api.updateReportStatus(row.id, 'DISMISSED'),
-    t('admin.moderationPage.confirmDismissal')
-  )
+  openDecision(row, 'DISMISSED')
 }
 
-function openDecision(row) {
+function openDecision(row, outcome = 'RESOLVED') {
 
   decisionReportId.value = row.id
+  decisionTarget.value = row.targetType
+  decision.outcome = outcome
+  decision.enforcement = 'NONE'
 
   decision.resolution = ''
   decision.adminNotes = ''
@@ -576,11 +603,15 @@ async function submitDecision() {
 
   try {
 
+    if (decision.enforcement !== 'NONE') await ElMessageBox.confirm(words.value.confirmEnforcement, t('admin.confirm'), { type: 'warning' })
+
     await api.submitDecision(
       decisionReportId.value,
       {
         resolution: decision.resolution.trim(),
-        adminNotes: decision.adminNotes.trim()
+        adminNotes: decision.adminNotes.trim(),
+        enforcement: decision.enforcement,
+        outcome: decision.outcome
       }
     )
 
@@ -594,8 +625,8 @@ async function submitDecision() {
 
   } catch (err) {
 
-    ElMessage.error(
-      err.message || t('admin.requestFailed')
+    if (err !== 'cancel' && err !== 'close') ElMessage.error(
+      err?.message || t('admin.requestFailed')
     )
 
   } finally {

@@ -15,6 +15,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+import com.tetraxchange.common.User;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/user")
@@ -117,6 +121,31 @@ public class UserController {
         return Result.success(
                 userService.findAll()
         );
+    }
+
+    // Internal identifier mapping: never expose private profile fields.
+    @GetMapping("/internal/admin/identity/{id}")
+    public Result<Map<String, Integer>> profileForIdentity(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable Integer id) {
+        requireAdmin(jwt);
+        User user = userService.lambdaQuery().eq(User::getIdentityId, id).one();
+        if (user == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return Result.success(Map.of("id", user.getId(), "identityId", user.getIdentityId()));
+    }
+
+    @GetMapping("/internal/admin/profile/{id}")
+    public Result<Map<String, Integer>> identityForProfile(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable Integer id) {
+        requireAdmin(jwt);
+        User user = userService.getById(id);
+        if (user == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return Result.success(Map.of("id", user.getId(), "identityId", user.getIdentityId()));
+    }
+
+    private void requireAdmin(Jwt jwt) {
+        if (jwt == null || !"ADMIN".equals(jwt.getClaimAsString("role"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
     }
 
     // ========================================

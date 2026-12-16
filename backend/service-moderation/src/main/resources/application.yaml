@@ -51,3 +51,7 @@ management:
   health:
     db:
       enabled: true
+
+notification:
+  internal:
+    shared-secret: ${NOTIFICATION_INTERNAL_SHARED_SECRET:}
