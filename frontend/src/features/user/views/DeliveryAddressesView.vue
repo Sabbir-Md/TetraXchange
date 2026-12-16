@@ -20,17 +20,19 @@
         </div>
       </article>
     </div>
-    <el-dialog v-model="visible" :title="editingId ? 'Edit address' : 'Add address'" width="min(560px, 94vw)" :close-on-click-modal="!busy" :close-on-press-escape="!busy" :show-close="!busy">
-      <el-form label-position="top" @submit.prevent="save">
+    <el-dialog append-to-body align-center v-model="visible" :title="editingId ? 'Edit address' : 'Add address'" width="min(560px, 94vw)" :close-on-click-modal="!busy" :close-on-press-escape="!busy" :show-close="!busy">
+      <el-form id="tx-delivery-address-form" label-position="top" @submit.prevent="save">
         <el-form-item v-for="field in fields" :key="field.key" :label="field.label" :required="field.required">
           <el-input v-model="form[field.key]" :maxlength="field.max" :disabled="busy" />
         </el-form-item>
         <el-alert v-if="formError" :title="formError" type="error" :closable="false" />
-        <div class="actions">
-          <el-button :disabled="busy" @click="visible = false">{{ $t('batchAccount.s76') }}</el-button>
-          <el-button type="primary" native-type="submit" :loading="busy">{{ $t('batchAccount.s77') }}</el-button>
-        </div>
       </el-form>
+      <template #footer>
+        <div class="dialog-actions">
+          <el-button :disabled="busy" @click="visible = false">{{ $t('batchAccount.s76') }}</el-button>
+          <el-button type="primary" native-type="submit" form="tx-delivery-address-form" :loading="busy">{{ $t('batchAccount.s77') }}</el-button>
+        </div>
+      </template>
     </el-dialog>
   </section>
 </template>

@@ -267,72 +267,6 @@ async function submit() {
    Existing theme is preserved
 ========================================== */
 
-.tx-report-dialog.el-dialog {
-
-  width: 480px !important;
-
-  max-width: calc(100vw - 32px);
-
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 32px);
-
-  margin: auto;
-
-  box-sizing: border-box;
-
-  display: flex;
-  flex-direction: column;
-
-}
-
-/* ==========================================
-   Dialog Header
-========================================== */
-
-.tx-report-dialog .el-dialog__header {
-
-  flex-shrink: 0;
-
-}
-
-/* ==========================================
-   Scrollable Dialog Content
-========================================== */
-
-.tx-report-dialog .el-dialog__body {
-
-  min-height: 0;
-
-  overflow-y: auto;
-  overflow-x: hidden;
-
-  overscroll-behavior: contain;
-
-}
-
-/* ==========================================
-   Dialog Footer
-========================================== */
-
-.tx-report-dialog .el-dialog__footer {
-
-  flex-shrink: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-
-  flex-wrap: wrap;
-  gap: 8px;
-
-}
-
-.tx-report-dialog .el-dialog__footer .el-button {
-
-  margin: 0;
-
-}
-
 /* ==========================================
    Form Controls
 ========================================== */
@@ -348,45 +282,6 @@ async function submit() {
 .tx-report-dialog .el-textarea__inner {
 
   resize: vertical;
-
-}
-
-/* ==========================================
-   Mobile Responsive Layout
-========================================== */
-
-@media (max-width: 600px) {
-
-  .tx-report-dialog.el-dialog {
-
-    width: calc(100vw - 24px) !important;
-
-    max-width: calc(100vw - 24px);
-
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
-
-  }
-
-}
-
-/* ==========================================
-   Small Mobile Screens
-========================================== */
-
-@media (max-width: 360px) {
-
-  .tx-report-dialog .el-dialog__footer {
-
-    flex-wrap: wrap;
-
-  }
-
-  .tx-report-dialog .el-dialog__footer .el-button {
-
-    flex: 1 1 100%;
-
-  }
 
 }
 

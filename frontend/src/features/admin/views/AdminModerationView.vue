@@ -167,7 +167,7 @@
 
     <!-- Moderation History -->
 
-    <el-dialog
+    <el-dialog align-center append-to-body
       v-model="historyOpen"
       :title="$t('admin.moderationPage.reportHistory')"
       width="min(760px, 92vw)"
@@ -219,7 +219,7 @@
 
     <!-- Moderation Decision -->
 
-    <el-dialog
+    <el-dialog align-center append-to-body
       v-model="decisionOpen"
       :title="$t('admin.moderationPage.makeDecision')"
       width="min(600px, 92vw)"

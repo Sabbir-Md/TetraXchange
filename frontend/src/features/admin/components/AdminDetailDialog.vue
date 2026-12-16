@@ -1,6 +1,6 @@
 
 <template>
-  <el-dialog
+  <el-dialog align-center append-to-body
     :model-value="modelValue"
     :title="title"
     width="min(680px, 92vw)"

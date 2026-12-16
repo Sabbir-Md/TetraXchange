@@ -124,7 +124,7 @@
 
     <!-- Create Announcement -->
 
-    <el-dialog
+    <el-dialog align-center append-to-body
       v-model="createOpen"
       :title="$t('admin.announcementsPage.createAnnouncement')"
       width="min(680px, 92vw)"

@@ -717,7 +717,7 @@ async function submitReview() {
 
 <style>
 /* ==========================================
-   GLOBAL REVIEW DIALOG POSITIONING
+   GLOBAL REVIEW DIALOG APPEARANCE
 
    These styles must remain non-scoped
    because the dialog is appended to body.
@@ -733,25 +733,6 @@ async function submitReview() {
   -webkit-backdrop-filter: blur(4px);
 }
 
-/* Full viewport dialog wrapper */
-
-.tx-review-overlay .el-overlay-dialog {
-  position: fixed !important;
-  inset: 0 !important;
-
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-
-  width: 100%;
-  height: 100%;
-
-  padding: 20px;
-
-  box-sizing: border-box;
-  overflow: auto;
-}
-
 /* ==========================================
    MAIN DIALOG CONTAINER
 ========================================== */
@@ -760,30 +741,7 @@ async function submitReview() {
   --el-dialog-bg-color: #fffef8;
   --el-dialog-border-radius: 18px;
 
-  position: relative !important;
-
-  top: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  left: auto !important;
-
-  transform: none !important;
-
-  width: 520px !important;
-  max-width: 100%;
-
-  max-height: calc(100vh - 40px);
-  max-height: calc(100dvh - 40px);
-
-  margin: auto !important;
   padding: 24px;
-
-  display: flex;
-  flex-direction: column;
-
-  box-sizing: border-box;
-  overflow: hidden;
-
   background: #fffef8;
 
   border: 1px solid #d2dacb;
@@ -844,23 +802,11 @@ async function submitReview() {
 }
 
 /* ==========================================
-   SCROLLABLE DIALOG BODY
+   REVIEW DIALOG BODY
 ========================================== */
 
 .tx-review-dialog .el-dialog__body {
-  flex: 1 1 auto;
-
-  min-height: 0;
-  min-width: 0;
-
   padding: 20px 0;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  overscroll-behavior: contain;
-
-  scrollbar-width: thin;
   scrollbar-color: #b5c3b1 transparent;
 }
 
@@ -878,7 +824,7 @@ async function submitReview() {
 }
 
 /* ==========================================
-   FIXED DIALOG FOOTER
+   REVIEW DIALOG FOOTER
 ========================================== */
 
 .tx-review-dialog .el-dialog__footer {
@@ -896,16 +842,7 @@ async function submitReview() {
 
 @media (max-width: 600px) {
 
-  .tx-review-overlay .el-overlay-dialog {
-    padding: 12px;
-  }
-
   .el-dialog.tx-review-dialog {
-    width: 100% !important;
-
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
-
     padding: 18px;
     border-radius: 14px;
   }
